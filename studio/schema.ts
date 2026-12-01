@@ -103,6 +103,12 @@ const machineImage = defineType({
   options: { hotspot: true },
   fields: [
     defineField({
+      name: 'label',
+      title: 'Short view label (optional)',
+      type: 'localeString',
+      description: 'For example, Side view. Only describe an angle you can identify.',
+    }),
+    defineField({
       name: 'alt',
       title: 'Image description',
       type: 'localeString',
@@ -260,6 +266,52 @@ const machineFields = (used: boolean) => [
     type: 'file',
     fields: [defineField({ name: 'label', type: 'localeString', validation: required })],
     options: { accept: '.pdf' },
+  }),
+  defineField({
+    name: 'relatedEquipment',
+    title: 'Curated related equipment (optional)',
+    type: 'array',
+    description:
+      'Leave empty to show other products in the same family. Explain each curated relationship in the published languages.',
+    validation: (rule) =>
+      rule.max(3).custom((entries: any, context) => {
+        if (!entries?.length) return true;
+        const id = String(context.document?._id || '').replace(/^drafts\./, '');
+        const refs = entries.map((entry: any) =>
+          String(entry.product?._ref || '').replace(/^drafts\./, ''),
+        );
+        if (refs.includes(id)) return 'A product cannot recommend itself.';
+        if (new Set(refs).size !== refs.length) return 'Choose each related product only once.';
+        return (
+          entries.every((entry: any) =>
+            ['en', 'tr'].some(
+              (locale) =>
+                typeof entry.relationship?.[locale] === 'string' &&
+                entry.relationship[locale].trim(),
+            ),
+          ) || 'Explain why each related product is relevant.'
+        );
+      }),
+    of: [
+      {
+        type: 'object',
+        fields: [
+          defineField({
+            name: 'product',
+            type: 'reference',
+            to: [{ type: 'newModel' }, { type: 'usedMachine' }],
+            validation: required,
+          }),
+          defineField({
+            name: 'relationship',
+            title: 'Why this equipment is relevant',
+            type: 'localeString',
+            validation: required,
+          }),
+        ],
+        preview: { select: { title: 'product.name.en', subtitle: 'relationship.en' } },
+      },
+    ],
   }),
   defineField({
     name: 'source',
@@ -541,6 +593,27 @@ const article = defineType({
     id(),
     slug(),
     defineField({ name: 'title', type: 'localeString', validation: required }),
+    defineField({
+      name: 'cardTitle',
+      title: 'Short card title (optional)',
+      type: 'localeString',
+      description:
+        'For browsing cards only; the full article title and search metadata stay unchanged.',
+    }),
+    defineField({
+      name: 'cardImage',
+      title: 'Editorial card cover (optional)',
+      type: 'image',
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Image description',
+          type: 'localeString',
+          validation: required,
+        }),
+      ],
+    }),
     defineField({ name: 'excerpt', type: 'localeText', validation: required }),
     defineField({ name: 'tag', type: 'localeString', validation: required }),
     defineField({

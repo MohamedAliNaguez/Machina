@@ -1,4 +1,5 @@
 ---
+import '../styles/product-card.css';
 import type { Locale, Machine } from '../lib/types';
 import { labels, l, url } from '../lib/i18n';
 import ProductVisual from './ProductVisual.astro';
@@ -9,8 +10,9 @@ interface Props {
   locale: Locale;
   priority?: boolean;
   compact?: boolean;
+  relationship?: string;
 }
-const { machine, locale, priority = false, compact = false } = Astro.props;
+const { machine, locale, priority = false, compact = false, relationship } = Astro.props;
 const copy = labels(locale);
 const { categories } = await getContent();
 const category = categories.find((item) => item.id === machine.categoryId)!;
@@ -62,6 +64,7 @@ const href = url(locale, 'machines', machine.slug[locale]);
     {!machine.sample && machine.status !== 'available' && (
       <span class:list={['card-stock', machine.status]}>{copy[machine.status]}</span>
     )}
+    {relationship && <p class="equipment-relationship">{relationship}</p>}
     <a class="text-link card-view" href={href}>
       {l(locale, 'Ürünü inceleyin', 'View product')}
     </a>

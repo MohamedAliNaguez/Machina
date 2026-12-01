@@ -279,6 +279,16 @@ const crumbSchema = breadcrumbs.length
       </div>
     </footer>
     <script>
+      const header = document.querySelector<HTMLElement>('.site-header');
+      if (header) {
+        const measure = () =>
+          document.documentElement.style.setProperty(
+            '--header-height',
+            `${header.getBoundingClientRect().height}px`,
+          );
+        measure();
+        new ResizeObserver(measure).observe(header);
+      }
       const toggle = document.querySelector<HTMLButtonElement>('#menu-toggle');
       const nav = document.querySelector<HTMLElement>('#primary-nav');
       const close = () => {
@@ -308,7 +318,7 @@ const crumbSchema = breadcrumbs.length
       if (alternateLink && location.search) {
         const target = new URL(alternateLink.href);
         const allowed = /\/(contact|iletisim)\//.test(location.pathname)
-          ? ['product', 'machine']
+          ? ['product', 'machine', 'family', 'guide']
           : ['q', 'category', 'page'];
         const current = new URLSearchParams(location.search);
         allowed.forEach((key) => {
@@ -316,6 +326,7 @@ const crumbSchema = breadcrumbs.length
           if (value) target.searchParams.set(key, value);
         });
         alternateLink.href = target.href;
+        if (location.hash === '#sales-enquiry') alternateLink.hash = location.hash;
       }
     </script>
   </body>

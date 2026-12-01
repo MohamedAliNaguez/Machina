@@ -15,6 +15,7 @@ import { getContent } from '../lib/content';
 import { l, labels, otherLocale, url } from '../lib/i18n';
 import type { Locale, Machine } from '../lib/types';
 import { getSourceReview } from '../lib/source-review';
+import { relatedEquipment } from '../lib/related-equipment';
 interface Props {
   locale: Locale;
   machine: Machine;
@@ -25,14 +26,7 @@ const { categories, machines, settings } = await getContent();
 const category = categories.find((item) => item.id === product.categoryId)!;
 const copy = labels(locale);
 const approvedModel = getProductModel(product.id);
-const relatedCandidates = machines.filter(
-  (item) => item.id !== product.id && item.published.includes(locale),
-);
-const sameFamily = relatedCandidates.find((item) => item.categoryId === product.categoryId);
-const otherFamilies = categories
-  .filter((item) => item.id !== product.categoryId)
-  .flatMap((family) => relatedCandidates.find((item) => item.categoryId === family.id) || []);
-const related = [...(sameFamily ? [sameFamily] : []), ...otherFamilies].slice(0, 3);
+const related = relatedEquipment(product, machines, locale);
 const photo = product.images[0];
 const whatsapp = directContactLinks(settings, locale, {
   name: product.name[locale],
@@ -43,7 +37,8 @@ const whatsapp = directContactLinks(settings, locale, {
       : import.meta.env.PUBLIC_SITE_URL || 'https://technicsan.com',
   ).href,
 }).find((link) => link.channel === 'whatsapp');
-const contact = url(locale, 'contact') + '?product=' + encodeURIComponent(product.id);
+const contact =
+  url(locale, 'contact') + '?product=' + encodeURIComponent(product.id) + '#sales-enquiry';
 const crumbs = [
   { name: copy.machines, href: url(locale, 'machines') },
   { name: category.name[locale], href: url(locale, 'categories', category.slug[locale]) },
@@ -179,7 +174,9 @@ const schema = product.sample
                     data-photo-alt={image.alt[locale]}
                     data-photo-placeholder={String(!!image.placeholder)}
                     aria-pressed={index === 0}
-                    aria-label={l(locale, 'Fotoğraf ', 'Photo ') + (index + 1)}
+                    aria-label={
+                      image.label?.[locale] || l(locale, 'Fotoğraf ', 'Photo ') + (index + 1)
+                    }
                   >
                     <img
                       src={withBase(productImageUrl(image.src, 220))}
@@ -188,7 +185,9 @@ const schema = product.sample
                       height="137"
                       loading="lazy"
                     />
-                    <span>{l(locale, 'Fotoğraf ', 'Photo ') + (index + 1)}</span>
+                    <span>
+                      {image.label?.[locale] || l(locale, 'Fotoğraf ', 'Photo ') + (index + 1)}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -223,7 +222,7 @@ const schema = product.sample
               </div>
             </dl>
             <div class="product-sales-actions">
-              <a class="button button-accent" href={contact}>
+              <a class="button button-accent" href={contact} data-primary-quote>
                 {copy.quote}
               </a>
               {whatsapp && (
@@ -436,24 +435,38 @@ const schema = product.sample
         </section>
       )}
     </div>
-    <section class="container pressure-other-products">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">TECHNICSAN</span>
-          <h2>{l(locale, 'İlgili ürünler', 'Related products')}</h2>
+    {related.length > 0 && (
+      <section class="container pressure-other-products">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">TECHNICSAN</span>
+            <h2>{l(locale, 'İlgili ürünler', 'Related products')}</h2>
+          </div>
+          <a class="text-link" href={url(locale, 'machines')}>
+            {copy.all}
+          </a>
         </div>
-        <a class="text-link" href={url(locale, 'machines')}>
-          {copy.all}
-        </a>
-      </div>
-      <div class="pressure-related-grid">
-        {related.map((item) => (
-          <MachineCard machine={item} locale={locale} compact />
-        ))}
-      </div>
-    </section>
+        <div class="pressure-related-grid">
+          {related.map(({ machine, relationship }) => (
+            <MachineCard machine={machine} relationship={relationship} locale={locale} compact />
+          ))}
+        </div>
+      </section>
+    )}
+    <aside
+      class="product-mobile-quote"
+      data-mobile-quote
+      hidden
+      aria-label={l(locale, 'Ürün teklifi', 'Product enquiry')}
+    >
+      <span>{product.name[locale]}</span>
+      <a class="button button-accent" href={contact}>
+        {copy.quote}
+      </a>
+    </aside>
   </div>
 </Layout>
+<script src="../scripts/product-navigation.ts"></script>
 
 <style>
   .product-direct-contact {

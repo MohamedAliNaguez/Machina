@@ -63,6 +63,18 @@ const schema = article.sample
     ];
 
 const answer = article.excerpt[locale];
+const shortcuts = article.sections.flatMap((section, index) => {
+  if (!section.tool || section.tool === 'components') return [];
+  const names = {
+    silo: l(locale, 'Silo kapasitesini hesaplayın', 'Open the silo calculator'),
+    unloading: l(locale, 'Boşaltma süresini hesaplayın', 'Calculate unloading time'),
+    fleet: l(locale, 'Filo etkisini hesaplayın', 'Calculate fleet impact'),
+    payload: l(locale, 'Yük kapasitesini hesaplayın', 'Estimate payload'),
+    comparison: l(locale, 'Teklifleri karşılaştırın', 'Compare quotations'),
+    rfq: l(locale, 'Teklif kontrol listesini açın', 'Open the quotation checklist'),
+  };
+  return [{ href: '#guide-tool-' + index, label: names[section.tool] }];
+});
 ---
 
 <Layout
@@ -82,6 +94,9 @@ const answer = article.excerpt[locale];
   schema={schema}
   socialImage={article.image}
 >
+  <div class="guide-reading-progress" aria-hidden="true">
+    <span data-reading-progress></span>
+  </div>
   <header class="guide-article-hero">
     <div class="container guide-cover-bar">
       <a class="guide-back" href={url(locale, 'guides')}>
@@ -152,7 +167,7 @@ const answer = article.excerpt[locale];
           {l(locale, 'Bu rehberde', 'Inside this guide')}
           <span>{String(article.sections.length).padStart(2, '0')}</span>
         </summary>
-        <nav aria-label={l(locale, 'Bu sayfada', 'On this page')}>
+        <nav id="guide-contents-links" aria-label={l(locale, 'Bu sayfada', 'On this page')}>
           {article.sections.map((section, index) => (
             <a href={'#article-section-' + index}>
               <span>{String(index + 1).padStart(2, '0')}</span>
@@ -173,6 +188,22 @@ const answer = article.excerpt[locale];
       </div>
     </aside>
     <article class="guide-prose" data-guide-id={article.id} data-guide-family={article.categoryId}>
+      <aside
+        class="guide-quick-start"
+        aria-label={l(locale, 'Bu rehberi kullanın', 'Use this guide')}
+      >
+        <span class="eyebrow">
+          {l(locale, 'İHTİYACINIZ OLAN YERDEN BAŞLAYIN', 'START WHERE YOU NEED TO')}
+        </span>
+        <p>{article.excerpt[locale]}</p>
+        {shortcuts.length > 0 && (
+          <nav aria-label={l(locale, 'Rehber araçları', 'Guide tools')}>
+            {shortcuts.map((shortcut) => (
+              <a href={shortcut.href}>{shortcut.label}</a>
+            ))}
+          </nav>
+        )}
+      </aside>
       {!article.sample && (article.author || article.reviewedAt) && (
         <div class="article-byline">
           {article.author}
@@ -207,7 +238,11 @@ const answer = article.excerpt[locale];
           ) : (
             section.text[locale].split('\n\n').map((paragraph) => <p>{paragraph}</p>)
           )}
-          {section.tool && <GuideTool kind={section.tool} locale={locale} guideId={article.id} />}
+          {section.tool && (
+            <div class="guide-tool-anchor" id={'guide-tool-' + index}>
+              <GuideTool kind={section.tool} locale={locale} guideId={article.id} />
+            </div>
+          )}
         </section>
       ))}
       {article.sources.length > 0 && (
@@ -268,28 +303,19 @@ const answer = article.excerpt[locale];
       )}
     </article>
   </div>
+  <button
+    class="guide-mobile-contents"
+    type="button"
+    data-mobile-contents
+    hidden
+    aria-controls="guide-contents-links"
+    aria-expanded="false"
+  >
+    {l(locale, 'İçindekiler', 'Contents')}
+  </button>
 </Layout>
 
 <script>
-  document.querySelector('.guide-print')?.addEventListener('click', () => window.print());
-  const outline = document.querySelector<HTMLDetailsElement>('.guide-outline');
-  if (outline && matchMedia('(max-width: 900px)').matches) outline.open = false;
-  const sections = Array.from(document.querySelectorAll<HTMLElement>('.guide-section'));
-  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.guide-outline nav a'));
-  if (sections.length && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries
-          .filter((item) => item.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (!entry) return;
-        links.forEach((link) => {
-          if (link.hash === '#' + entry.target.id) link.setAttribute('aria-current', 'location');
-          else link.removeAttribute('aria-current');
-        });
-      },
-      { rootMargin: '-120px 0px -45% 0px', threshold: 0 },
-    );
-    sections.forEach((section) => observer.observe(section));
-  }
+  import { initGuideReading } from '../scripts/guide-reading';
+  initGuideReading();
 </script>

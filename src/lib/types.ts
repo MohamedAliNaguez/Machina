@@ -54,12 +54,14 @@ export interface Machine extends SeoFields {
   images: {
     src: string;
     alt: Localized;
+    label?: Partial<Localized>;
     illustrative: boolean;
     placeholder?: boolean;
     sourceUrl?: string;
     credit?: string;
     rightsStatus?: 'pending' | 'approved';
   }[];
+  relatedEquipment?: { productId: string; relationship: Partial<Localized> }[];
   reference?: {
     publisher: string;
     url: string;
@@ -85,6 +87,13 @@ export interface Article extends SeoFields {
   id: string;
   slug: Localized;
   title: Localized;
+  cardTitle?: Partial<Localized>;
+  cardImage?: {
+    src: string;
+    alt: Partial<Localized>;
+    crop?: { top: number; bottom: number; left: number; right: number };
+    dimensions?: { width: number; height: number };
+  };
   excerpt: Localized;
   tag: Localized;
   image: string;

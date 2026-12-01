@@ -204,6 +204,11 @@ const copy = labels(locale);
         <div class="article-grid">
           {articles
             .filter((article) => article.published.includes(locale))
+            .sort(
+              (a, b) =>
+                (Date.parse(b.publishedAt || '') || 0) - (Date.parse(a.publishedAt || '') || 0) ||
+                a.id.localeCompare(b.id),
+            )
             .slice(0, 3)
             .map((article) => (
               <ArticleCard article={article} locale={locale} />

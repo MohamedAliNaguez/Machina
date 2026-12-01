@@ -32,18 +32,30 @@ typography:
   body:
     fontFamily: 'Source Sans 3, Arial, sans-serif'
 rounded:
-  DEFAULT: '3px'
+  DEFAULT: '8px'
 spacing:
   page-max: '1320px'
   section-gap: '88px'
 components:
   button:
-    rounded: '3px'
+    rounded: '8px'
   card:
-    rounded: '3px'
+    rounded: '8px'
 ---
 
 # TECHNICSAN / Pressure
+
+## Website experience refinement — local review
+
+The refined Home and Contact pages are the shared reference. Use 8px corners on cards, panels and buttons, fine green-grey borders, ivory surfaces, forest headings and selective lime actions. Floating gallery controls retain their circular shapes. Barlow Condensed is for short display headings and product names; Source Sans 3 is for long editorial headings, body text and forms. Anton remains confined to approved artistic treatments. No decorative arrows, extra intro screens or metallic heading effects.
+
+`product-card.css` owns the same enclosed, photo-contained card on catalogue, category, guide and related-equipment surfaces. Keep one consistent image ratio, aligned actions and visible focus. Category pages present products before selection advice; text and FAQs remain available below the grid. Product section navigation follows the viewed section. Mobile quote bars appear only after the main quote action scrolls above the header, reserve bottom space and disappear over inspection dialogs.
+
+Contact URLs with product/family context and `#sales-enquiry` go directly to the form heading, preserving the selection. A normal Contact visit retains its brand introduction. The gallery paints its already-decoded preview immediately, preserves it during detailed-image loading, and offers recovery without an empty stage.
+
+Guide cards use the optional localized card title and editorial cover; full titles, URLs and article imagery remain unchanged. Every reading-time label uses `readingMinutes`. The three compositions in `/images/guides/covers/` reuse existing technical figures or an illustrative checklist drawing. `guide-presentation-drafts.ts` supplies review values in local development only, never publishes them or replaces CMS data. CMS values always take precedence. Opening tool shortcuts, progress and mobile contents navigation supplement the full article. Related equipment defaults to the same family; curated cross-family references require a visible localized relationship note.
+
+This refinement must remain local until the owner explicitly requests publishing. Do not change the maintenance switch, deployment trigger, indexing or content approvals.
 
 ## Approved identity and scope
 

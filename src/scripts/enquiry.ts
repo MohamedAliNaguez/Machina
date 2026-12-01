@@ -36,6 +36,26 @@ export function initEnquiryForm() {
   const selected = params.get('product') || params.get('machine');
   const select = form.elements.namedItem('machineId') as HTMLSelectElement;
   if (selected && [...select.options].some((o) => o.value === selected)) select.value = selected;
+  const family = params.get('family');
+  const familyOption = [...select.options].find((item) => item.dataset.family === family);
+  const familyId = familyOption?.dataset.family;
+  if (!selected && family && !guide) {
+    const familyName = familyOption?.closest('optgroup')?.label;
+    if (familyName && context) {
+      context.hidden = false;
+      context.textContent = (tr ? 'Ürün grubu: ' : 'Product family: ') + familyName;
+    }
+  }
+  if (location.hash === '#sales-enquiry' && (select.value || familyId || guide)) {
+    void document.fonts.ready.then(() =>
+      requestAnimationFrame(() => {
+        const heading = form.querySelector<HTMLElement>('[data-enquiry-heading]');
+        if (form.contains(document.activeElement) && document.activeElement !== heading) return;
+        heading?.focus({ preventScroll: true });
+        heading?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }),
+    );
+  }
   const textarea = form.elements.namedItem('message') as HTMLTextAreaElement;
   const phoneInput = form.elements.namedItem('phone') as HTMLInputElement;
   const phoneCountry = form.elements.namedItem('phoneCountry') as HTMLSelectElement;
@@ -137,6 +157,7 @@ export function initEnquiryForm() {
             page: document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href,
             reference: key,
             ...(guide ? { guide: guide.guideId, product_family: guide.family } : {}),
+            ...(!guide && familyId ? { product_family: familyId } : {}),
           }
         : data;
       const response = await fetch(form.action, {

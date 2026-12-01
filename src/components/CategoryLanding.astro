@@ -40,11 +40,14 @@ const guides = articles.filter((a) => a.categoryId === category.id && a.publishe
       <h1>{editorial?.heading[locale] || category.name[locale]}</h1>
       <p>{editorial?.overview[locale] || category.description[locale]}</p>
       <div class="family-actions">
-        <a class="button" href={url(locale, 'contact')}>
-          {l(locale, 'Gereksinimlerinizi görüşün', 'Discuss your requirements')}
+        <a class="button" href="#family-products">
+          {l(locale, 'Ürünleri inceleyin', 'View products')}
         </a>
-        <a class="text-link" href={url(locale, 'machines') + '?category=' + category.id}>
-          {l(locale, 'Katalogda arayın ve filtreleyin', 'Search and filter the catalogue')}
+        <a
+          class="text-link"
+          href={url(locale, 'contact') + '?family=' + category.id + '#sales-enquiry'}
+        >
+          {l(locale, 'Gereksinimlerinizi görüşün', 'Discuss your requirements')}
         </a>
       </div>
     </div>
@@ -62,6 +65,38 @@ const guides = articles.filter((a) => a.categoryId === category.id && a.publishe
       </a>
     ))}
   </nav>
+  <section
+    id="family-products"
+    class="container family-products"
+    aria-labelledby="family-products-title"
+  >
+    <div class="section-heading">
+      <h2 id="family-products-title">{category.name[locale]}</h2>
+      <span>
+        {products.length} {l(locale, 'ürün', 'products')}
+      </span>
+    </div>
+    <a
+      class="text-link family-browse-link"
+      href={url(locale, 'machines') + '?category=' + category.id}
+    >
+      {l(locale, 'Katalogda arayın ve filtreleyin', 'Search and filter the catalogue')}
+    </a>
+    <div class="machine-grid">
+      {products.map((p) => (
+        <MachineCard machine={p} locale={locale} />
+      ))}
+    </div>
+    {products.some((p) => p.sample || p.technicalReview !== 'approved') && (
+      <p class="section-note">
+        {l(
+          locale,
+          'Bazı ürün kayıtlarının teknik incelemesi sürüyor. Konfigürasyonu satış ekibiyle teyit edin.',
+          'Some product records are under technical review. Confirm the configuration with sales.',
+        )}
+      </p>
+    )}
+  </section>
   {editorial && (
     <section
       class="container family-editorial"
@@ -88,28 +123,6 @@ const guides = articles.filter((a) => a.categoryId === category.id && a.publishe
       )}
     </section>
   )}
-  <section class="container family-products" aria-labelledby="family-products-title">
-    <div class="section-heading">
-      <h2 id="family-products-title">{category.name[locale]}</h2>
-      <span>
-        {products.length} {l(locale, 'ürün', 'products')}
-      </span>
-    </div>
-    <div class="machine-grid">
-      {products.map((p) => (
-        <MachineCard machine={p} locale={locale} />
-      ))}
-    </div>
-    {products.some((p) => p.sample || p.technicalReview !== 'approved') && (
-      <p class="section-note">
-        {l(
-          locale,
-          'Bazı ürün kayıtlarının teknik incelemesi sürüyor. Konfigürasyonu satış ekibiyle teyit edin.',
-          'Some product records are under technical review. Confirm the configuration with sales.',
-        )}
-      </p>
-    )}
-  </section>
   {editorial && (
     <section class="container family-questions">
       <h2>{l(locale, 'Teklif öncesi sorular', 'Before requesting a quotation')}</h2>
@@ -136,7 +149,7 @@ const guides = articles.filter((a) => a.categoryId === category.id && a.publishe
           </a>
         </p>
       ))}
-      <a class="button" href={url(locale, 'contact')}>
+      <a class="button" href={url(locale, 'contact') + '?family=' + category.id + '#sales-enquiry'}>
         {labels(locale).quote}
       </a>
     </section>

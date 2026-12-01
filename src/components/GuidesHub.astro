@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { getContent } from '../lib/content';
 import { readingMinutes } from '../lib/guides';
+import { guidePresentation } from '../lib/guide-presentation';
 import { l, url, otherLocale } from '../lib/i18n';
 import { withBase } from '../lib/paths';
 import type { Locale, Content } from '../lib/types';
@@ -59,7 +60,12 @@ const title = l(
         data-search={featured.title[locale] + ' ' + featured.excerpt[locale]}
       >
         <a href={url(locale, 'guides', featured.slug[locale])} tabindex="-1" aria-hidden="true">
-          <img src={withBase(featured.image)} alt="" width="1000" height="650" />
+          <img
+            src={withBase(guidePresentation(featured, locale).image)}
+            alt=""
+            width="1000"
+            height="650"
+          />
         </a>
         <div>
           <span class="eyebrow">
@@ -67,7 +73,9 @@ const title = l(
             {l(locale, 'dk', 'min')}
           </span>
           <h2>
-            <a href={url(locale, 'guides', featured.slug[locale])}>{featured.title[locale]}</a>
+            <a href={url(locale, 'guides', featured.slug[locale])}>
+              {guidePresentation(featured, locale).title}
+            </a>
           </h2>
           <p>{featured.excerpt[locale]}</p>
           <a class="button" href={url(locale, 'guides', featured.slug[locale])}>
@@ -113,7 +121,13 @@ const title = l(
                 data-search={a.title[locale] + ' ' + a.excerpt[locale]}
               >
                 <a href={url(locale, 'guides', a.slug[locale])} tabindex="-1" aria-hidden="true">
-                  <img src={withBase(a.image)} alt="" width="800" height="500" loading="lazy" />
+                  <img
+                    src={withBase(guidePresentation(a, locale).image)}
+                    alt=""
+                    width="800"
+                    height="500"
+                    loading="lazy"
+                  />
                 </a>
                 <div>
                   <span class="eyebrow">
@@ -121,7 +135,9 @@ const title = l(
                     {readingMinutes(a, locale)} {l(locale, 'dk', 'min')}
                   </span>
                   <h2>
-                    <a href={url(locale, 'guides', a.slug[locale])}>{a.title[locale]}</a>
+                    <a href={url(locale, 'guides', a.slug[locale])}>
+                      {guidePresentation(a, locale).title}
+                    </a>
                   </h2>
                   <p>{a.excerpt[locale]}</p>
                 </div>

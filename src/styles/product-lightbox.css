@@ -179,11 +179,27 @@
 .product-lightbox[data-zoomed='true'] [data-zoom-plus] {
   display: none;
 }
-.product-lightbox-stage > p {
+.product-gallery-recovery:not([hidden]) {
   position: absolute;
-  inset: 40% 20px auto;
+  inset: auto 20px 16px;
   color: #003b27;
   text-align: center;
+  background: #fffffff0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  z-index: 2;
+}
+.product-gallery-recovery p {
+  margin: 0;
+  font-size: 14px;
+}
+.product-gallery-recovery button {
+  border: 0;
+  background: none;
+  color: var(--primary);
+  text-decoration: underline;
+  padding: 0 12px;
 }
 .product-lightbox:has([data-gallery-previous][hidden]) .product-lightbox-stage {
   bottom: 28px;

@@ -28,9 +28,15 @@ const local: Record<string, ImageMetadata> = {
   '/images/site.jpg': site,
 };
 const source = local[src];
-const remote = src.startsWith('https://cdn.sanity.io/')
-  ? `${src}?auto=format&fit=crop&w=${width}&q=80`
-  : withBase(src);
+let remote = withBase(src);
+if (src.startsWith('https://cdn.sanity.io/')) {
+  const imageUrl = new URL(src);
+  imageUrl.searchParams.set('auto', 'format');
+  imageUrl.searchParams.set('fit', 'crop');
+  imageUrl.searchParams.set('w', String(width));
+  imageUrl.searchParams.set('q', '80');
+  remote = imageUrl.href;
+}
 ---
 
 {source ? (

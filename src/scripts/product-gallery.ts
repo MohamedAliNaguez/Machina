@@ -2,6 +2,7 @@ interface GalleryPhoto {
   src: string;
   alt: string;
   placeholder: boolean;
+  label?: string;
 }
 const gallery = document.querySelector<HTMLDialogElement>('[data-product-gallery]');
 if (gallery) {
@@ -14,6 +15,7 @@ if (gallery) {
   const stage = dialog.querySelector<HTMLElement>('[data-gallery-stage]')!;
   const count = dialog.querySelector<HTMLElement>('[data-gallery-count]')!;
   const error = dialog.querySelector<HTMLElement>('[data-gallery-error]')!;
+  const recovery = dialog.querySelector<HTMLElement>('[data-gallery-recovery]')!;
   const zoomButton = dialog.querySelector<HTMLButtonElement>('[data-gallery-zoom]')!;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let index = 0,
@@ -131,6 +133,7 @@ if (gallery) {
     if (ticket !== request || !dialog.open) return;
     cancelAnimations();
     error.hidden = !failed;
+    recovery.hidden = !failed;
     zoomButton.disabled = failed;
     error.textContent = failed ? dialog.dataset.error || '' : '';
     if (!failed) {
@@ -189,7 +192,7 @@ if (gallery) {
       }
       sync(photo);
     } else {
-      view.hidden = true;
+      view.hidden = !view.getAttribute('src');
     }
     count.textContent = `${target + 1} / ${photos.length}`;
     dialog
@@ -222,13 +225,19 @@ if (gallery) {
     const selected = photos.findIndex(
       (photo) => new URL(photo.src, location.href).href === main.src,
     );
-    view.removeAttribute('src');
+    // Paint the already decoded page preview before fetching the detailed source.
+    cancelAnimations();
+    view.src = main.currentSrc || main.src;
+    view.alt = main.alt;
+    view.hidden = false;
+    recovery.hidden = true;
     void select(selected < 0 ? 0 : selected);
     if (!reduced.matches)
       animations.add(
         dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }),
       );
   });
+  dialog.querySelector('[data-gallery-retry]')?.addEventListener('click', () => void select(index));
   function close() {
     if (closing || !dialog.open) return;
     closing = true;

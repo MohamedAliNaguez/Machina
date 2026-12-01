@@ -47,7 +47,9 @@ const phoneCountries = getCountries()
   method="post"
   novalidate
 >
-  <h2>{heading || l(locale, 'Teklif isteyin', 'Request a quote')}</h2>
+  <h2 tabindex="-1" data-enquiry-heading>
+    {heading || l(locale, 'Teklif isteyin', 'Request a quote')}
+  </h2>
   <slot name="intro" />
   <p data-guide-context hidden></p>
   <div class="enquiry-machine-context" data-machine-context hidden={!selected}>
@@ -82,6 +84,7 @@ const phoneCountries = getCountries()
                 value={m.id}
                 selected={m.id === machineId}
                 data-model={m.model}
+                data-family={m.categoryId}
                 data-image={withBase(m.images[0].src)}
                 data-sample={m.sample}
               >

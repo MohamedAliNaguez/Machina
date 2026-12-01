@@ -10,7 +10,8 @@ test('desktop branches animate automatically without motion buttons', async ({ p
   await expect(page.locator('[data-site-loader]')).toBeHidden();
   const root = page.locator('[data-living-canopy]');
   await expect(root).toHaveAttribute('data-enhanced', 'true');
-  await expect(root).toHaveAttribute('data-renderer', 'webgl');
+  // The optional renderer loads seven textures after the readable SVG scene is ready.
+  await expect(root).toHaveAttribute('data-renderer', 'webgl', { timeout: 15000 });
   await expect(page.locator('canvas.living-branch-canvas')).toHaveCount(1);
   await expect(page.locator('[data-canopy-limb]')).toHaveCount(7);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);

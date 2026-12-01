@@ -145,6 +145,24 @@ export function validateContent(
   }
   for (const machine of value.machines) {
     if (
+      machine.relatedEquipment &&
+      (machine.relatedEquipment.length > 3 ||
+        new Set(machine.relatedEquipment.map((entry) => entry.productId)).size !==
+          machine.relatedEquipment.length ||
+        machine.relatedEquipment.some(
+          (entry) =>
+            entry.productId === machine.id ||
+            !value.machines.some((item) => item.id === entry.productId) ||
+            !entry.relationship ||
+            !(['en', 'tr'] as const).some(
+              (locale) =>
+                typeof entry.relationship?.[locale] === 'string' &&
+                entry.relationship[locale]!.trim(),
+            ),
+        ))
+    )
+      throw new Error(`Invalid related equipment on ${machine.id}.`);
+    if (
       !machine.published?.length ||
       !machine.images?.length ||
       !Array.isArray(machine.specs) ||
@@ -222,6 +240,12 @@ export function validateContent(
       throw new Error(`Invalid specification table ${machine.id}.`);
   }
   for (const article of value.articles) {
+    if (
+      article.cardImage &&
+      (!safeMediaUrl(article.cardImage.src) ||
+        article.published.some((locale) => !article.cardImage?.alt?.[locale]?.trim()))
+    )
+      throw new Error(`Invalid editorial cover on ${article.id}.`);
     const tools = (article.sections || []).flatMap((s) => (s.tool ? [s.tool] : []));
     if (tools.some((tool) => !toolSupportsCategory(tool, article.categoryId)))
       throw new Error(

@@ -2,11 +2,14 @@
 import type { Article, Locale } from '../lib/types';
 import { l, url } from '../lib/i18n';
 import Media from './Media.astro';
+import { readingMinutes } from '../lib/guides';
+import { guidePresentation } from '../lib/guide-presentation';
 interface Props {
   article: Article;
   locale: Locale;
 }
 const { article, locale } = Astro.props;
+const presentation = guidePresentation(article, locale);
 ---
 
 <article class="article-card">
@@ -15,19 +18,68 @@ const { article, locale } = Astro.props;
     href={url(locale, 'guides', article.slug[locale])}
     aria-label={article.title[locale]}
   >
-    <Media src={article.image} alt="" width="640" height="420" loading="lazy" />
+    <Media
+      src={presentation.image}
+      alt={presentation.alt}
+      width="640"
+      height="420"
+      loading="lazy"
+    />
   </a>
   <div class="article-meta">
     <span>{article.tag[locale]}</span>
     <span>
-      {article.minutes} {l(locale, 'dk', 'min read')}
+      {readingMinutes(article, locale)} {l(locale, 'dk', 'min read')}
     </span>
   </div>
   <h3>
-    <a href={url(locale, 'guides', article.slug[locale])}>{article.title[locale]}</a>
+    <a href={url(locale, 'guides', article.slug[locale])}>{presentation.title}</a>
   </h3>
   <p>{article.excerpt[locale]}</p>
   <a class="text-link" href={url(locale, 'guides', article.slug[locale])}>
     {l(locale, 'Rehberi okuyun', 'Read the guide')}
   </a>
 </article>
+<style>
+  .article-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: white;
+    padding-bottom: 24px;
+  }
+  .article-image {
+    display: block;
+    overflow: hidden;
+    background: var(--steel);
+  }
+  .article-meta,
+  h3,
+  p,
+  .article-card > .text-link {
+    margin-inline: 24px;
+  }
+  .article-meta {
+    margin-top: 20px;
+  }
+  .article-card h3 {
+    font: 600 23px/1.25 var(--body);
+    letter-spacing: -0.02em;
+    color: var(--primary);
+    margin-block: 12px;
+  }
+  .article-card p {
+    font: 400 15px/1.65 var(--body);
+    margin-bottom: 20px;
+  }
+  .article-card > .text-link {
+    margin-top: auto;
+    min-height: 44px;
+    align-self: flex-start;
+    display: flex;
+    align-items: center;
+  }
+</style>

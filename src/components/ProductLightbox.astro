@@ -13,6 +13,7 @@ const photos = product.images.map((image) => ({
   src: withBase(image.src),
   alt: image.alt[locale],
   placeholder: !!image.placeholder,
+  label: image.label?.[locale],
 }));
 ---
 
@@ -98,7 +99,12 @@ const photos = product.images.map((image) => ({
       hidden
       draggable="false"
     />
-    <p data-gallery-error role="status" hidden></p>
+    <div class="product-gallery-recovery" data-gallery-recovery hidden>
+      <p data-gallery-error role="status" hidden></p>
+      <button type="button" data-gallery-retry>
+        {l(locale, 'Yeniden dene', 'Retry')}
+      </button>
+    </div>
   </div>
   <footer class="product-lightbox-footer">
     <button
@@ -120,7 +126,9 @@ const photos = product.images.map((image) => ({
             type="button"
             data-gallery-index={index}
             aria-pressed={index === 0}
-            aria-label={l(locale, 'Fotoğrafı görüntüle ', 'View photo ') + (index + 1)}
+            aria-label={
+              image.label || l(locale, 'Fotoğrafı görüntüle ', 'View photo ') + (index + 1)
+            }
           >
             <img
               src={productImageUrl(image.src, 220)}

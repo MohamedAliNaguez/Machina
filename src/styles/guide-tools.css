@@ -245,6 +245,7 @@
   background: transparent;
   width: 100%;
   max-width: none;
+  container-type: inline-size;
 }
 .steel-page .guide-reader .guide-prose .rfq-sales h2 {
   font-family: var(--body);
@@ -371,5 +372,18 @@
   }
   .silo-plan-metrics dd {
     text-align: left;
+  }
+}
+
+/* Embedded enquiry forms respond to the reader column, not the viewport. */
+@container (max-width: 720px) {
+  .steel-page .guide-reader .rfq-sales .enquiry-form .form-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+@container (max-width: 360px) {
+  .steel-page .guide-reader .rfq-sales .enquiry-form .phone-input-group {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

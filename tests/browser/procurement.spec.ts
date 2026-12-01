@@ -1,5 +1,31 @@
 import { test, expect } from '@playwright/test';
 const path = '/design/guides/en/cement-bulker-quotation-checklist/';
+
+test('embedded sales heading spans the form and contact fields fit the reader column', async ({
+  page,
+}) => {
+  for (const width of [1440, 1200, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto('/en/guides/cement-bulker-quotation-checklist/');
+    const form = page.locator('.rfq-sales .enquiry-form');
+    const heading = form.locator(':scope > h2');
+    expect(await heading.evaluate((node) => getComputedStyle(node).display)).toBe('block');
+    const headingBox = await heading.boundingBox();
+    const formBox = await form.boundingBox();
+    expect(headingBox!.width).toBeGreaterThan(formBox!.width * 0.95);
+    const country = form.locator('[name="phoneCountry"]');
+    const phone = form.locator('[name="phone"]');
+    const countryBox = await country.boundingBox();
+    const phoneBox = await phone.boundingBox();
+    if (formBox!.width < 360) {
+      expect(phoneBox!.y).toBeGreaterThan(countryBox!.y);
+      expect(phoneBox!.width).toBeGreaterThan(formBox!.width * 0.9);
+    } else expect(phoneBox!.width).toBeGreaterThan(180);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+  }
+});
 test('procurement tools calculate screening examples, reject invalid values and explain components', async ({
   page,
 }) => {
