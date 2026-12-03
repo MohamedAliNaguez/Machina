@@ -53,6 +53,7 @@ export interface Machine extends SeoFields {
   specs: { label: Localized; value: string }[];
   images: {
     src: string;
+    originalFilename?: string | null;
     alt: Localized;
     label?: Partial<Localized>;
     illustrative: boolean;

@@ -47,10 +47,19 @@ const referencePoints =
       ]
     : [];
 const points =
-  model?.hotspots?.map((point) => ({
-    title: point.title[locale],
-    description: point.description[locale],
-  })) || referencePoints;
+  model?.hotspots?.map((point) => {
+    const photo = point.photo
+      ? product.images.find(
+          (image) => (image.originalFilename ?? image.src.split('/').pop()) === point.photo,
+        )
+      : undefined;
+    return {
+      title: point.title[locale],
+      description: point.description[locale],
+      photo: photo && { src: withBase(photo.src), alt: photo.alt[locale] },
+    };
+  }) || referencePoints;
+const isWType = product.id === 'w-type-silobas';
 ---
 
 <dialog
@@ -60,6 +69,7 @@ const points =
   data-product-inspection
   data-locale={locale}
   data-model-src={model ? withBase(model.src) : ''}
+  data-environment={isWType && model ? withBase('/models/w-type-studio.hdr') : undefined}
   data-hotspots={JSON.stringify(model?.hotspots || [])}
   data-points={JSON.stringify(points)}
 >
@@ -107,6 +117,32 @@ const points =
           </div>
         </div>
         <div class="inspection-model-host" data-inspection-host></div>
+        {isWType && model && (
+          <button type="button" class="inspection-photo-open" data-photo-open hidden>
+            {l(locale, 'Ayrıntı fotoğrafını aç', 'View detail photograph')}
+          </button>
+        )}
+        {isWType && model && (
+          <div class="inspection-photo-detail" data-inspection-photo hidden>
+            <div
+              class="inspection-photo-scroll"
+              data-photo-scroll
+              tabindex="0"
+              role="region"
+              aria-label={l(locale, 'Ayrıntı fotoğrafı', 'Detail photograph')}
+            >
+              <img data-photo-image alt="" />
+            </div>
+            <div class="inspection-photo-actions">
+              <button type="button" data-photo-size aria-pressed="false">
+                {l(locale, 'Tam boyut', 'Actual size')}
+              </button>
+              <button type="button" data-photo-back>
+                {l(locale, '3D görünüme dön', 'Return to 3D')}
+              </button>
+            </div>
+          </div>
+        )}
         <span class="inspection-canvas-label" data-inspection-label>
           {l(locale, 'REFERANS GÖRSEL', 'REFERENCE IMAGE')}
         </span>
@@ -131,13 +167,25 @@ const points =
           role="group"
           aria-label={l(locale, 'Kayıtlı görünümler', 'Saved views')}
         >
-          <button type="button" data-inspection-view="35deg 75deg auto" disabled>
+          <button
+            type="button"
+            data-inspection-view={isWType ? '32deg 73deg 85%' : '35deg 75deg auto'}
+            disabled
+          >
             {l(locale, 'Üç çeyrek', 'Three-quarter')}
           </button>
-          <button type="button" data-inspection-view="90deg 90deg auto" disabled>
+          <button
+            type="button"
+            data-inspection-view={isWType ? '0deg 85deg auto' : '90deg 90deg auto'}
+            disabled
+          >
             {l(locale, 'Yan', 'Side')}
           </button>
-          <button type="button" data-inspection-view="180deg 80deg auto" disabled>
+          <button
+            type="button"
+            data-inspection-view={isWType ? '90deg 83deg auto' : '180deg 80deg auto'}
+            disabled
+          >
             {l(locale, 'Arka', 'Rear')}
           </button>
         </div>
@@ -192,23 +240,25 @@ const points =
       </p>
       <div class="inspection-points">
         {points.map((point, index) => (
-          <button type="button" data-inspection-point={index} aria-pressed={index === 0}>
+          <button type="button" data-inspection-point={index} aria-pressed={!model && index === 0}>
             <b>{String(index + 1).padStart(2, '0')}</b>
             {point.title}
           </button>
         ))}
       </div>
       {points[0] && (
-        <div class="inspection-readout" aria-live="polite">
+        <div class="inspection-readout" aria-live="polite" hidden={Boolean(model)}>
           <h3 data-inspection-point-title>{points[0].title}</h3>
           <p data-inspection-point-description>{points[0].description}</p>
         </div>
       )}
       <div class="inspection-availability">
         <strong>
-          {model
-            ? l(locale, 'Onaylı 3D model', 'Approved 3D model')
-            : l(locale, 'Onaylı 3D model bekleniyor', 'Awaiting an approved 3D model')}
+          {model?.approved === false
+            ? l(locale, 'Fotoğraflara dayalı 3D illüstrasyon', 'Photo-based 3D illustration')
+            : model
+              ? l(locale, 'Onaylı 3D model', 'Approved 3D model')
+              : l(locale, 'Onaylı 3D model bekleniyor', 'Awaiting an approved 3D model')}
         </strong>
         <p>
           {l(

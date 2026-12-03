@@ -709,9 +709,76 @@
   --poster-color: transparent;
   --progress-bar-color: var(--accent);
 }
+.product-inspection[data-environment] .inspection-reference[hidden] + .inspection-model-host {
+  background: radial-gradient(ellipse at 45% 36%, #fbfcfa 18%, #e6ebe7 100%);
+  border-radius: 8px;
+}
 .inspection-model-host .inspection-hotspot {
   position: static;
   transform: none;
+}
+.inspection-model-host .inspection-hotspot[aria-pressed='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.inspection-model-host .inspection-hotspot:focus-visible {
+  opacity: 1;
+}
+.inspection-photo-open,
+.inspection-photo-actions button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--primary);
+  background: #fff;
+  cursor: pointer;
+}
+.inspection-photo-open {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+}
+.inspection-photo-detail {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #f5f6f3;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.inspection-photo-detail[hidden],
+[data-viewing-photo] .inspection-bottom,
+[data-viewing-photo] .inspection-photo-open {
+  display: none;
+}
+.inspection-photo-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.inspection-photo-scroll img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.inspection-photo-detail:has([data-photo-size][aria-pressed='true']) img {
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: auto;
+}
+.inspection-photo-actions {
+  padding: 6px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.inspection-photo-actions button:last-child,
+.inspection-photo-actions button[aria-pressed='true'] {
+  background: var(--primary);
+  color: white;
 }
 .inspection-canvas-label {
   position: absolute;

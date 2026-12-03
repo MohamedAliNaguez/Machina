@@ -47,7 +47,7 @@ function approvedFixture(): Content {
 const release = { releaseReady: true, preview: false, noindex: false };
 test('unverified repository content remains review-only with exactly five families', () => {
   validateContent(repositoryContent, false);
-  assert.equal(repositoryContent.machines.length, 14);
+  assert.equal(repositoryContent.machines.length, 15);
   assert.equal(repositoryContent.articles.length, 0);
   assert.equal(searchReleasePages(repositoryContent).filter((p) => !p.issues.length).length, 0);
   assert.throws(

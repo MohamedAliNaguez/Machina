@@ -8,19 +8,94 @@ if (dialog) {
   const host = root.querySelector<HTMLElement>('[data-inspection-host]')!;
   const reference = root.querySelector<HTMLElement>('[data-inspection-reference]')!;
   const status = root.querySelector<HTMLElement>('[data-inspection-status]')!;
+  const overview =
+    root.querySelector<HTMLElement>('[data-inspection-view]')!.dataset.inspectionView!;
   const load = root.querySelector<HTMLButtonElement>('[data-inspection-load]');
-  const points: { title: string; description: string }[] = JSON.parse(root.dataset.points || '[]');
-  const hotspots: { position: string; normal: string; title: { en: string; tr: string } }[] =
-    JSON.parse(root.dataset.hotspots || '[]');
+  const points: { title: string; description: string; photo?: { src: string; alt: string } }[] =
+    JSON.parse(root.dataset.points || '[]');
+  const hotspots: {
+    position: string;
+    normal: string;
+    orbit?: string;
+    title: { en: string; tr: string };
+  }[] = JSON.parse(root.dataset.hotspots || '[]');
   let viewer: ModelViewerElement | undefined;
   let returnTo: HTMLElement | null = null;
   let overflow = '';
   let timeout: ReturnType<typeof setTimeout> | undefined;
   let loadAttempt = 0;
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const readout = root.querySelector<HTMLElement>('.inspection-readout');
+  const photo = root.querySelector<HTMLElement>('[data-inspection-photo]');
+  const photoButton = root.querySelector<HTMLButtonElement>('[data-photo-open]');
+  const photoImage = root.querySelector<HTMLImageElement>('[data-photo-image]');
+  const photoSize = root.querySelector<HTMLButtonElement>('[data-photo-size]');
+  const photoScroll = root.querySelector<HTMLElement>('[data-photo-scroll]');
+  let selected = -1;
+  function leavePhoto() {
+    if (photo) photo.hidden = true;
+    host.inert = false;
+    root.removeAttribute('data-viewing-photo');
+    photoSize?.setAttribute('aria-pressed', 'false');
+  }
+  function focusCamera(i: number) {
+    const spot = hotspots[i];
+    if (!viewer?.loaded || !spot?.orbit) return;
+    viewer.cameraTarget = spot.position;
+    viewer.cameraOrbit = spot.orbit;
+    if (reduced()) viewer.jumpCameraToGoal();
+  }
+  function clearPoint() {
+    selected = -1;
+    leavePhoto();
+    if (readout) readout.hidden = true;
+    if (photoButton) photoButton.hidden = true;
+    root
+      .querySelectorAll('[data-inspection-point]')
+      .forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  }
+  photoButton?.addEventListener('click', () => {
+    const detail = points[selected]?.photo;
+    if (!detail || !photo || !photoImage) return;
+    photoImage.alt = detail.alt;
+    photoImage.src = detail.src;
+    photo.hidden = false;
+    host.inert = true;
+    root.setAttribute('data-viewing-photo', '');
+    photoScroll?.scrollTo(0, 0);
+    root.querySelector<HTMLButtonElement>('[data-photo-back]')?.focus();
+  });
+  photoSize?.addEventListener('click', () => {
+    const enlarge = photoSize.getAttribute('aria-pressed') !== 'true';
+    photoSize.setAttribute('aria-pressed', String(enlarge));
+    if (photoScroll) {
+      photoScroll.scrollTo(
+        (photoScroll.scrollWidth - photoScroll.clientWidth) / 2,
+        (photoScroll.scrollHeight - photoScroll.clientHeight) / 2,
+      );
+      photoScroll.focus({ preventScroll: true });
+    }
+  });
+  root.querySelector('[data-photo-back]')?.addEventListener('click', () => {
+    leavePhoto();
+    photoButton?.focus();
+  });
   const setPoint = (i: number) => {
     const point = points[i];
     if (!point) return;
+    selected = i;
+    leavePhoto();
+    if (readout) readout.hidden = false;
+    if (photoButton) photoButton.hidden = !point.photo;
+    root
+      .querySelectorAll('[data-inspection-view]')
+      .forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    focusCamera(i);
+    if (hotspots[i]?.orbit && matchMedia('(max-width: 800px)').matches)
+      host.parentElement?.scrollIntoView({
+        block: 'nearest',
+        behavior: reduced() ? 'instant' : 'smooth',
+      });
     root
       .querySelectorAll<HTMLElement>('[data-inspection-point]')
       .forEach((button) =>
@@ -44,6 +119,7 @@ if (dialog) {
       document.body.style.overflow = 'hidden';
       if (!reduced()) root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 });
       root.querySelector<HTMLButtonElement>('[data-inspection-close]')?.focus();
+      if (root.dataset.modelSrc && !viewer && load && !load.disabled) load.click();
     });
   });
   root
@@ -59,6 +135,10 @@ if (dialog) {
     viewer?.remove();
     viewer = undefined;
     reference.hidden = false;
+    root.querySelector('[data-inspection-label]')!.textContent = text(
+      'REFERANS GÖRSEL',
+      'REFERENCE IMAGE',
+    );
     root
       .querySelectorAll<HTMLButtonElement>(
         '[data-inspection-view],[data-inspection-mode],[data-inspection-zoom],[data-inspection-reset]',
@@ -89,9 +169,13 @@ if (dialog) {
       viewer.setAttribute('camera-controls', '');
       viewer.setAttribute('touch-action', 'none');
       viewer.setAttribute('disable-pan', '');
-      viewer.setAttribute('camera-orbit', '35deg 75deg auto');
+      viewer.cameraOrbit = overview;
+      if (hotspots.some((spot) => spot.orbit)) {
+        viewer.minCameraOrbit = 'auto 0deg 0.4m';
+        viewer.setAttribute('interpolation-decay', '85');
+      }
       viewer.setAttribute('shadow-intensity', '1');
-      viewer.setAttribute('environment-image', 'neutral');
+      viewer.setAttribute('environment-image', root.dataset.environment || 'neutral');
       viewer.setAttribute('interaction-prompt', 'none');
       hotspots.forEach((point, i) => {
         const button = document.createElement('button');
@@ -112,6 +196,8 @@ if (dialog) {
           clearTimeout(timeout);
           reference.hidden = true;
           load.hidden = true;
+          if (selected >= 0) focusCamera(selected);
+          else root.querySelector('[data-inspection-view]')?.setAttribute('aria-pressed', 'true');
           root.querySelector('[data-inspection-label]')!.textContent = text('3D MODEL', '3D MODEL');
           status.textContent = text(
             'Döndürmek için sürükleyin · Yakınlaştırmak için kaydırın veya sıkıştırın',
@@ -135,6 +221,9 @@ if (dialog) {
   root.querySelectorAll<HTMLButtonElement>('[data-inspection-view]').forEach((button) =>
     button.addEventListener('click', () => {
       if (!viewer) return;
+      clearPoint();
+      viewer.cameraTarget = 'auto auto auto';
+      viewer.fieldOfView = 'auto';
       viewer.cameraOrbit = button.dataset.inspectionView!;
       root
         .querySelectorAll('[data-inspection-view]')
@@ -171,8 +260,12 @@ if (dialog) {
   );
   root.querySelector('[data-inspection-reset]')?.addEventListener('click', () => {
     if (!viewer) return;
+    clearPoint();
+    root
+      .querySelectorAll('[data-inspection-view]')
+      .forEach((button, index) => button.setAttribute('aria-pressed', String(index === 0)));
     viewer.cameraTarget = 'auto auto auto';
-    viewer.cameraOrbit = '35deg 75deg auto';
+    viewer.cameraOrbit = overview;
     viewer.fieldOfView = 'auto';
     if (reduced()) viewer.jumpCameraToGoal();
   });

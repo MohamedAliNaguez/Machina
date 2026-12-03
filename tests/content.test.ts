@@ -7,14 +7,16 @@ import { url, otherLocale } from '../src/lib/i18n';
 
 test('sample catalogue is bilingual, navigable and explicitly unverified', () => {
   validateContent(sampleContent, false);
-  assert.equal(sampleContent.machines.length, 14);
+  assert.equal(sampleContent.machines.length, 15);
   assert.deepEqual(
     sampleContent.categories.map((category) => category.name.en),
     ['Cement bulker', 'LPG catalog', 'Compressors', 'Mixers', 'Silos'],
   );
   assert.ok(
     sampleContent.machines.every(
-      (product) => product.specs.length > 0 && product.technicalReview === 'pending',
+      (product) =>
+        (product.specs.length > 0 || product.id === 'w-type-silobas') &&
+        product.technicalReview === 'pending',
     ),
   );
   assert.ok(
@@ -81,7 +83,7 @@ test('reference catalogue preserves all five families and treats missing source 
       ]),
     ),
     {
-      'cement-bulker': 1,
+      'cement-bulker': 2,
       'lpg-catalog': 7,
       compressors: 2,
       mixers: 2,

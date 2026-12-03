@@ -95,6 +95,120 @@
     "technicalReview": "pending"
   },
   {
+    "id": "w-type-silobas",
+    "slug": {
+      "tr": "w-type-silobas",
+      "en": "w-type-silobas"
+    },
+    "name": {
+      "tr": "W tipi çimento silobası",
+      "en": "W-type cement bulker"
+    },
+    "model": "W-type cement bulker",
+    "categoryId": "cement-bulker",
+    "kind": "new",
+    "status": "available",
+    "summary": {
+      "tr": "Dökme çimento taşımacılığı için W tipi silobas yarı römork",
+      "en": "W-type semi-trailer for bulk cement transport"
+    },
+    "description": {
+      "tr": "W tipi çimento silobasını farklı açılardan inceleyin. Galeride şasi, boşaltma hattı, üst yürüme platformu ve dolum kapaklarının yakın çekimleri de yer alıyor. Kapasite, bağlantılar ve teslimat kapsamını teklif aşamasında teyit edin.",
+      "en": "Explore the W-type cement bulker from multiple angles, including close-ups of the chassis, discharge pipework, top walkway and loading hatches. Confirm capacity, connections and delivery scope when requesting a quotation."
+    },
+    "applications": {
+      "tr": ["Dökme çimento taşımacılığı"],
+      "en": ["Bulk cement transport"]
+    },
+    "specs": [],
+    "images": [
+      {
+        "src": "/images/products/technicsan/w-type-rear-three-quarter.webp",
+        "alt": {
+          "tr": "TECHNICSAN W tipi çimento silobasının arka çapraz görünümü",
+          "en": "Rear three-quarter view of the TECHNICSAN W-type cement bulker"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/w-type-side-profile.webp",
+        "alt": {
+          "tr": "W tipi çimento silobasının tam yan görünümü",
+          "en": "Full side profile of the W-type cement bulker"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/w-type-rear.webp",
+        "alt": {
+          "tr": "W tipi silobasın arka merdiveni ve bağlantıları",
+          "en": "Straight rear view showing the W-type bulker's ladder and connections"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/w-type-trailer-rear-angle.webp",
+        "alt": {
+          "tr": "W tipi çimento silobasının arka merdiveni ve üst platformu",
+          "en": "Angled rear view showing the bulker's ladder and top walkway"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/w-type-tractor-left.webp",
+        "alt": {
+          "tr": "Çekiciye bağlı W tipi çimento silobasının sol arka çapraz görünümü",
+          "en": "Left rear three-quarter view of the W-type bulker coupled to a tractor"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/w-type-tractor-right.webp",
+        "alt": {
+          "tr": "Çekiciye bağlı W tipi çimento silobasının sağ arka çapraz görünümü",
+          "en": "Right rear three-quarter view of the W-type bulker coupled to a tractor"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/w-type-chassis-and-hoses.webp",
+        "alt": {
+          "tr": "W tipi silobasın şasisi, hortumları, destek ayağı ve tekerlekleri",
+          "en": "Close-up of the bulker chassis, hoses, landing leg and wheels"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/w-type-top-walkway.webp",
+        "alt": {
+          "tr": "W tipi silobasın üst yürüme platformu ve dolum kapakları",
+          "en": "Overhead view of the top walkway and loading hatches"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/w-type-hatch-and-gauges.webp",
+        "alt": {
+          "tr": "Dolum kapağı, mandalları ve basınç göstergeleri",
+          "en": "Close-up of a loading hatch, its clamps and pressure gauges"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/w-type-pipework-and-valve.webp",
+        "alt": {
+          "tr": "Boru hattı, valf ve kumanda panelinin yakın görünümü",
+          "en": "Close-up of the pipework, valve and control panel"
+        },
+        "rightsStatus": "pending"
+      }
+    ],
+    "source": "Product imagery supplied by TECHNICSAN. Technical documentation pending.",
+    "sample": true,
+    "published": ["tr", "en"],
+    "technicalReview": "pending"
+  },
+  {
     "id": "lpg-semi-trailer",
     "slug": {
       "tr": "lpg-semi-trailer",

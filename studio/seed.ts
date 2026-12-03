@@ -35,7 +35,19 @@ async function main() {
       );
     return uploads.get(src)!;
   };
-  const docs = await prepareSanitySeed(repositoryContent, upload, existing);
+  const productId = process.env.TECHNICSAN_SEED_PRODUCT;
+  const machines = repositoryContent.machines.filter((product) => product.id === productId);
+  if (productId && machines.length !== 1) throw new Error('Unknown catalogue product.');
+  const content = productId
+    ? { ...repositoryContent, categories: [], machines, articles: [], brands: [] }
+    : repositoryContent;
+  if (productId) {
+    const categoryId = `category-${machines[0].categoryId}`;
+    if (!existing.has(categoryId))
+      throw new Error('Publish the product category before importing.');
+    existing.add('siteSettings');
+  }
+  const docs = await prepareSanitySeed(content, upload, existing);
   if (!docs.length) {
     console.log('Nothing to import. Existing content and drafts were preserved.');
     return;

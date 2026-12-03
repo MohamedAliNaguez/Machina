@@ -5,7 +5,7 @@ import { prepareSanitySeed } from '../scripts/lib/sanity-seed';
 
 test('CMS migration retains stable routes, review flags, image metadata and five category references', async () => {
   const docs = await prepareSanitySeed(repositoryContent, async () => 'image-test-100x100-webp');
-  assert.equal(docs.length, 20);
+  assert.equal(docs.length, 21);
   assert.equal(docs.filter((doc) => doc._type === 'category').length, 5);
   assert.ok(docs.every((doc) => !doc._id.includes('.')));
   for (const product of repositoryContent.machines) {
