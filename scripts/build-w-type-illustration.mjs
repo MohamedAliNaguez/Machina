@@ -593,7 +593,7 @@ for (const [surface, geometries] of sections) {
   scene.add(new T.Mesh(merged, surface));
 }
 
-// Supply the browser Blob reader used by the exporter and append the PNG to its binary chunk.
+// Supply the browser Blob reader used by the exporter.
 globalThis.FileReader = class {
   async readAsArrayBuffer(blob) {
     this.result = await blob.arrayBuffer();
@@ -609,8 +609,7 @@ const logo = await sharp('public/brand/technicsan-compact.svg')
   .png()
   .toBuffer();
 const pad = (data, fill) => Buffer.concat([data, Buffer.alloc((4 - (data.length % 4)) % 4, fill)]);
-const chunks = [binary];
-let offset = binary.length;
+await mkdir('public/models', { recursive: true });
 gltf.images = [];
 gltf.textures = [];
 gltf.samplers = [33071, 10497].map((wrap) => ({
@@ -619,17 +618,16 @@ gltf.samplers = [33071, 10497].map((wrap) => ({
   wrapS: wrap,
   wrapT: wrap,
 }));
-function embedTexture(png, sampler) {
-  const bufferView =
-    gltf.bufferViews.push({ buffer: 0, byteOffset: offset, byteLength: png.length }) - 1;
-  const source = gltf.images.push({ bufferView, mimeType: 'image/png' }) - 1;
-  const chunk = pad(png, 0);
-  chunks.push(chunk);
-  offset += chunk.length;
+// Same-origin PNGs let the production viewer load textures under the site's standard policy.
+async function writeTexture(uri, png, sampler) {
+  await writeFile(`public/models/${uri}`, png);
+  const source = gltf.images.push({ uri }) - 1;
   return gltf.textures.push({ source, sampler }) - 1;
 }
 const branded = gltf.materials.find((entry) => entry.name === decal.name);
-branded.pbrMetallicRoughness.baseColorTexture = { index: embedTexture(logo, 0) };
+branded.pbrMetallicRoughness.baseColorTexture = {
+  index: await writeTexture('w-type-decal.png', logo, 0),
+};
 branded.alphaMode = 'BLEND';
 // Tileable fine grain breaks up uniform highlights on enamel, castings, and steel.
 const n = 128,
@@ -655,8 +653,8 @@ const texturePng = (data) =>
   sharp(data, { raw: { width: n, height: n, channels: 3 } })
     .png()
     .toBuffer();
-const grain = embedTexture(await texturePng(normalBytes), 1),
-  finish = embedTexture(await texturePng(finishBytes), 1);
+const grain = await writeTexture('w-type-grain.png', await texturePng(normalBytes), 1),
+  finish = await writeTexture('w-type-finish.png', await texturePng(finishBytes), 1);
 for (const entry of gltf.materials.filter((m) => m !== branded)) {
   entry.normalTexture = {
     index: grain,
@@ -664,7 +662,7 @@ for (const entry of gltf.materials.filter((m) => m !== branded)) {
   };
   entry.pbrMetallicRoughness.metallicRoughnessTexture = { index: finish };
 }
-const meshData = Buffer.concat(chunks);
+const meshData = binary;
 gltf.buffers[0].byteLength = meshData.length;
 const metadata = pad(Buffer.from(JSON.stringify(gltf)), 32);
 const header = Buffer.alloc(20);
@@ -677,7 +675,6 @@ const binHeader = Buffer.alloc(8);
 binHeader.writeUInt32LE(meshData.length);
 binHeader.writeUInt32LE(0x004e4942, 4);
 const target = 'public/models/technicsan-w-type-bulker-illustration.glb';
-await mkdir('public/models', { recursive: true });
 await writeFile(target, Buffer.concat([header, metadata, binHeader, meshData]));
 // An equirectangular studio rig gives curved enamel and polished rims broad, distinct reflections.
 const width = 256,
