@@ -90,6 +90,21 @@ if (gallery) {
     if (performance.now() < suppressClickUntil || event.detail > 1) return;
     toggleZoom();
   });
+  const thumbnailStrip = document.querySelector<HTMLElement>('#product-photo-strip');
+  const pageCount = document.querySelector('[data-product-photo-count]');
+  const showAll = document.querySelector<HTMLButtonElement>('[data-product-show-all]');
+  showAll?.addEventListener('click', () => {
+    const expanded = thumbnailStrip?.toggleAttribute('data-expanded') ?? false;
+    showAll.setAttribute('aria-expanded', String(expanded));
+    showAll.textContent = (expanded ? showAll.dataset.hide : showAll.dataset.show) ?? '';
+    if (!expanded && thumbnailStrip) {
+      const active = thumbnailStrip.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (active) {
+        thumbnailStrip.scrollLeft +=
+          active.getBoundingClientRect().left - thumbnailStrip.getBoundingClientRect().left;
+      }
+    }
+  });
   function sync(photo: GalleryPhoto) {
     main.removeAttribute('srcset');
     main.src = photo.src;
@@ -102,11 +117,22 @@ if (gallery) {
       .closest('.product-visual')
       ?.querySelector<HTMLElement>('.photography-pending');
     if (caption) caption.hidden = !photo.placeholder;
-    document
-      .querySelectorAll<HTMLButtonElement>('[data-product-photo]')
-      .forEach((button) =>
-        button.setAttribute('aria-pressed', String(button.dataset.productPhoto === photo.src)),
-      );
+    if (pageCount) pageCount.textContent = `${index + 1} / ${photos.length}`;
+    thumbnailStrip
+      ?.querySelectorAll<HTMLButtonElement>('[data-product-photo]')
+      .forEach((button, position) => {
+        const selected = position === index;
+        button.setAttribute('aria-pressed', String(selected));
+        if (selected && !thumbnailStrip.hasAttribute('data-expanded')) {
+          const strip = thumbnailStrip.getBoundingClientRect();
+          const thumbnail = button.getBoundingClientRect();
+          const distance =
+            thumbnail.left < strip.left
+              ? thumbnail.left - strip.left
+              : Math.max(0, thumbnail.right - strip.right);
+          if (distance) thumbnailStrip.scrollBy({ left: distance });
+        }
+      });
   }
   async function select(next: number, direction = 1) {
     if (closing) return;
@@ -281,7 +307,8 @@ if (gallery) {
       void select(next, next < index ? -1 : 1);
     }),
   );
-  dialog.addEventListener('keydown', (event) => {
+  document.addEventListener('keydown', (event) => {
+    if (!dialog.open || closing) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
       void select(index + (event.key === 'ArrowLeft' ? -1 : 1), event.key === 'ArrowLeft' ? -1 : 1);
@@ -350,4 +377,10 @@ if (gallery) {
       if (next >= 0) void select(next, next < index ? -1 : 1);
     }),
   );
+  document.querySelectorAll<HTMLButtonElement>('[data-product-photo-step]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const step = Number(button.dataset.productPhotoStep);
+      void select(index + step, step);
+    });
+  });
 }

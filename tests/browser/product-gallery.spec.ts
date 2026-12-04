@@ -6,7 +6,7 @@ test('enlarged product gallery slides, wraps and returns to the selected product
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en/products/v-type-silobas/');
-  await page.getByRole('button', { name: 'Photo 2', exact: true }).click();
+  await page.getByRole('button', { name: 'Side profile', exact: true }).click();
   const opener = page.getByRole('link', { name: /Enlarge image$/ });
   const photo2 = await page.locator('#product-main-image').getAttribute('src');
   const url = page.url();
@@ -58,6 +58,15 @@ test('Turkish mobile gallery supports swiping, thumbnails and closing', async ({
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/tr/urunler/v-type-silobas/');
+  await expect(page.locator('[data-primary-quote]')).toBeInViewport();
+  await expect(page.getByRole('link', { name: 'W tipi ile karşılaştırın' })).toHaveAttribute(
+    'href',
+    '/tr/urunler/w-type-silobas/',
+  );
+  await page.getByRole('button', { name: 'Önceki fotoğraf', exact: true }).click();
+  await expect(page.locator('[data-product-photo-count]')).toHaveText('15 / 15');
+  await page.getByRole('button', { name: 'Sonraki fotoğraf', exact: true }).click();
+  await expect(page.locator('[data-product-photo-count]')).toHaveText('1 / 15');
   await page.getByRole('link', { name: /Görseli büyüt$/ }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.locator('[data-gallery-count]')).toHaveText('1 / 15');
@@ -76,7 +85,7 @@ test('Turkish mobile gallery supports swiping, thumbnails and closing', async ({
     clientY: 355,
   });
   await expect(dialog.locator('[data-gallery-count]')).toHaveText('2 / 15');
-  await dialog.getByRole('button', { name: 'Fotoğrafı görüntüle 1', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Ön çapraz', exact: true }).click();
   await expect(dialog.locator('[data-gallery-count]')).toHaveText('1 / 15');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: 'test-results/product-lightbox-mobile.png' });

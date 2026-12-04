@@ -9,6 +9,7 @@ import ContactLinks from './ContactLinks.astro';
 import ProductInspection from './ProductInspection.astro';
 import { wTypeReferenceGroups, wTypeReferenceUrl } from '../data/w-type-reference';
 import { vTypeReferenceGroups, vTypeReferenceUrl } from '../data/v-type-reference';
+import { bulkerPhotoLabel } from '../data/bulker-photo-labels';
 import { getProductModel } from '../lib/product-models';
 import '../styles/catalogue-showroom.css';
 import { directContactLinks } from '../lib/contact';
@@ -33,6 +34,22 @@ const reference = isVType
 const displayedSpecs = isVType && product.technicalReview !== 'approved' ? [] : product.specs;
 const sourceReview = await getSourceReview(product.id);
 const { categories, machines, settings } = await getContent();
+const otherBulker =
+  reference &&
+  machines.find(
+    (item) =>
+      item.id === (isVType ? 'w-type-silobas' : 'v-type-silobas') &&
+      item.published.includes(locale),
+  );
+const galleryProduct = reference
+  ? {
+      ...product,
+      images: product.images.map((image) => ({
+        ...image,
+        label: { ...bulkerPhotoLabel(image), ...image.label },
+      })),
+    }
+  : product;
 const category = categories.find((item) => item.id === product.categoryId)!;
 const copy = labels(locale);
 const inspectionModel = getProductModel(product.id);
@@ -172,37 +189,82 @@ const schema = product.sample
               </span>
             </div>
             {product.images.length > 1 && (
-              <div
-                class="pressure-product-gallery"
-                role="group"
-                aria-label={l(locale, 'Ürün fotoğrafları', 'Product photographs')}
-              >
-                {product.images.map((image, index) => (
+              <>
+                <div class="product-gallery-navigation">
+                  <span data-product-photo-count aria-live="polite">
+                    1 / {product.images.length}
+                  </span>
                   <button
+                    class="product-gallery-show-all"
                     type="button"
-                    data-product-photo={withBase(image.src)}
-                    data-photo-alt={image.alt[locale]}
-                    data-photo-placeholder={String(!!image.placeholder)}
-                    aria-pressed={index === 0}
-                    aria-label={
-                      image.label?.[locale] || l(locale, 'Fotoğraf ', 'Photo ') + (index + 1)
-                    }
+                    data-product-show-all
+                    data-show={l(
+                      locale,
+                      `${product.images.length} fotoğrafın tümünü göster`,
+                      `View all ${product.images.length} photos`,
+                    )}
+                    data-hide={l(locale, 'Fotoğraf şeridine dön', 'Back to photo strip')}
+                    aria-controls="product-photo-strip"
+                    aria-expanded="false"
                   >
-                    <img
-                      src={withBase(productImageUrl(image.src, 220))}
-                      alt=""
-                      width="220"
-                      height="137"
-                      loading="lazy"
-                    />
-                    <span>
-                      {image.label?.[locale] || l(locale, 'Fotoğraf ', 'Photo ') + (index + 1)}
-                    </span>
+                    {l(
+                      locale,
+                      `${product.images.length} fotoğrafın tümünü göster`,
+                      `View all ${product.images.length} photos`,
+                    )}
                   </button>
-                ))}
-              </div>
+                  <div>
+                    <button
+                      type="button"
+                      data-product-photo-step="-1"
+                      aria-controls="product-photo-strip"
+                      aria-label={l(locale, 'Önceki fotoğraf', 'Previous photograph')}
+                    >
+                      ←
+                    </button>
+                    <button
+                      type="button"
+                      data-product-photo-step="1"
+                      aria-controls="product-photo-strip"
+                      aria-label={l(locale, 'Sonraki fotoğraf', 'Next photograph')}
+                    >
+                      →
+                    </button>
+                  </div>
+                </div>
+                <div
+                  class="pressure-product-gallery"
+                  id="product-photo-strip"
+                  role="group"
+                  aria-label={l(locale, 'Ürün fotoğrafları', 'Product photographs')}
+                >
+                  {galleryProduct.images.map((image, index) => (
+                    <button
+                      type="button"
+                      data-product-photo={withBase(image.src)}
+                      data-photo-alt={image.alt[locale]}
+                      data-photo-placeholder={String(!!image.placeholder)}
+                      aria-pressed={index === 0}
+                      aria-label={
+                        image.label?.[locale] || l(locale, 'Fotoğraf ', 'Photo ') + (index + 1)
+                      }
+                    >
+                      <img
+                        src={withBase(productImageUrl(image.src, 220))}
+                        alt=""
+                        width="220"
+                        height="137"
+                        loading="lazy"
+                      />
+                      <span>
+                        {image.label?.[locale] || l(locale, 'Fotoğraf ', 'Photo ') + (index + 1)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </>
             )}
-            <ProductLightbox product={product} locale={locale} />
+            <ProductLightbox product={galleryProduct} locale={locale} />
             <p class="product-gallery-help">
               {l(
                 locale,
@@ -215,22 +277,50 @@ const schema = product.sample
             <span class="pressure-product-type">{category.name[locale]}</span>
             <h1>{product.name[locale]}</h1>
             <p class="pressure-product-lead">{product.summary[locale]}</p>
-            <dl class="product-key-facts">
-              <div>
-                <dt>{l(locale, 'Ürün grubu', 'Product family')}</dt>
-                <dd>{category.name[locale]}</dd>
+            {reference ? (
+              <div class="bulker-reference-summary">
+                <a class="text-link" href="#specifications">
+                  {l(locale, 'OKT Trailer referans özellikleri', 'OKT Trailer reference specs')}
+                </a>
+                <p>
+                  {isVType
+                    ? l(
+                        locale,
+                        '30, 34 ve 37 m³ · Tek sevk hunisi · Karbon çeliği',
+                        '30, 34 and 37 m³ · One discharge hopper · Carbon steel',
+                      )
+                    : l(
+                        locale,
+                        '31–60 m³ seçenekleri · 1–5 sevk hunisi · Alüminyum alaşımı, karbon çeliği veya paslanmaz çelik',
+                        '31–60 m³ options · 1–5 discharge hoppers · Aluminium alloy, carbon steel or stainless steel',
+                      )}
+                </p>
+                {otherBulker && (
+                  <a class="text-link" href={url(locale, 'machines', otherBulker.slug[locale])}>
+                    {isVType
+                      ? l(locale, 'W tipi ile karşılaştırın', 'Compare with the W-type')
+                      : l(locale, 'V tipi ile karşılaştırın', 'Compare with the V-type')}
+                  </a>
+                )}
               </div>
-              {displayedSpecs.slice(0, 2).map((spec) => (
+            ) : (
+              <dl class="product-key-facts">
                 <div>
-                  <dt>{spec.label[locale]}</dt>
-                  <dd>{spec.value}</dd>
+                  <dt>{l(locale, 'Ürün grubu', 'Product family')}</dt>
+                  <dd>{category.name[locale]}</dd>
                 </div>
-              ))}
-              <div>
-                <dt>{l(locale, 'Konfigürasyon', 'Configuration')}</dt>
-                <dd>{l(locale, 'Satış ekibiyle teyit edin', 'Confirm with sales')}</dd>
-              </div>
-            </dl>
+                {displayedSpecs.slice(0, 2).map((spec) => (
+                  <div>
+                    <dt>{spec.label[locale]}</dt>
+                    <dd>{spec.value}</dd>
+                  </div>
+                ))}
+                <div>
+                  <dt>{l(locale, 'Konfigürasyon', 'Configuration')}</dt>
+                  <dd>{l(locale, 'Satış ekibiyle teyit edin', 'Confirm with sales')}</dd>
+                </div>
+              </dl>
+            )}
             <div class="product-sales-actions">
               <a class="button button-accent" href={contact} data-primary-quote>
                 {copy.quote}
@@ -388,7 +478,7 @@ const schema = product.sample
           )
         )}
         {reference && (
-          <div class="product-configuration-table">
+          <div class="bulker-reference-specs">
             <h3>
               {l(
                 locale,

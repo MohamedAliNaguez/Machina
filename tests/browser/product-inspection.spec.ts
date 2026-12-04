@@ -10,8 +10,8 @@ test('photo-first product page opens the honest inspection fallback and restores
     if (/\.glb(?:\?|$)|model-viewer/.test(request.url())) modelRequests.push(request.url());
   });
   await page.goto('/en/products/v-type-silobas/');
-  await expect(page.locator('.pressure-product-gallery button')).toHaveCount(2);
-  const secondPhoto = page.getByRole('button', { name: 'Photo 2', exact: true });
+  await expect(page.locator('.pressure-product-gallery button')).toHaveCount(15);
+  const secondPhoto = page.getByRole('button', { name: 'Side profile', exact: true });
   const secondPhotoUrl = await secondPhoto.getAttribute('data-product-photo');
   await secondPhoto.click();
   await expect(page.locator('#product-main-image')).toHaveAttribute('src', secondPhotoUrl!);
@@ -44,7 +44,7 @@ test('mobile Turkish inspection and horizontal family filters remain accessible'
   await page.getByRole('checkbox', { name: 'Kompresörler', exact: true }).check();
   await expect(page.locator('[data-machine-card]:visible')).toHaveCount(2);
   await page.getByRole('button', { name: 'Tüm ürünler', exact: true }).click();
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(14);
+  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(15);
   await page.goto('/design/inspection-tr/');
   await page.getByRole('button', { name: '3D olarak inceleyin', exact: true }).click();
   await expect(page.locator('[data-product-inspection]')).toBeVisible();

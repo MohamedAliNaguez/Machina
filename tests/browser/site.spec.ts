@@ -96,7 +96,7 @@ test('source gallery, configurations, product quote context and mobile tables wo
   await page.getByRole('link', { name: 'Request a quote', exact: true }).last().click();
   await expect(page.getByLabel('Product of interest')).toHaveValue('wet-system');
   await page.goto('/en/products/v-type-silobas/');
-  const secondPhoto = page.getByRole('button', { name: 'Photo 2', exact: true });
+  const secondPhoto = page.getByRole('button', { name: 'Side profile', exact: true });
   const target = await secondPhoto.getAttribute('data-product-photo');
   await secondPhoto.click();
   await expect(page.locator('#product-main-image')).toHaveAttribute('src', target!);
