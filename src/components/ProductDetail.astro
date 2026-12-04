@@ -8,6 +8,7 @@ import ProductLightbox from './ProductLightbox.astro';
 import ContactLinks from './ContactLinks.astro';
 import ProductInspection from './ProductInspection.astro';
 import { wTypeReferenceGroups, wTypeReferenceUrl } from '../data/w-type-reference';
+import { vTypeReferenceGroups, vTypeReferenceUrl } from '../data/v-type-reference';
 import { getProductModel } from '../lib/product-models';
 import '../styles/catalogue-showroom.css';
 import { directContactLinks } from '../lib/contact';
@@ -22,6 +23,14 @@ interface Props {
   machine: Machine;
 }
 const { locale, machine: product } = Astro.props;
+const isVType = product.id === 'v-type-silobas';
+const isWType = product.id === 'w-type-silobas';
+const reference = isVType
+  ? { groups: vTypeReferenceGroups, url: vTypeReferenceUrl, model: 'V' }
+  : isWType
+    ? { groups: wTypeReferenceGroups, url: wTypeReferenceUrl, model: 'W' }
+    : undefined;
+const displayedSpecs = isVType && product.technicalReview !== 'approved' ? [] : product.specs;
 const sourceReview = await getSourceReview(product.id);
 const { categories, machines, settings } = await getContent();
 const category = categories.find((item) => item.id === product.categoryId)!;
@@ -70,7 +79,7 @@ const schema = product.sample
           .map((image) => new URL(withBase(image.src), origin).href),
         model: product.modelVerified ? product.model : undefined,
         sku: product.sku || undefined,
-        additionalProperty: product.specs.map((spec) => ({
+        additionalProperty: displayedSpecs.map((spec) => ({
           '@type': 'PropertyValue',
           name: spec.label[locale],
           value: spec.value,
@@ -211,7 +220,7 @@ const schema = product.sample
                 <dt>{l(locale, 'Ürün grubu', 'Product family')}</dt>
                 <dd>{category.name[locale]}</dd>
               </div>
-              {product.specs.slice(0, 2).map((spec) => (
+              {displayedSpecs.slice(0, 2).map((spec) => (
                 <div>
                   <dt>{spec.label[locale]}</dt>
                   <dd>{spec.value}</dd>
@@ -333,7 +342,7 @@ const schema = product.sample
       <section id="specifications">
         <span class="eyebrow">{l(locale, 'ÜRÜN BİLGİLERİ', 'PRODUCT INFORMATION')}</span>
         <h2>{l(locale, 'Teknik özellikler', 'Technical specifications')}</h2>
-        {product.specs.length ? (
+        {displayedSpecs.length ? (
           <div
             class="table-scroll"
             tabindex="0"
@@ -349,7 +358,7 @@ const schema = product.sample
                 )}
               </caption>
               <tbody>
-                {product.specs.map((spec) => (
+                {displayedSpecs.map((spec) => (
                   <tr>
                     <th scope="row">{spec.label[locale]}</th>
                     <td>{spec.value}</td>
@@ -359,7 +368,7 @@ const schema = product.sample
             </table>
           </div>
         ) : (
-          product.id !== 'w-type-silobas' && (
+          !reference && (
             <div class="pressure-data-pending">
               <strong>
                 {l(
@@ -378,7 +387,7 @@ const schema = product.sample
             </div>
           )
         )}
-        {product.id === 'w-type-silobas' && (
+        {reference && (
           <div class="product-configuration-table">
             <h3>
               {l(
@@ -390,11 +399,11 @@ const schema = product.sample
             <p class="section-note">
               {l(
                 locale,
-                'Bu değerler OKT Trailer’ın W tipi modeline aittir. Fotoğraflardaki aracın kapasitesini, basınç sınırlarını, donanımını ve uygunluk belgelerini teklif aşamasında teyit edin.',
-                'These figures describe OKT Trailer’s W-type model. Confirm the pictured trailer’s capacity, pressure limits, equipment and conformity documents when requesting a quotation.',
+                `Bu değerler OKT Trailer’ın ${reference.model} tipi modeline aittir. Fotoğraflardaki aracın kapasitesini, basınç sınırlarını, donanımını ve uygunluk belgelerini teklif aşamasında teyit edin.`,
+                `These figures describe OKT Trailer’s ${reference.model}-type model. Confirm the pictured trailer’s capacity, pressure limits, equipment and conformity documents when requesting a quotation.`,
               )}
             </p>
-            {wTypeReferenceGroups.map(({ title, rows }) => (
+            {reference.groups.map(({ title, rows }) => (
               <div class="table-scroll">
                 <table>
                   <caption>{title[locale]}</caption>
@@ -409,14 +418,16 @@ const schema = product.sample
                 </table>
               </div>
             ))}
-            <p class="section-note">
-              {l(
-                locale,
-                'Kaynağın teknik tablosunda 60 m³ seçeneği de listeleniyor. Ürün özetinde hacim aralığı 31–56 m³ olarak veriliyor.',
-                'The source’s technical table includes a 60 m³ option. Its product overview gives a range of 31–56 m³.',
-              )}
-            </p>
-            <a class="text-link" href={wTypeReferenceUrl}>
+            {isWType && (
+              <p class="section-note">
+                {l(
+                  locale,
+                  'Kaynağın teknik tablosunda 60 m³ seçeneği de listeleniyor. Ürün özetinde hacim aralığı 31–56 m³ olarak veriliyor.',
+                  'The source’s technical table includes a 60 m³ option. Its product overview gives a range of 31–56 m³.',
+                )}
+              </p>
+            )}
+            <a class="text-link" href={reference.url}>
               {l(
                 locale,
                 'Kaynak: OKT Trailer teknik özellikleri',
