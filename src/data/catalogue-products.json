@@ -249,6 +249,36 @@
         "rightsStatus": "pending"
       },
       {
+        "src": "/images/products/technicsan/w-type-hopper-pipework.webp",
+        "label": { "tr": "Huni ve borular", "en": "Hopper and pipework" },
+        "alt": {
+          "tr": "OKT Trailer referans görünümü: gövde altındaki sevk hunisi ve bağlantı hortumları",
+          "en": "OKT Trailer reference view of the underside hopper and connecting hoses"
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/v-type-gallery-hopper.webp",
+        "label": { "tr": "Huni referansı", "en": "Hopper reference" },
+        "alt": {
+          "tr": "V tipi galerisinde de gösterilen ortak donanım referansı: sevk hunisinin karşıdan görünümü",
+          "en": "Shared hardware reference also shown in the V-type gallery: straight-on view of the hopper"
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/v-type-gallery-outlet-coupling.webp",
+        "label": { "tr": "Kaplin referansı", "en": "Coupling reference" },
+        "alt": {
+          "tr": "V tipi galerisinde de gösterilen ortak donanım referansı: boşaltma kaplini ve vana kolu",
+          "en": "Shared hardware reference also shown in the V-type gallery: discharge coupling and valve handle"
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
         "src": "/images/products/technicsan/w-type-trailer-rear-angle.webp",
         "alt": {
           "tr": "W tipi çimento silobasının arka merdiveni ve üst platformu",
@@ -275,9 +305,10 @@
       {
         "src": "/images/products/technicsan/w-type-chassis-and-hoses.webp",
         "alt": {
-          "tr": "W tipi silobasın şasisi, hortumları, destek ayağı ve tekerlekleri",
-          "en": "Close-up of the bulker chassis, hoses, landing leg and wheels"
+          "tr": "OKT Trailer referans görünümü: yan vanalar, hortumlar, destek ayağı ve akslar",
+          "en": "OKT Trailer reference view of the side valves, hoses, landing leg and axles"
         },
+        "illustrative": true,
         "rightsStatus": "pending"
       },
       {
@@ -294,6 +325,16 @@
           "tr": "Dolum kapağı, mandalları ve basınç göstergeleri",
           "en": "Close-up of a loading hatch, its clamps and pressure gauges"
         },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/w-type-open-hatch.webp",
+        "label": { "tr": "Açık dolum kapağı", "en": "Open loading hatch" },
+        "alt": {
+          "tr": "OKT Trailer referans görünümü: açık dolum kapağı, conta ve mandallar",
+          "en": "OKT Trailer reference view of the open loading hatch, gasket and clamps"
+        },
+        "illustrative": true,
         "rightsStatus": "pending"
       },
       {
