@@ -42,7 +42,10 @@ test('guide card choices preserve article identity and keep local drafts out of 
   const production = guidePresentation(article, 'en', false);
   assert.equal(production.title, article.title.en);
   assert.equal(production.image, article.image);
-  assert.match(guidePresentation(article, 'en', true).image, /covers\/quotation-checklist/);
+  assert.equal(
+    guidePresentation(article, 'en', true).image,
+    '/images/guides/covers/quotation-trailer.webp',
+  );
   const edited = {
     ...article,
     cardTitle: { en: 'Editor title' },
