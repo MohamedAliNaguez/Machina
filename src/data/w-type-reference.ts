@@ -1,6 +1,6 @@
 // Reference configurations published by OKT Trailer. These figures do not
 // establish the ratings or compliance of the photographed TECHNICSAN unit.
-export const wTypeReferenceUrl = 'https://www.okt-trailer.com/w-tipi-yatay-silobas-semi-treyler';
+// Internal source: https://www.okt-trailer.com/w-tipi-yatay-silobas-semi-treyler
 
 export const wTypeReferenceGroups = [
   {

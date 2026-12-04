@@ -1,4 +1,4 @@
-export const vTypeReferenceUrl = 'https://www.okt-trailer.com/v-tipi-yatay-silobas-semi-treyler';
+// Internal source: https://www.okt-trailer.com/v-tipi-yatay-silobas-semi-treyler
 
 export const vTypeReferenceGroups = [
   {
@@ -17,7 +17,7 @@ export const vTypeReferenceGroups = [
     title: { en: 'Vessel and discharge system', tr: 'Gövde ve boşaltma sistemi' },
     rows: [
       ['Vessel material', 'Gövde malzemesi', { en: 'Carbon steel', tr: 'Karbon çeliği' }],
-      ['Design basis listed by OKT', 'OKT’nin belirttiği tasarım standardı', 'AD 2000'],
+      ['Reference design basis', 'Referans tasarım standardı', 'AD 2000'],
       ['Operating temperature', 'İşletme sıcaklığı', { en: '−40 to +80 °C', tr: '−40 ile +80 °C' }],
       ['Operating pressure', 'İşletme basıncı', '2 bar'],
       ['Test pressure', 'Test basıncı', '3 bar'],
