@@ -13,7 +13,7 @@ test('enlarged product gallery slides, wraps and returns to the selected product
   await opener.click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('[data-gallery-count]')).toHaveText('2 / 2');
+  await expect(dialog.locator('[data-gallery-count]')).toHaveText('2 / 15');
   await dialog.getByRole('button', { name: 'Zoom in', exact: true }).click();
   await expect(dialog).toHaveAttribute('data-zoomed', 'true');
   const canvas = await dialog.locator('[data-gallery-stage]').boundingBox();
@@ -33,10 +33,14 @@ test('enlarged product gallery slides, wraps and returns to the selected product
   await expect(dialog).not.toHaveAttribute('data-zoomed', 'true');
   await expect(dialog.locator('[data-gallery-view]')).toHaveAttribute('src', photo2!);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.keyboard.press('ArrowLeft');
+  await expect(dialog.locator('[data-gallery-count]')).toHaveText('1 / 15');
+  await page.keyboard.press('ArrowLeft');
+  await expect(dialog.locator('[data-gallery-count]')).toHaveText('15 / 15');
   await dialog.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(dialog.locator('[data-gallery-count]')).toHaveText('1 / 2');
+  await expect(dialog.locator('[data-gallery-count]')).toHaveText('1 / 15');
   await page.keyboard.press('ArrowRight');
-  await expect(dialog.locator('[data-gallery-count]')).toHaveText('2 / 2');
+  await expect(dialog.locator('[data-gallery-count]')).toHaveText('2 / 15');
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
     .analyze();
@@ -56,7 +60,7 @@ test('Turkish mobile gallery supports swiping, thumbnails and closing', async ({
   await page.goto('/tr/urunler/v-type-silobas/');
   await page.getByRole('link', { name: /Görseli büyüt$/ }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.locator('[data-gallery-count]')).toHaveText('1 / 2');
+  await expect(dialog.locator('[data-gallery-count]')).toHaveText('1 / 15');
   await expect(dialog.locator('[data-gallery-outgoing]')).toBeHidden();
   const stage = dialog.locator('[data-gallery-stage]');
   await stage.dispatchEvent('pointerdown', {
@@ -71,9 +75,9 @@ test('Turkish mobile gallery supports swiping, thumbnails and closing', async ({
     clientX: 90,
     clientY: 355,
   });
-  await expect(dialog.locator('[data-gallery-count]')).toHaveText('2 / 2');
+  await expect(dialog.locator('[data-gallery-count]')).toHaveText('2 / 15');
   await dialog.getByRole('button', { name: 'Fotoğrafı görüntüle 1', exact: true }).click();
-  await expect(dialog.locator('[data-gallery-count]')).toHaveText('1 / 2');
+  await expect(dialog.locator('[data-gallery-count]')).toHaveText('1 / 15');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: 'test-results/product-lightbox-mobile.png' });
   await dialog.getByRole('button', { name: 'Kapat', exact: true }).click();

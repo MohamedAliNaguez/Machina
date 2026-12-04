@@ -71,22 +71,124 @@
     ],
     "images": [
       {
-        "src": "/images/products/technicsan/v-type-three-quarter.webp",
+        "src": "/images/products/technicsan/v-type-gallery-front-angle.webp",
         "alt": {
-          "tr": "Temsili konfigürasyon: TECHNICSAN V tipi çimento silobası — arka üç çeyrek görünüm",
-          "en": "Illustrative configuration: TECHNICSAN V-type cement bulker — rear three-quarter view"
+          "tr": "V tipi çimento silobasının ön çapraz görünümü",
+          "en": "Front three-quarter view of the V-type cement bulker"
         },
-        "illustrative": true,
-        "rightsStatus": "approved"
+        "rightsStatus": "pending"
       },
       {
-        "src": "/images/products/technicsan/v-type-side.webp",
+        "src": "/images/products/technicsan/v-type-gallery-side-profile.webp",
         "alt": {
-          "tr": "Temsili konfigürasyon: TECHNICSAN V tipi çimento silobası — yan görünüm",
-          "en": "Illustrative configuration: TECHNICSAN V-type cement bulker — side profile"
+          "tr": "V tipi çimento silobasının tam yan görünümü",
+          "en": "Full side profile of the V-type cement bulker"
         },
-        "illustrative": true,
-        "rightsStatus": "approved"
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/v-type-gallery-rear-angle.webp",
+        "alt": {
+          "tr": "Erişim merdiveniyle arka çapraz görünüm",
+          "en": "Rear three-quarter view with the access ladder"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/v-type-gallery-axles.webp",
+        "alt": {
+          "tr": "Römork tekerlekleri ve yan boruların alçak açıdan görünümü",
+          "en": "Low-angle view of the trailer wheels and side pipework"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/v-type-gallery-top-walkway.webp",
+        "alt": {
+          "tr": "Üst yürüme platformu ve dolum kapakları",
+          "en": "Top walkway and loading hatches"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/v-type-gallery-control-panel.webp",
+        "alt": {
+          "tr": "Basınç göstergeleri ve kumanda paneli",
+          "en": "Pressure gauges and control panel"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/v-type-gallery-hopper.webp",
+        "alt": {
+          "tr": "Tank altındaki huni ve çıkış",
+          "en": "Hopper and outlet beneath the tank"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/v-type-gallery-discharge-pipe.webp",
+        "alt": {
+          "tr": "Tank altındaki boşaltma boruları",
+          "en": "Discharge pipework beneath the tank"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/v-type-gallery-outlet-coupling.webp",
+        "alt": {
+          "tr": "Boşaltma kaplininin yakın görünümü",
+          "en": "Close-up of the discharge coupling"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/v-type-gallery-chassis.webp",
+        "alt": {
+          "tr": "Şasi profilleri ve destek ayağı",
+          "en": "Chassis rails and landing leg"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/v-type-gallery-tank-skin.webp",
+        "alt": {
+          "tr": "Tank yan yüzeyi ve borunun yakın görünümü",
+          "en": "Close-up of the tank side and pipe"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/v-type-gallery-wheel-hub.webp",
+        "alt": {
+          "tr": "Tekerlek göbeği ve jant",
+          "en": "Wheel hub and rim"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/v-type-gallery-mudguard.webp",
+        "alt": {
+          "tr": "Çamurluk ve yan işaret lambası",
+          "en": "Mudguard and side marker"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/v-type-gallery-connections.webp",
+        "alt": {
+          "tr": "Bağlantı bloğu ve renkli hatlar",
+          "en": "Connection block and coloured lines"
+        },
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/technicsan/v-type-gallery-underframe-lines.webp",
+        "alt": {
+          "tr": "Şasi altından geçen hatlar",
+          "en": "Lines routed beneath the chassis"
+        },
+        "rightsStatus": "pending"
       }
     ],
     "source": "Technical documentation retained privately; confirmation pending.",
