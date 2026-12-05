@@ -378,6 +378,13 @@
   border-block: 1px solid var(--border);
   font-size: 14px;
 }
+.showroom-product .bulker-reference-summary .text-link {
+  color: var(--primary);
+}
+.showroom-product .bulker-reference-summary .text-link:hover,
+.showroom-product .bulker-reference-summary .text-link:focus-visible {
+  color: var(--primary-hover);
+}
 .bulker-reference-summary p {
   margin: 8px 0;
   color: var(--primary);
