@@ -318,7 +318,7 @@ const crumbSchema = breadcrumbs.length
       if (alternateLink && location.search) {
         const target = new URL(alternateLink.href);
         const allowed = /\/(contact|iletisim)\//.test(location.pathname)
-          ? ['product', 'machine', 'family', 'guide']
+          ? ['product', 'machine', 'family', 'guide', 'siloCapacity']
           : ['q', 'category', 'page'];
         const current = new URLSearchParams(location.search);
         allowed.forEach((key) => {

@@ -1,9 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import MachineCard from './MachineCard.astro';
+import ProductVisual from './ProductVisual.astro';
 import { getContent } from '../lib/content';
 import { l, labels, url, otherLocale } from '../lib/i18n';
 import type { Category, Locale } from '../lib/types';
+import { siloCapacityGroups, siloCapacityLabel } from '../data/silo-capacity-groups';
 import '../styles/category-editorial.css';
 interface Props {
   category: Category;
@@ -14,9 +16,14 @@ const { categories: allCategories, machines, articles } = await getContent();
 const categories = allCategories.filter((c) => (c.published ?? ['en', 'tr']).includes(locale));
 const editorial = category.editorial;
 const products = machines.filter(
-  (p) => p.categoryId === category.id && p.published.includes(locale),
+  (p) => p.categoryId === category.id && p.published.includes(locale) && p.id !== 'silo-tank',
 );
 const guides = articles.filter((a) => a.categoryId === category.id && a.published.includes(locale));
+const capacityGroups = category.id === 'silos' ? siloCapacityGroups : [];
+const productsById = new Map(products.map((product) => [product.id, product]));
+const otherProducts = products.filter(
+  (product) => !capacityGroups.some(({ id }) => product.id === `silos-${id}`),
+);
 ---
 
 <Layout
@@ -73,7 +80,7 @@ const guides = articles.filter((a) => a.categoryId === category.id && a.publishe
     <div class="section-heading">
       <h2 id="family-products-title">{category.name[locale]}</h2>
       <span>
-        {products.length} {l(locale, 'ürün', 'products')}
+        {capacityGroups.length + otherProducts.length} {l(locale, 'ürün', 'products')}
       </span>
     </div>
     <a
@@ -82,8 +89,54 @@ const guides = articles.filter((a) => a.categoryId === category.id && a.publishe
     >
       {l(locale, 'Katalogda arayın ve filtreleyin', 'Search and filter the catalogue')}
     </a>
-    <div class="machine-grid">
-      {products.map((p) => (
+    {capacityGroups.length > 0 && (
+      <p class="section-note">
+        {l(
+          locale,
+          'Bu değerler referans niteliğindedir. Teklif aşamasında mevcut konfigürasyonu ve kapasitenin tek bir siloya mı yoksa tesisin toplam depolamasına mı ait olduğunu teyit edin.',
+          'These capacity groups are for reference. Confirm the available configuration and whether the capacity applies to one silo or the installation as a whole when requesting a quote.',
+        )}
+      </p>
+    )}
+    <div class="machine-grid" id={capacityGroups.length ? 'silo-capacity-groups' : undefined}>
+      {capacityGroups.map(({ id, capacities }) => {
+        const capacity = siloCapacityLabel(capacities, locale);
+        const quote = labels(locale).quote;
+        const product = productsById.get(`silos-${id}`);
+        const image = product?.images[0];
+        return (
+          <article class="machine-card pressure-product-card silo-capacity-card">
+            <div class="machine-image">
+              <ProductVisual
+                src={image?.src || '/images/products/silos-placeholder.svg'}
+                alt={image?.alt[locale] || ''}
+                locale={locale}
+                placeholder={!image || image.placeholder}
+                sizes="(max-width: 480px) 90vw, (max-width: 760px) 44vw, 30vw"
+              />
+            </div>
+            <div class="machine-card-body">
+              <h3>
+                {product ? (
+                  <a href={url(locale, 'machines', product.slug[locale])}>{capacity}</a>
+                ) : (
+                  capacity
+                )}
+              </h3>
+              <a
+                class="text-link card-view"
+                href={
+                  url(locale, 'contact') + '?family=silos&siloCapacity=' + id + '#sales-enquiry'
+                }
+                aria-label={`${quote} (${capacity})`}
+              >
+                {quote}
+              </a>
+            </div>
+          </article>
+        );
+      })}
+      {otherProducts.map((p) => (
         <MachineCard machine={p} locale={locale} />
       ))}
     </div>

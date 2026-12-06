@@ -63,6 +63,12 @@
   scroll-margin-top: 20px;
   padding-block: 16px 52px;
 }
+#silo-capacity-groups {
+  scroll-margin-top: 108px;
+}
+.silo-capacity-card h3 {
+  font-variant-numeric: tabular-nums;
+}
 .family-products .machine-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

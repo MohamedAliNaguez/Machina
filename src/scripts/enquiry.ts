@@ -1,5 +1,6 @@
 import { validateEnquiry } from '../lib/enquiry-validation';
 import { parseInternationalPhone } from '../lib/phone';
+import { siloCapacityGroups, siloCapacityLabel } from '../data/silo-capacity-groups';
 function requestId() {
   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
   const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -37,6 +38,10 @@ export function initEnquiryForm() {
   const select = form.elements.namedItem('machineId') as HTMLSelectElement;
   if (selected && [...select.options].some((o) => o.value === selected)) select.value = selected;
   const family = params.get('family');
+  const siloCapacity =
+    family === 'silos'
+      ? siloCapacityGroups.find(({ id }) => id === params.get('siloCapacity'))
+      : undefined;
   const familyOption = [...select.options].find((item) => item.dataset.family === family);
   const familyId = familyOption?.dataset.family;
   if (!selected && family && !guide) {
@@ -57,6 +62,12 @@ export function initEnquiryForm() {
     );
   }
   const textarea = form.elements.namedItem('message') as HTMLTextAreaElement;
+  if (siloCapacity && !textarea.value) {
+    const capacity = siloCapacityLabel(siloCapacity.capacities, tr ? 'tr' : 'en');
+    textarea.value = tr
+      ? `${capacity} çimento silosu kapasite grubu için teklif almak istiyorum.`
+      : `I'd like a quote for the ${capacity} cement silo capacity group.`;
+  }
   const phoneInput = form.elements.namedItem('phone') as HTMLInputElement;
   const phoneCountry = form.elements.namedItem('phoneCountry') as HTMLSelectElement;
   phoneInput.addEventListener('change', () => {
