@@ -2,8 +2,24 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { planSilo } from '../src/lib/silo-planner';
 import { siloCapacityGuide } from '../src/data/silo-capacity';
+import { siloCapacityGroups, siloCapacityLabel } from '../src/data/silo-capacity-groups';
 import { sectionComplete } from '../src/lib/guides';
 import { toolSupportsCategory } from '../src/lib/procurement';
+
+test('the silo catalogue lists each reference tonnage once and keeps the existing gallery IDs', () => {
+  const capacities = siloCapacityGroups.flatMap((group) => group.capacities);
+  assert.deepEqual(
+    capacities,
+    [25, 30, 50, 75, 100, 125, 150, 200, 250, 300, 500, 1000, 2000, 2500, 3000],
+  );
+  assert.deepEqual(
+    siloCapacityGroups.slice(3).map((group) => group.id),
+    ['300-500', '500-1000', '1000-2000', '2000-2500-3000'],
+  );
+  assert.equal(siloCapacityLabel([2500, 3000], 'en'), '2,500 / 3,000 t');
+  assert.equal(siloCapacityLabel([2500, 3000], 'tr'), '2.500 / 3.000 t');
+});
+
 const example = {
   production: 100,
   dosage: 320,
