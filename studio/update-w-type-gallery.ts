@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { getCliClient } from 'sanity/cli';
 import products from '../src/data/catalogue-products.json';
+import type { Machine } from '../src/lib/types';
 
 const productId = 'product-w-type-silobas';
 const chassis = 'w-type-chassis-and-hoses.webp';
@@ -38,7 +39,7 @@ await writeFile(
   JSON.stringify(documents, null, 2),
 );
 
-const catalogue = products.find((product) => product.id === 'w-type-silobas')!;
+const catalogue = (products as Machine[]).find((product) => product.id === 'w-type-silobas')!;
 const uploads = new Map<string, GalleryPhoto>();
 for (const filename of changes) {
   const photo = catalogue.images.find((image) => image.src.endsWith(`/${filename}`));

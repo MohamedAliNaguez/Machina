@@ -431,6 +431,13 @@ const category = defineType({
   type: 'document',
   fields: [
     ...seoFields(),
+    defineField({
+      name: 'referenceSearchApproved',
+      title: 'Allow search with the brand release',
+      type: 'boolean',
+      description:
+        'For a factual reference catalogue category. Requires SEO approval for each locale. Does not release individual products or imply manufacturing approval.',
+    }),
     published(),
     defineField({
       name: 'editorial',
@@ -771,7 +778,7 @@ const siteSettings = defineType({
       initialValue: 'company',
       options: {
         list: [
-          { title: 'Brand presence — Home and Contact only', value: 'brand-only' },
+          { title: 'Brand presence and approved reference categories', value: 'brand-only' },
           {
             title: 'Company release — full evidence and page approvals required',
             value: 'company',

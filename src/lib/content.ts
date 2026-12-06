@@ -50,9 +50,9 @@ async function load(): Promise<Content> {
     validateContent(repositoryContent, launchReady, { enquiryProvider: provider });
     return {
       ...repositoryContent,
-      machines: [...repositoryContent.machines].sort(
-        (a, b) => (a.catalogueOrder ?? 1000) - (b.catalogueOrder ?? 1000),
-      ),
+      machines: repositoryContent.machines
+        .filter((machine) => machine.id !== 'silo-tank')
+        .sort((a, b) => (a.catalogueOrder ?? 1000) - (b.catalogueOrder ?? 1000)),
     };
   }
   if (source !== 'sanity' && source !== 'sample') throw new Error('Unknown content source.');

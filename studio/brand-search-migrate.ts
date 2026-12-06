@@ -1,5 +1,6 @@
 import { getCliClient } from 'sanity/cli';
 import { mkdir, writeFile } from 'node:fs/promises';
+import salesContact from '../src/data/contact.json';
 async function main() {
   const client = getCliClient({ apiVersion: '2025-02-19' }).withConfig({ useCdn: false });
   const docs = await client.fetch<any[]>(
@@ -11,7 +12,7 @@ async function main() {
   for (const d of docs)
     if (
       d.name !== 'TECHNICSAN' ||
-      d.email !== 'info@technicsan.com' ||
+      d.email !== salesContact.email ||
       d.phone?.replace(/\s/g, '') !== '+905327122417'
     )
       throw Error('Brand/contact details differ from the approved values; no update made.');
@@ -34,8 +35,8 @@ async function main() {
       tr: 'Endüstriyel Ekipman için Satış İletişimi',
     },
     seoDescription: {
-      en: 'Contact TECHNICSAN at info@technicsan.com or +90 532 712 24 17. Discuss cement bulkers, LPG equipment, compressors, mixers and silos with our Ankara sales team.',
-      tr: 'TECHNICSAN ile info@technicsan.com veya +90 532 712 24 17 üzerinden iletişime geçin. Çimento silobası, LPG ekipmanları, kompresörler, mikserler ve silolar için Ankara satış ekibiyle görüşün.',
+      en: `Contact TECHNICSAN at ${salesContact.email} or +90 532 712 24 17. Discuss cement bulkers, LPG equipment, compressors, mixers and silos with our Ankara sales team.`,
+      tr: `TECHNICSAN ile ${salesContact.email} veya +90 532 712 24 17 üzerinden iletişime geçin. Çimento silobası, LPG ekipmanları, kompresörler, mikserler ve silolar için Ankara satış ekibiyle görüşün.`,
     },
     seoApproval: { en: 'approved', tr: 'approved' },
   };

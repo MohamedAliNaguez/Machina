@@ -33,6 +33,7 @@ export function resolveSeoPage(content: Content, pathname: string): SeoPage {
   let seo: SeoFields | undefined;
   let issues: string[] = ['This route is not an editorial search landing page'];
   let family: string | undefined;
+  let referenceCatalogue = false;
   if (
     start >= 0 &&
     (!section || section === paths.about[locale] || section === paths.contact[locale])
@@ -48,7 +49,8 @@ export function resolveSeoPage(content: Content, pathname: string): SeoPage {
       kind = 'category';
       seo = category;
       family = category.id;
-      issues = categorySearchIssues(category, locale);
+      referenceCatalogue = brandOnly && category.referenceSearchApproved === true;
+      issues = categorySearchIssues(category, locale, referenceCatalogue);
     }
   } else if (section === paths.machines[locale] && slug) {
     const product = content.machines.find((p) => p.slug[locale] === slug);
@@ -74,8 +76,8 @@ export function resolveSeoPage(content: Content, pathname: string): SeoPage {
         : ['Publish at least one approved guide'];
     }
   }
-  if (brandOnly && !['home', 'contact'].includes(kind))
-    common.push('Brand-only release is limited to Home and Contact');
+  if (brandOnly && !referenceCatalogue && !['home', 'contact'].includes(kind))
+    common.push('Brand release covers Home, Contact and explicitly approved reference categories');
   return { locale, kind, seo, family, issues: [...common, ...issues] };
 }
 export function searchReleasePages(content: Content) {

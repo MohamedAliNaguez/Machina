@@ -201,6 +201,27 @@ test('brand-only release indexes exactly Home and Contact without certifying mis
   );
   assert.equal(seoHeadState(content, '/en/', '/tr/', release).indexing, true);
   assert.equal(seoHeadState(content, '/en/about/', '/tr/hakkimizda/', release).indexing, false);
+  const silos = content.categories.find((category) => category.id === 'silos')!;
+  silos.referenceSearchApproved = true;
+  assert.equal(
+    seoHeadState(content, '/en/categories/silos/', '/tr/kategoriler/silolar/', release).indexing,
+    true,
+  );
+  assert.equal(
+    seoHeadState(content, '/en/categories/compressors/', '/tr/kategoriler/kompresorler/', release)
+      .indexing,
+    false,
+  );
+  assert.equal(
+    seoHeadState(content, '/en/products/silos-25-30-50/', '/tr/urunler/silos-25-30-50/', release)
+      .indexing,
+    false,
+  );
+  silos.seoApproval!.tr = 'pending';
+  assert.equal(
+    seoHeadState(content, '/tr/kategoriler/silolar/', '/en/categories/silos/', release).indexing,
+    false,
+  );
   assert.equal(
     seoHeadState(content, '/en/', '/tr/', { ...release, preview: true }).indexing,
     false,

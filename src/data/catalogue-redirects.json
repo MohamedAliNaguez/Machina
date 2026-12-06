@@ -31,16 +31,6 @@
   },
   {
     "locale": "tr",
-    "slug": "tedsan-silo-tank",
-    "productId": "silo-tank"
-  },
-  {
-    "locale": "en",
-    "slug": "tedsan-silo-tank",
-    "productId": "silo-tank"
-  },
-  {
-    "locale": "tr",
     "slug": "confidence-bnb-72-e",
     "productId": "bnb-72-e"
   },

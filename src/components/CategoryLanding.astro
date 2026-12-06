@@ -15,11 +15,13 @@ const { category, locale } = Astro.props;
 const { categories: allCategories, machines, articles } = await getContent();
 const categories = allCategories.filter((c) => (c.published ?? ['en', 'tr']).includes(locale));
 const editorial = category.editorial;
+const isSilos = category.id === 'silos';
 const products = machines.filter(
-  (p) => p.categoryId === category.id && p.published.includes(locale) && p.id !== 'silo-tank',
+  (p) => p.categoryId === category.id && p.published.includes(locale),
 );
 const guides = articles.filter((a) => a.categoryId === category.id && a.published.includes(locale));
-const capacityGroups = category.id === 'silos' ? siloCapacityGroups : [];
+const sizingGuide = guides.find((guide) => guide.id === 'guide-cement-silo-capacity');
+const capacityGroups = isSilos ? siloCapacityGroups : [];
 const productsById = new Map(products.map((product) => [product.id, product]));
 const otherProducts = products.filter(
   (product) => !capacityGroups.some(({ id }) => product.id === `silos-${id}`),
@@ -41,97 +43,197 @@ const otherProducts = products.filter(
     { name: category.name[locale] },
   ]}
 >
-  <section class="family-introduction">
+  <section class:list={['family-introduction', { 'silo-introduction': isSilos }]}>
     <div class="container">
       <span class="eyebrow">TECHNICSAN / {category.name[locale]}</span>
-      <h1>{editorial?.heading[locale] || category.name[locale]}</h1>
-      <p>{editorial?.overview[locale] || category.description[locale]}</p>
+      <h1>
+        {isSilos
+          ? l(locale, 'Çimento siloları', 'Cement silos')
+          : editorial?.heading[locale] || category.name[locale]}
+      </h1>
+      <p>
+        {isSilos
+          ? l(
+              locale,
+              '25 t ile 3.000 t arasındaki referans kapasite gruplarını inceleyin ve depolama ihtiyacınız için teklif alın.',
+              'Explore reference capacity groups from 25 to 3,000 tonnes and request a quote for your storage needs.',
+            )
+          : editorial?.overview[locale] || category.description[locale]}
+      </p>
       <div class="family-actions">
-        <a class="button" href="#family-products">
-          {l(locale, 'Ürünleri inceleyin', 'View products')}
+        <a class="button" href={isSilos ? '#silo-capacity-groups' : '#family-products'}>
+          {isSilos
+            ? l(locale, 'Kapasiteleri inceleyin', 'View capacity groups')
+            : l(locale, 'Ürünleri inceleyin', 'View products')}
         </a>
-        <a
-          class="text-link"
-          href={url(locale, 'contact') + '?family=' + category.id + '#sales-enquiry'}
-        >
-          {l(locale, 'Gereksinimlerinizi görüşün', 'Discuss your requirements')}
-        </a>
+        {!isSilos && (
+          <a
+            class="text-link"
+            href={url(locale, 'contact') + '?family=' + category.id + '#sales-enquiry'}
+          >
+            {l(locale, 'Gereksinimlerinizi görüşün', 'Discuss your requirements')}
+          </a>
+        )}
       </div>
     </div>
   </section>
-  <nav
-    class="container family-navigation"
-    aria-label={l(locale, 'Ürün grupları', 'Product families')}
-  >
-    {categories.map((c) => (
-      <a
-        href={url(locale, 'categories', c.slug[locale])}
-        aria-current={c.id === category.id ? 'page' : undefined}
-      >
-        {c.name[locale]}
-      </a>
-    ))}
-  </nav>
+  {!isSilos && (
+    <nav
+      class="container family-navigation"
+      aria-label={l(locale, 'Ürün grupları', 'Product families')}
+    >
+      {categories.map((c) => (
+        <a
+          href={url(locale, 'categories', c.slug[locale])}
+          aria-current={c.id === category.id ? 'page' : undefined}
+        >
+          {c.name[locale]}
+        </a>
+      ))}
+    </nav>
+  )}
   <section
     id="family-products"
-    class="container family-products"
+    class:list={['container family-products', { 'silo-capacity-section': isSilos }]}
     aria-labelledby="family-products-title"
   >
     <div class="section-heading">
-      <h2 id="family-products-title">{category.name[locale]}</h2>
+      <h2 id="family-products-title">
+        {isSilos ? l(locale, 'Kapasite grupları', 'Capacity groups') : category.name[locale]}
+      </h2>
       <span>
-        {capacityGroups.length + otherProducts.length} {l(locale, 'ürün', 'products')}
+        {isSilos
+          ? `${capacityGroups.length} ${l(locale, 'grup', 'groups')}`
+          : `${products.length} ${l(locale, 'ürün', 'products')}`}
       </span>
     </div>
-    <a
-      class="text-link family-browse-link"
-      href={url(locale, 'machines') + '?category=' + category.id}
-    >
-      {l(locale, 'Katalogda arayın ve filtreleyin', 'Search and filter the catalogue')}
-    </a>
-    {capacityGroups.length > 0 && (
-      <p class="section-note">
-        {l(
-          locale,
-          'Bu değerler referans niteliğindedir. Teklif aşamasında mevcut konfigürasyonu ve kapasitenin tek bir siloya mı yoksa tesisin toplam depolamasına mı ait olduğunu teyit edin.',
-          'These capacity groups are for reference. Confirm the available configuration and whether the capacity applies to one silo or the installation as a whole when requesting a quote.',
-        )}
-      </p>
+    {!isSilos && (
+      <a
+        class="text-link family-browse-link"
+        href={url(locale, 'machines') + '?category=' + category.id}
+      >
+        {l(locale, 'Katalogda arayın ve filtreleyin', 'Search and filter the catalogue')}
+      </a>
     )}
-    <div class="machine-grid" id={capacityGroups.length ? 'silo-capacity-groups' : undefined}>
+    {isSilos && (
+      <div class="silo-capacity-help">
+        <p>
+          {l(
+            locale,
+            '500 t, 1.000 t ve 2.000 t iki komşu grupta yer alır. İki gruptan birini seçip ihtiyacınızın tek silo için mi, tesis toplamı için mi olduğunu belirtin.',
+            '500 t, 1,000 t and 2,000 t each appear in two groups. Choose either group and tell us whether your target is for one silo or the whole site.',
+          )}
+        </p>
+        <details id="silo-sizing-help">
+          <summary>
+            {l(locale, 'Gerekli kapasiteyi nasıl belirlerim?', 'How do I choose a capacity?')}
+          </summary>
+          <ul>
+            <li>
+              {l(
+                locale,
+                'Günlük çimento tüketimini, teslimat aralığını ve stokta tutmak istediğiniz yedek miktarı belirleyin.',
+                'Start with daily cement use, time between deliveries, and the reserve you want to hold.',
+              )}
+            </li>
+            <li>
+              {l(
+                locale,
+                'Teklifteki kullanılabilir depolama kütlesini, malzemenin yığın yoğunluğunu ve dolum varsayımlarını teyit edin.',
+                'Confirm the usable storage mass, material bulk density and fill assumptions in the quote.',
+              )}
+            </li>
+            <li>
+              {l(
+                locale,
+                'Saha ölçülerini, yükseklik sınırını ve dolum ile boşaltma bağlantılarını paylaşın.',
+                'Share the available footprint, height limit, and filling and discharge connections.',
+              )}
+            </li>
+          </ul>
+          {sizingGuide && (
+            <a class="text-link" href={url(locale, 'guides', sizingGuide.slug[locale])}>
+              {l(locale, 'Kapasite seçim rehberini okuyun', 'Read the full silo sizing guide')}
+            </a>
+          )}
+        </details>
+        {sizingGuide && (
+          <a
+            class="text-link silo-sizing-link"
+            href={url(locale, 'guides', sizingGuide.slug[locale])}
+          >
+            {l(locale, 'Kapasite seçim rehberi', 'Silo sizing guide')}
+          </a>
+        )}
+      </div>
+    )}
+    <div
+      class="machine-grid"
+      id={isSilos ? 'silo-capacity-groups' : undefined}
+      tabindex={isSilos ? -1 : undefined}
+    >
       {capacityGroups.map(({ id, capacities }) => {
         const capacity = siloCapacityLabel(capacities, locale);
         const quote = labels(locale).quote;
         const product = productsById.get(`silos-${id}`);
         const image = product?.images[0];
+        const href = product && url(locale, 'machines', product.slug[locale]);
+        const portrait = (image?.dimensions?.height ?? 0) > (image?.dimensions?.width ?? 0);
+        const shownOnSide = id === '25-30-50' || id === '75-100-125';
+        const photo = (
+          <ProductVisual
+            src={image?.src || '/images/products/silos-placeholder.svg'}
+            alt={image?.alt[locale] || ''}
+            locale={locale}
+            placeholder={!image || image.placeholder}
+            sizes="(max-width: 360px) 88vw, (max-width: 760px) 44vw, 30vw"
+          />
+        );
         return (
-          <article class="machine-card pressure-product-card silo-capacity-card">
-            <div class="machine-image">
-              <ProductVisual
-                src={image?.src || '/images/products/silos-placeholder.svg'}
-                alt={image?.alt[locale] || ''}
-                locale={locale}
-                placeholder={!image || image.placeholder}
-                sizes="(max-width: 480px) 90vw, (max-width: 760px) 44vw, 30vw"
-              />
-            </div>
-            <div class="machine-card-body">
-              <h3>
-                {product ? (
-                  <a href={url(locale, 'machines', product.slug[locale])}>{capacity}</a>
-                ) : (
-                  capacity
-                )}
-              </h3>
+          <article
+            class:list={[
+              'machine-card pressure-product-card silo-capacity-card',
+              { 'silo-card-portrait': portrait },
+            ]}
+          >
+            {href ? (
               <a
-                class="text-link card-view"
-                href={
-                  url(locale, 'contact') + '?family=silos&siloCapacity=' + id + '#sales-enquiry'
-                }
-                aria-label={`${quote} (${capacity})`}
+                class="machine-image"
+                href={href}
+                aria-label={`${product!.name[locale]} · ${l(locale, 'Fotoğrafları inceleyin', 'View photos')}`}
               >
-                {quote}
+                {photo}
               </a>
+            ) : (
+              <div class="machine-image">{photo}</div>
+            )}
+            <div class="machine-card-body">
+              <h3>{href ? <a href={href}>{capacity}</a> : capacity}</h3>
+              {shownOnSide && image && !image.placeholder && (
+                <p class="silo-card-caption">
+                  {l(locale, 'Silo gövdesi yan yatırılmış durumda', 'Vessel shown on its side')}
+                </p>
+              )}
+              <div class="silo-card-actions">
+                {href && (
+                  <a
+                    class="text-link silo-card-details"
+                    href={href}
+                    aria-label={`${l(locale, 'Detayları inceleyin', 'View details')} (${capacity})`}
+                  >
+                    {l(locale, 'Detayları inceleyin', 'View details')}
+                  </a>
+                )}
+                <a
+                  class="text-link silo-card-quote"
+                  href={
+                    url(locale, 'contact') + '?family=silos&siloCapacity=' + id + '#sales-enquiry'
+                  }
+                  aria-label={`${quote} (${capacity})`}
+                >
+                  {quote}
+                </a>
+              </div>
             </div>
           </article>
         );
@@ -140,6 +242,11 @@ const otherProducts = products.filter(
         <MachineCard machine={p} locale={locale} />
       ))}
     </div>
+    {isSilos && (
+      <a class="text-link silo-catalogue-link" href={url(locale, 'machines') + '?category=silos'}>
+        {l(locale, 'Katalogda arayın ve filtreleyin', 'Search and filter the catalogue')}
+      </a>
+    )}
     {products.some((p) => p.sample || p.technicalReview !== 'approved') && (
       <p class="section-note">
         {l(
@@ -195,13 +302,15 @@ const otherProducts = products.filter(
           </ul>
         </div>
       )}
-      {guides.map((g) => (
-        <p>
-          <a class="text-link" href={url(locale, 'guides', g.slug[locale])}>
-            {g.title[locale]}
-          </a>
-        </p>
-      ))}
+      {guides
+        .filter((g) => !isSilos || g !== sizingGuide)
+        .map((g) => (
+          <p>
+            <a class="text-link" href={url(locale, 'guides', g.slug[locale])}>
+              {g.title[locale]}
+            </a>
+          </p>
+        ))}
       <a class="button" href={url(locale, 'contact') + '?family=' + category.id + '#sales-enquiry'}>
         {labels(locale).quote}
       </a>

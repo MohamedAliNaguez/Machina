@@ -12,6 +12,7 @@ export interface EditorialSection {
 }
 export interface Category extends SeoFields {
   id: string;
+  referenceSearchApproved?: boolean;
   slug: Localized;
   name: Localized;
   description: Localized;
@@ -53,6 +54,7 @@ export interface Machine extends SeoFields {
   specs: { label: Localized; value: string }[];
   images: {
     src: string;
+    dimensions?: { width: number; height: number };
     originalFilename?: string | null;
     alt: Localized;
     label?: Partial<Localized>;

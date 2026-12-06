@@ -110,7 +110,9 @@ if (gallery) {
     main.src = photo.src;
     main.alt = photo.alt;
     const selectedCaption = document.querySelector('[data-product-caption]');
-    if (selectedCaption) selectedCaption.textContent = photo.alt;
+    if (selectedCaption)
+      selectedCaption.textContent =
+        (selectedCaption.hasAttribute('data-caption-from-label') && photo.label) || photo.alt;
     if (opener) opener.href = photo.src;
     main.closest('.product-visual')?.classList.toggle('product-visual-pending', photo.placeholder);
     const caption = main

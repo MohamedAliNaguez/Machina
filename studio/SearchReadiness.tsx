@@ -26,6 +26,8 @@ export function SearchReadiness(props: { document: { displayed: Record<string, a
   }, [client]);
   const company = doc._type === 'siteSettings' ? (doc as Settings) : settings;
   const brandOnly = company?.searchReleaseMode === 'brand-only';
+  const referenceCatalogue =
+    brandOnly && doc._type === 'category' && doc.referenceSearchApproved === true;
   const common = company
     ? (brandOnly ? brandSearchIssues : companySearchIssues)({ settings: company } as Content)
     : ['Loading company checks'];
@@ -39,9 +41,8 @@ export function SearchReadiness(props: { document: { displayed: Record<string, a
         </Text>
         {brandOnly && (
           <Text size={1}>
-            Brand-only scope: Home and Contact can pass using confirmed brand and contact facts. All
-            other pages remain excluded; legal identity, manufacturing, company history and
-            technical content are not certified by this release.
+            The brand release covers Home, Contact and approved reference catalogue categories.
+            Individual product specifications require technical approval and the company release.
           </Text>
         )}
         <Badge tone="caution">
@@ -53,10 +54,10 @@ export function SearchReadiness(props: { document: { displayed: Record<string, a
             issues.push('Add the approved company description');
           if (!brandOnly && !company?.privacyNotice?.[locale]?.trim())
             issues.push('Add the reviewed privacy notice');
-          if (brandOnly && doc._type !== 'siteSettings')
-            issues.push('This document is outside the Home-and-Contact search release');
+          if (brandOnly && !referenceCatalogue && doc._type !== 'siteSettings')
+            issues.push('This document is outside the current brand search release');
           if (doc._type === 'category')
-            issues.push(...categorySearchIssues(doc as Category, locale));
+            issues.push(...categorySearchIssues(doc as Category, locale, referenceCatalogue));
           else if (doc._type === 'article')
             issues.push(
               ...articleSearchIssues(

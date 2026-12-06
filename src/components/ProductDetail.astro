@@ -24,6 +24,7 @@ interface Props {
   machine: Machine;
 }
 const { locale, machine: product } = Astro.props;
+const isSilo = product.categoryId === 'silos';
 const isVType = product.id === 'v-type-silobas';
 const isWType = product.id === 'w-type-silobas';
 const reference = isVType ? vTypeReferenceGroups : isWType ? wTypeReferenceGroups : undefined;
@@ -45,12 +46,21 @@ const galleryProduct = reference
         label: { ...bulkerPhotoLabel(image), ...image.label },
       })),
     }
-  : product;
+  : isSilo
+    ? {
+        ...product,
+        images: product.images.map((image) => ({
+          ...image,
+          label: { ...image.alt, ...image.label },
+        })),
+      }
+    : product;
 const category = categories.find((item) => item.id === product.categoryId)!;
 const copy = labels(locale);
 const inspectionModel = getProductModel(product.id);
 const related = relatedEquipment(product, machines, locale);
 const photo = product.images[0];
+const portraitSilo = isSilo && (photo.dimensions?.height ?? 0) > (photo.dimensions?.width ?? 0);
 const whatsapp = directContactLinks(settings, locale, {
   name: product.name[locale],
   url: new URL(
@@ -115,7 +125,7 @@ const schema = product.sample
   schema={schema}
   socialImage={photo.placeholder ? undefined : photo.src}
 >
-  <div class="showroom-product">
+  <div class:list={['showroom-product', { 'showroom-silo-portrait': portraitSilo }]}>
     <section class="pressure-product-hero">
       <div class="container">
         <Breadcrumbs locale={locale} items={crumbs} />
@@ -180,8 +190,12 @@ const schema = product.sample
                   <path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5" />
                 </svg>
               </a>
-              <span class="product-photo-caption" data-product-caption>
-                {photo.alt[locale]}
+              <span
+                class="product-photo-caption"
+                data-product-caption
+                data-caption-from-label={isSilo || undefined}
+              >
+                {isSilo ? photo.label?.[locale] || photo.alt[locale] : photo.alt[locale]}
               </span>
             </div>
             {product.images.length > 1 && (

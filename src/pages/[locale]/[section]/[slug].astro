@@ -8,7 +8,14 @@ import type { Article, Category, Locale, Machine } from '../../../lib/types';
 import catalogueRedirects from '../../../data/catalogue-redirects.json';
 export async function getStaticPaths() {
   const content = await getContent();
+  const silos = content.categories.find((category) => category.id === 'silos');
   return (['tr', 'en'] as Locale[]).flatMap((locale) => [
+    ...((silos?.published ?? ['en', 'tr']).includes(locale) && silos
+      ? ['silo-tank', 'tedsan-silo-tank'].map((slug) => ({
+          params: { locale, section: paths.machines[locale], slug },
+          props: { kind: 'family-alias', category: silos },
+        }))
+      : []),
     ...catalogueRedirects
       .filter(
         (alias) =>

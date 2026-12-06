@@ -81,7 +81,11 @@ export function articleSearchIssues(article: Article, locale: Locale): string[] 
       'Complete this article translation',
   ].filter(Boolean) as string[];
 }
-export function categorySearchIssues(category: Category, locale: Locale): string[] {
+export function categorySearchIssues(
+  category: Category,
+  locale: Locale,
+  referenceCatalogue = false,
+): string[] {
   const e = category.editorial;
   return [
     ...seoIssues(category, locale),
@@ -94,6 +98,8 @@ export function categorySearchIssues(category: Category, locale: Locale): string
     (!e?.questions?.length ||
       e.questions.some((q) => !text(q.question?.[locale]) || !text(q.answer?.[locale]))) &&
       'Complete the buyer questions',
-    !text(e?.evidence?.[locale]) && 'Add reviewed production evidence for this product family',
+    !referenceCatalogue &&
+      !text(e?.evidence?.[locale]) &&
+      'Add reviewed production evidence for this product family',
   ].filter(Boolean) as string[];
 }
