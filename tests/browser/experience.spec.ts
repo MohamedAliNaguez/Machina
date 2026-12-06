@@ -150,6 +150,6 @@ test('guide cards use consistent calculated reading times and distinct local cov
     await page.locator('.guide-feature h2').evaluate((e) => getComputedStyle(e).fontFamily),
   ).toContain('Source Sans');
   await page.goto(href!);
-  const reading = await page.locator('.guide-facts > div').nth(1).locator('strong').innerText();
+  const reading = await page.locator('.guide-reading-time').innerText();
   expect(minutes).toContain(reading.match(/\d+/)![0] + ' min');
 });

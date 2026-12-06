@@ -37,30 +37,7 @@ const channels = directContactLinks(settings, locale);
       </svg>
     </div>
     <div class="contact-brand-content">
-      <span class="contact-pressure-eyebrow">
-        <i aria-hidden="true"></i>
-        {l(locale, 'TECHNICSAN / SATIŞ İLETİŞİM', 'TECHNICSAN / CONTACT SALES')}
-      </span>
-      <h1 id="contact-title">
-        {locale === 'en' ? (
-          <>
-            <span>Let’s put your</span>
-            <span>project in motion</span>
-          </>
-        ) : (
-          <>
-            <span>Projenize birlikte</span>
-            <span>hareket verelim</span>
-          </>
-        )}
-      </h1>
-      <p class="contact-brand-intro">
-        {l(
-          locale,
-          'Doğru ekipman, doğru başlangıç. İhtiyaçlarınızı birlikte değerlendirelim.',
-          'The right equipment starts with a conversation. Let’s find what works for your project.',
-        )}
-      </p>
+      <h1 id="contact-title">{l(locale, 'Satış iletişimi', 'Contact sales')}</h1>
       <a class="contact-form-shortcut" href="#sales-enquiry">
         {l(locale, 'Teklif talebinizi iletin', 'Send an enquiry')}
       </a>
@@ -123,54 +100,14 @@ const channels = directContactLinks(settings, locale);
     </div>
   </aside>
   <div class="contact-enquiry-panel" id="sales-enquiry" tabindex="-1">
-    <div class="contact-form-topline">
-      <span>{l(locale, 'BİRLİKTE BAŞLAYALIM', 'LET’S GET STARTED')}</span>
-      <figure class="contact-product-art" data-contact-product-art>
-        <img
-          src={withBase('/images/products/technicsan/v-type-side-320.webp')}
-          srcset={`${withBase('/images/products/technicsan/v-type-side-320.webp')} 320w, ${withBase('/images/products/technicsan/v-type-side-640.webp')} 640w`}
-          sizes="(max-width: 760px) 155px, 220px"
-          width="1774"
-          height="887"
-          alt=""
-          decoding="async"
-        />
-        <figcaption>
-          {l(locale, 'Temsili ürün konfigürasyonu', 'Illustrative product configuration')}
-        </figcaption>
-      </figure>
-    </div>
-    <EnquiryForm
-      locale={locale}
-      heading={l(locale, 'İhtiyacınızı anlatın', 'Tell us what you need')}
-    >
+    <EnquiryForm locale={locale}>
       <p slot="intro" class="contact-form-intro">
         {l(
           locale,
-          'Projenizden kısaca bahsedin. Ekibimiz sizinle iletişime geçsin.',
-          'Share a few details about your project. Our team will take it from there.',
+          'Hangi ürüne ihtiyacınız olduğunu biliyorsanız listeden seçin. Mesajınıza kapasiteyi, kullanım amacını ve teslimat yerini ekleyin.',
+          'Select a product if you know which one you need. Include capacity, intended use and delivery location.',
         )}
       </p>
     </EnquiryForm>
   </div>
 </section>
-<script>
-  const form = document.querySelector<HTMLFormElement>('.pressure-contact [data-enquiry-form]');
-  const art = document.querySelector<HTMLElement>('[data-contact-product-art]');
-  if (form && art) {
-    const select = form.elements.namedItem('machineId') as HTMLSelectElement;
-    const update = () => {
-      art.hidden = !!select.value;
-    };
-    select.addEventListener('change', () => queueMicrotask(update));
-    form
-      .querySelector('[data-remove-machine]')
-      ?.addEventListener('click', () => queueMicrotask(update));
-    form.addEventListener('reset', () => queueMicrotask(update));
-    new MutationObserver(update).observe(form.querySelector('[data-machine-context]')!, {
-      attributes: true,
-      attributeFilter: ['hidden'],
-    });
-    update();
-  }
-</script>

@@ -3,6 +3,7 @@ import { withBase } from '../lib/paths';
 import GuideBlocks from './GuideBlocks.astro';
 import GuideTool from './GuideTool.astro';
 import { readingMinutes } from '../lib/guides';
+import { guidePresentation } from '../lib/guide-presentation';
 import '../styles/guides.css';
 import Layout from '../layouts/Layout.astro';
 
@@ -15,6 +16,7 @@ interface Props {
   article: Article;
 }
 const { locale, article } = Astro.props;
+const cover = guidePresentation(article, locale);
 const { categories, machines, articles } = await getContent();
 const relatedGuides = articles.filter(
   (a) =>
@@ -48,7 +50,7 @@ const schema = article.sample
         datePublished: article.publishedAt,
         headline: article.title[locale],
         description: article.excerpt[locale],
-        image: new URL(withBase(article.image), origin).href,
+        image: new URL(withBase(cover.image), origin).href,
         author: article.author ? { '@type': 'Person', name: article.author } : undefined,
         dateModified:
           article.publishedAt && article.reviewedAt
@@ -92,7 +94,7 @@ const shortcuts = article.sections.flatMap((section, index) => {
     { name: article.title[locale] },
   ]}
   schema={schema}
-  socialImage={article.image}
+  socialImage={cover.image}
 >
   <div class="guide-reading-progress" aria-hidden="true">
     <span data-reading-progress></span>
@@ -100,17 +102,19 @@ const shortcuts = article.sections.flatMap((section, index) => {
   <header class="guide-article-hero">
     <div class="container guide-cover-bar">
       <a class="guide-back" href={url(locale, 'guides')}>
-        {l(locale, 'TECHNICSAN / REHBERLER', 'TECHNICSAN / GUIDES')}
+        {l(locale, 'Tüm rehberler', 'All guides')}
       </a>
-      <span>{l(locale, 'DAHA İYİ KARARLAR İÇİN', 'KNOWLEDGE FOR BETTER DECISIONS')}</span>
     </div>
     <div class="container guide-hero-grid">
       <div class="guide-hero-copy">
         <div class="guide-hero-label">
           <span>{category?.name[locale] || article.tag[locale]}</span>
+          <span class="guide-reading-time">
+            {readingMinutes(article, locale)} {l(locale, 'dk', 'min read')}
+          </span>
           {article.sample && (
             <span class="guide-review-label">
-              {l(locale, 'İnceleme nüshası', 'Review edition')}
+              {l(locale, 'Teknik inceleme bekleniyor', 'Technical review pending')}
             </span>
           )}
         </div>
@@ -119,37 +123,13 @@ const shortcuts = article.sections.flatMap((section, index) => {
       </div>
       <figure class="guide-hero-visual">
         <img
-          src={withBase(article.image)}
-          alt={article.imageAlt?.[locale] || ''}
+          src={withBase(cover.image)}
+          alt={cover.alt}
           width="1200"
           height="800"
           fetchpriority="high"
         />
-        <figcaption>
-          <span>TECHNICSAN</span>
-          <span>{l(locale, 'ÜRÜN VE UYGULAMA', 'EQUIPMENT & APPLICATION')}</span>
-        </figcaption>
       </figure>
-    </div>
-    <div class="guide-facts-band">
-      <div class="container guide-facts">
-        <div>
-          <span>{l(locale, 'ÜRÜN GRUBU', 'PRODUCT FAMILY')}</span>
-          <strong>{category?.name[locale]}</strong>
-        </div>
-        <div>
-          <span>{l(locale, 'OKUMA SÜRESİ', 'READING TIME')}</span>
-          <strong>
-            {readingMinutes(article, locale)} {l(locale, 'dakika', 'minutes')}
-          </strong>
-        </div>
-        <div>
-          <span>{l(locale, 'REHBER İÇERİĞİ', 'GUIDE STRUCTURE')}</span>
-          <strong>
-            {article.sections.length} {l(locale, 'odaklı bölüm', 'focused sections')}
-          </strong>
-        </div>
-      </div>
     </div>
   </header>
   <div class="container guide-reader">
@@ -287,8 +267,7 @@ const shortcuts = article.sections.flatMap((section, index) => {
       )}
       {!article.sections.some((section) => section.tool === 'rfq') && (
         <aside class="guide-enquiry">
-          <span class="guide-kicker">{l(locale, 'BİR SONRAKİ ADIM', 'THE NEXT STEP')}</span>
-          <h2>{l(locale, 'Gereksinimlerinizi görüşün', 'Discuss your requirements')}</h2>
+          <h2>{l(locale, 'Teklif isteyin', 'Request a quote')}</h2>
           <p>
             {l(
               locale,

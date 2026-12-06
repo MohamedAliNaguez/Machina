@@ -1,5 +1,4 @@
 ---
-import brand from '../data/brand.json';
 import HistoryCanopy from './HistoryCanopy.astro';
 import Layout from '../layouts/Layout.astro';
 import SteelIntro from './SteelIntro.astro';
@@ -135,33 +134,28 @@ const privacySections = [
       <HistoryCanopy locale={locale} />
       <section class="container steel-about">
         <div class="about-copy">
-          <h2>
-            {l(locale, 'Beş ürün grubu, net bir odak', 'Five product types, one clear focus')}
-          </h2>
+          <h2>{l(locale, 'Ürün grupları', 'Product families')}</h2>
           <p>
             {settings.about?.[locale] ||
               l(
                 locale,
-                brand.slogan +
-                  ' TECHNICSAN kimliğinin merkezinde basınç yer alır. Kataloğumuz çimento silobası, LPG kataloğu, kompresörler, mikserler ve silolardan oluşur.',
-                brand.slogan +
-                  ' Pressure sits at the heart of the TECHNICSAN identity. Our catalogue consists of Cement bulker, LPG catalog, Compressors, Mixers and Silos.',
+                'Ankara merkezli TECHNICSAN’ın ekipman gruplarını inceleyin.',
+                'Browse the equipment catalogue from TECHNICSAN in Ankara.',
               )}
           </p>
           {!settings.identityVerified && (
             <p class="about-pending">
               {l(
                 locale,
-                'Şirket geçmişi, ekip tanıtımları ve doğrulanmış destek hizmetleri inceleme sonrasında eklenecektir',
-                'Company history, team introductions and confirmed support services will be added after review',
+                'Şirket bilgileri inceleme aşamasındadır.',
+                'Company details are under review.',
               )}
             </p>
           )}
         </div>
         <div class="pressure-about-types">
-          {categories.map((category, index) => (
+          {categories.map((category) => (
             <a href={url(locale, 'categories', category.slug[locale])}>
-              <span>0{index + 1}</span>
               <strong>{category.name[locale]}</strong>
             </a>
           ))}
@@ -170,7 +164,7 @@ const privacySections = [
       <section class="photo-callout about-callout">
         <div class="container">
           <div>
-            <h2>{l(locale, 'Doğru bilgilerle başlayın', 'Start with the right information')}</h2>
+            <h2>{l(locale, 'Ekipman ve satış iletişimi', 'Equipment and sales enquiries')}</h2>
             <div class="callout-actions">
               <a class="button" href={url(locale, 'machines')}>
                 {l(locale, 'Ürünleri inceleyin', 'Browse products')}
@@ -179,15 +173,6 @@ const privacySections = [
                 {l(locale, 'Satış ekibiyle görüşün', 'Contact sales')}
               </a>
             </div>
-            {!settings.identityVerified && (
-              <p class="callout-note">
-                {l(
-                  locale,
-                  'Şirket bilgileri doğrulanmayı bekliyor',
-                  'Business details pending verification',
-                )}
-              </p>
-            )}
           </div>
         </div>
       </section>

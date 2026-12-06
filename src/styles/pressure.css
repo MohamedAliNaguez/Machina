@@ -200,13 +200,6 @@
   border-right: 0;
   padding-right: 0;
 }
-.pressure-family-number {
-  display: block;
-  font-size: 10px;
-  color: var(--muted);
-  letter-spacing: 0.12em;
-  margin-bottom: 13px;
-}
 .pressure-family h3 {
   font-family: var(--display);
   font-weight: 700;
@@ -257,29 +250,6 @@
   font-size: 9px;
   bottom: 7px;
   left: 8px;
-}
-.pressure-brand-section {
-  padding-block: 66px;
-  background: var(--brand-soft);
-  border-block: 1px solid var(--border);
-}
-.pressure-brand-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 70px;
-  align-items: center;
-}
-.pressure-brand-grid h2 {
-  font-family: var(--hero-display);
-  font-weight: 400;
-  font-size: clamp(44px, 5vw, 72px);
-  line-height: 1.05;
-  margin-top: 18px;
-}
-.pressure-brand-copy p {
-  font-size: 21px;
-  line-height: 1.5;
-  margin-bottom: 17px;
 }
 .pressure-contact-band {
   background: var(--brand-soft);
@@ -459,10 +429,6 @@
   padding-block: 15px;
   font-size: 18px;
 }
-.pressure-requirements li span {
-  font-size: 11px;
-  color: var(--primary);
-}
 .pressure-data-pending {
   padding: 22px;
   border-left: 3px solid var(--accent);
@@ -498,10 +464,6 @@
   min-height: 62px;
   padding-block: 15px;
   border-bottom: 1px solid var(--border);
-}
-.pressure-about-types span {
-  font-size: 12px;
-  color: var(--muted);
 }
 .pressure-about-types strong {
   font-size: 24px;
@@ -692,15 +654,7 @@
   .pressure-family h3 {
     font-size: 30px;
   }
-  .pressure-brand-grid {
-    grid-template-columns: 1fr;
-    gap: 30px;
-  }
-  .pressure-brand-copy p {
-    font-size: 19px;
-  }
-  .pressure-families,
-  .pressure-brand-section {
+  .pressure-families {
     padding-block: 40px;
   }
   .pressure-product-overview {
@@ -774,9 +728,6 @@
   .pressure-family > p {
     font-size: 15px;
     min-height: 64px;
-  }
-  .pressure-family-number {
-    font-size: 9px;
   }
   .pressure-family-link {
     font-size: 13px;

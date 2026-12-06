@@ -4,7 +4,6 @@ import ProductVisual from './ProductVisual.astro';
 import ArticleCard from './ArticleCard.astro';
 import PressureWordmark from './PressureWordmark.astro';
 import FamilyIllustration from './FamilyIllustration.astro';
-import { withBase } from '../lib/paths';
 import '../styles/home-refined.css';
 import { getContent } from '../lib/content';
 import { labels, l, url, otherLocale } from '../lib/i18n';
@@ -120,68 +119,11 @@ const copy = labels(locale);
         )}
       </p>
     </section>
-    <section class="pressure-brand-section" aria-labelledby="home-application-title">
-      <div class="container pressure-brand-grid">
-        <figure class="home-application-visual">
-          <img
-            src={withBase('/images/products/technicsan/v-type-side.webp')}
-            alt={l(
-              locale,
-              'TECHNICSAN çimento silobasının temsili yan görünümü',
-              'Illustrative side view of a TECHNICSAN cement bulker',
-            )}
-            width="1774"
-            height="887"
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption>
-            {l(locale, 'Temsili ürün konfigürasyonu', 'Illustrative product configuration')}
-          </figcaption>
-        </figure>
-        <div class="pressure-brand-copy">
-          <span class="eyebrow">
-            {l(locale, 'UYGULAMANIZDAN BAŞLAYALIM', 'BUILT AROUND YOUR APPLICATION')}
-          </span>
-          <h2 id="home-application-title">
-            {l(
-              locale,
-              'Doğru seçim, doğru sorularla başlar',
-              'The right fit starts with the right questions',
-            )}
-          </h2>
-          <p>
-            {l(
-              locale,
-              'Malzemenizi, ihtiyaç duyduğunuz kapasiteyi ve çalışma koşullarınızı anlatın. Uygun ürün grubunu ve teyit edilmesi gereken ayrıntıları birlikte belirleyelim.',
-              'Tell us about your material, required capacity and working conditions. Together, we can identify the product family and details to confirm.',
-            )}
-          </p>
-          <ul class="home-application-points">
-            <li>{l(locale, 'Malzeme ve kullanım amacı', 'Material and intended use')}</li>
-            <li>{l(locale, 'Kapasite ve çalışma koşulları', 'Capacity and working conditions')}</li>
-            <li>
-              {l(
-                locale,
-                'Konfigürasyon ve teknik belgeler',
-                'Configuration and technical documentation',
-              )}
-            </li>
-          </ul>
-          <a class="text-link" href={url(locale, 'about')}>
-            {l(locale, 'TECHNICSAN hakkında', 'About TECHNICSAN')}
-          </a>
-        </div>
-      </div>
-    </section>
     {articles.some((article) => article.published.includes(locale)) && (
       <section class="guides-section container">
         <div class="section-heading">
           <div>
-            <span class="eyebrow">
-              {l(locale, 'GÖRÜŞMEYE HAZIRLANIN', 'PREPARE THE CONVERSATION')}
-            </span>
-            <h2>{l(locale, 'Ürün notları ve rehberler', 'Product notes & guides')}</h2>
+            <h2>{l(locale, 'Ekipman seçim rehberleri', 'Equipment selection guides')}</h2>
           </div>
           <a class="text-link" href={url(locale, 'guides')}>
             {l(locale, 'Tüm rehberler', 'All guides')}
@@ -205,15 +147,12 @@ const copy = labels(locale);
     <section class="pressure-contact-band">
       <div class="container">
         <div>
-          <span class="eyebrow">
-            {l(locale, 'ÜRÜNDEN ÖNCE İHTİYACINIZ', 'START WITH YOUR REQUIREMENTS')}
-          </span>
-          <h2>{l(locale, 'Uygulamanızı konuşalım', 'Tell us about your application')}</h2>
+          <h2>{l(locale, 'Teklif için ne paylaşmalı?', 'What to include in a quote request')}</h2>
           <p>
             {l(
               locale,
-              'Ürün grubunuzu seçtiniz mi? Bir sonraki adımı birlikte netleştirelim.',
-              'Have a product family in mind? Let’s work through the next step together.',
+              'Kullanım amacını, hedef kapasiteyi ve ekipmanın kullanılacağı ülkeyi belirtin.',
+              'Include what the equipment will be used for, your target capacity, and the destination country.',
             )}
           </p>
         </div>

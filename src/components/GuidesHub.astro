@@ -38,15 +38,12 @@ const title = l(
 >
   <section class="guide-hub-intro">
     <div class="container">
-      <span class="eyebrow">
-        TECHNICSAN / {l(locale, 'BİLGİ VE UYGULAMA', 'KNOWLEDGE & APPLICATION')}
-      </span>
       <h1>{title}</h1>
       <p>
         {l(
           locale,
-          'Doğru sorularla başlayın. Ürün seçiminden teklif hazırlığına kadar kullanabileceğiniz bilgiler.',
-          'Start with the right questions. Practical information to take you from equipment selection to a well-prepared enquiry.',
+          'Ekipman seçimi, kapasite hesabı ve teklif hazırlığı için rehberler.',
+          'Guides to choosing equipment, estimating capacity and preparing a quote request.',
         )}
       </p>
     </div>
@@ -155,19 +152,12 @@ const title = l(
     )}
     {!visible.length && (
       <div class="guide-empty">
-        <span class="eyebrow">{l(locale, 'HAZIRLANIYOR', 'IN PREPARATION')}</span>
-        <h2>
-          {l(
-            locale,
-            'Pratik bilgiler, dikkatli inceleme',
-            'Practical knowledge, carefully reviewed',
-          )}
-        </h2>
+        <h2>{l(locale, 'Bu dilde henüz rehber yok', 'No guides in this language yet')}</h2>
         <p>
           {l(
             locale,
-            'Rehberler teknik inceleme sonrasında burada yayımlanacak. Bu sırada ürün gruplarını inceleyebilir veya projenizi bizimle görüşebilirsiniz.',
-            'Our guides will appear here after technical review. Meanwhile, explore the product families or discuss your project with us.',
+            'Ekipman hakkında bilgi için aşağıdaki ürün gruplarını inceleyin.',
+            'Browse the product families below for equipment information.',
           )}
         </p>
       </div>
@@ -181,7 +171,7 @@ const title = l(
       ))}
     </nav>
     <aside class="guide-bottom">
-      <h2>{l(locale, 'Projeniz için sonraki adım', 'Your project’s next step')}</h2>
+      <h2>{l(locale, 'Ekipman teklifi alın', 'Request an equipment quote')}</h2>
       <p>
         {l(
           locale,

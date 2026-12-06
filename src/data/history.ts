@@ -18,10 +18,10 @@ export const companyHistory = {
     {
       id: 'foundation',
       year: '1972',
-      title: { en: 'The first spark', tr: 'İlk kıvılcım' },
+      title: { en: 'Casting and moulding', tr: 'Döküm ve kalıp üretimi' },
       description: {
         en: 'Company founded, beginning with casting and moulding.',
-        tr: 'Şirketin kuruluşu; döküm ve kalıp üretimiyle başlayan yolculuk.',
+        tr: 'Şirket kuruldu ve döküm ile kalıp üretimine başladı.',
       },
       x: 650,
       y: 1010,
@@ -31,7 +31,7 @@ export const companyHistory = {
     {
       id: 'spare-parts',
       year: '1972–1992',
-      title: { en: 'Building the foundations', tr: 'Temeller güçleniyor' },
+      title: { en: 'Spare parts', tr: 'Yedek parça üretimi' },
       description: {
         en: 'Spare parts for pressure machinery during the early years, through 1992.',
         tr: 'İlk yıllardan 1992’ye kadar basınç makineleri için yedek parça üretimi.',
@@ -44,7 +44,7 @@ export const companyHistory = {
     {
       id: 'compressors',
       year: '1992',
-      title: { en: 'A new kind of pressure', tr: 'Basınçta yeni bir adım' },
+      title: { en: 'Compressors', tr: 'Kompresörler' },
       description: { en: 'Compressor production begins.', tr: 'Kompresör üretimi başlıyor.' },
       x: 1020,
       y: 690,
@@ -54,7 +54,10 @@ export const companyHistory = {
     {
       id: 'bulkers-lpg',
       year: '1996',
-      title: { en: 'The next branch', tr: 'Yeni bir dal' },
+      title: {
+        en: 'Cement bulkers and LPG equipment',
+        tr: 'Çimento silobasları ve LPG ekipmanları',
+      },
       description: {
         en: 'Production expands to cement bulkers and LPG equipment.',
         tr: 'Üretim çimento silobaslarına ve LPG ekipmanlarına genişliyor.',
@@ -67,10 +70,10 @@ export const companyHistory = {
     {
       id: 'exports',
       year: '1999',
-      title: { en: 'Beyond borders', tr: 'Sınırların ötesine' },
+      title: { en: 'First exports', tr: 'İlk ihracat' },
       description: {
-        en: 'The first exports open a new chapter.',
-        tr: 'İlk ihracatla yeni bir sayfa açılıyor.',
+        en: 'The company begins exporting equipment.',
+        tr: 'Şirket ekipman ihracatına başladı.',
       },
       x: 1020,
       y: 450,
@@ -80,7 +83,7 @@ export const companyHistory = {
     {
       id: 'mixers',
       year: '2002',
-      title: { en: 'Mixing new possibilities', tr: 'Yeni olanaklar şekilleniyor' },
+      title: { en: 'Concrete mixers', tr: 'Beton mikserleri' },
       description: {
         en: 'Concrete mixers join the production range.',
         tr: 'Beton mikserleri üretim yelpazesine katılıyor.',
@@ -93,10 +96,10 @@ export const companyHistory = {
     {
       id: 'silos',
       year: '2006',
-      title: { en: 'A growing horizon', tr: 'Büyüyen bir ufuk' },
+      title: { en: 'Silos', tr: 'Silolar' },
       description: {
-        en: 'Silo production adds another branch to the story.',
-        tr: 'Silo üretimi bu yolculuğa yeni bir dal ekliyor.',
+        en: 'The company begins making silos.',
+        tr: 'Şirket silo üretimine başladı.',
       },
       x: 1030,
       y: 145,

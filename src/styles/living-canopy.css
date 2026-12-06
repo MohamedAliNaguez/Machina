@@ -35,29 +35,11 @@
   width: 25.5%;
   z-index: 2;
 }
-.living-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  color: #c5e916;
-  font: 600 clamp(10px, 0.91vw, 14px) var(--body);
-  letter-spacing: 0.16em;
-  white-space: nowrap;
-}
-.living-eyebrow i {
-  width: 75px;
-  height: 1px;
-  background: #c8cf9b;
-}
 .pressure-site .living-copy h1 {
   font: 600 clamp(40px, 4.6875vw, 72px)/0.99 var(--display);
   letter-spacing: -0.025em;
   color: var(--history-light);
   margin: 26px 0 30px;
-}
-.living-copy h1 span {
-  display: block;
-  white-space: nowrap;
 }
 .pressure-site .living-copy > p {
   max-width: 345px;
@@ -260,19 +242,9 @@
     width: auto;
     padding-inline: 22px;
   }
-  .living-eyebrow {
-    font-size: 10px;
-    gap: 12px;
-  }
-  .living-eyebrow i {
-    width: 40px;
-  }
   .pressure-site .living-copy h1 {
     font-size: clamp(41px, 9vw, 66px);
     margin: 20px 0;
-  }
-  .living-copy h1 span {
-    white-space: normal;
   }
   .pressure-site .living-copy > p {
     font-size: 15px;

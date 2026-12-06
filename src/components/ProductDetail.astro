@@ -38,28 +38,21 @@ const otherBulker =
       item.id === (isVType ? 'w-type-silobas' : 'v-type-silobas') &&
       item.published.includes(locale),
   );
-const galleryProduct = reference
-  ? {
-      ...product,
-      images: product.images.map((image) => ({
-        ...image,
-        label: { ...bulkerPhotoLabel(image), ...image.label },
-      })),
-    }
-  : isSilo
-    ? {
-        ...product,
-        images: product.images.map((image) => ({
-          ...image,
-          label: { ...image.alt, ...image.label },
-        })),
-      }
-    : product;
+const images = product.images.filter((image) => !image.placeholder);
+const galleryProduct = {
+  ...product,
+  images: images.map((image) => ({
+    ...image,
+    label: { ...image.alt, ...(reference ? bulkerPhotoLabel(image) : undefined), ...image.label },
+  })),
+};
 const category = categories.find((item) => item.id === product.categoryId)!;
 const copy = labels(locale);
 const inspectionModel = getProductModel(product.id);
 const related = relatedEquipment(product, machines, locale);
-const photo = product.images[0];
+const photo = galleryProduct.images[0] || product.images[0];
+const hasGallery = images.length > 0;
+const referenceImages = images.some((image) => image.illustrative);
 const portraitSilo = isSilo && (photo.dimensions?.height ?? 0) > (photo.dimensions?.width ?? 0);
 const whatsapp = directContactLinks(settings, locale, {
   name: product.name[locale],
@@ -131,78 +124,92 @@ const schema = product.sample
         <Breadcrumbs locale={locale} items={crumbs} />
         <div class="pressure-product-overview">
           <div class="pressure-product-media">
-            <div
-              class="product-media-controls"
-              aria-label={l(locale, 'Ürün görünümleri', 'Product views')}
-            >
-              <span class="product-photo-tab">{l(locale, 'Fotoğraflar', 'Photographs')}</span>
-              {inspectionModel && (
-                <button
-                  type="button"
-                  data-inspection-open
+            {(hasGallery || inspectionModel) && (
+              <div
+                class="product-media-controls"
+                aria-label={l(locale, 'Ürün görünümleri', 'Product views')}
+              >
+                {hasGallery && (
+                  <span class="product-photo-tab">
+                    {referenceImages
+                      ? l(locale, 'Referans görseller', 'Reference images')
+                      : l(locale, 'Fotoğraflar', 'Photographs')}
+                  </span>
+                )}
+                {inspectionModel && (
+                  <button
+                    type="button"
+                    data-inspection-open
+                    aria-haspopup="dialog"
+                    aria-controls="product-inspection"
+                  >
+                    <svg
+                      width="19"
+                      height="19"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      aria-hidden="true"
+                    >
+                      <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z M4 7.5l8 4.5 8-4.5M12 12v9" />
+                    </svg>
+                    {l(locale, '3D olarak inceleyin', 'Explore in 3D')}
+                  </button>
+                )}
+              </div>
+            )}
+            <div class="product-photo-stage">
+              {hasGallery ? (
+                <a
+                  class="product-enlarge"
+                  href={withBase(photo.src)}
+                  data-gallery-open
                   aria-haspopup="dialog"
-                  aria-controls="product-inspection"
+                  aria-controls="product-lightbox"
                 >
+                  <ProductVisual
+                    id="product-main-image"
+                    src={photo.src}
+                    alt={photo.alt[locale]}
+                    locale={locale}
+                    placeholder={photo.placeholder}
+                    priority
+                  />
+                  <span class="product-enlarge-hint">
+                    {l(locale, 'Görseli büyüt', 'Enlarge image')}
+                  </span>
                   <svg
-                    width="19"
-                    height="19"
+                    class="product-expand-icon"
+                    width="22"
+                    height="22"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
                     stroke-width="1.5"
                     aria-hidden="true"
                   >
-                    <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z M4 7.5l8 4.5 8-4.5M12 12v9" />
+                    <path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5" />
                   </svg>
-                  {l(locale, '3D olarak inceleyin', 'Explore in 3D')}
-                </button>
+                </a>
+              ) : (
+                <ProductVisual src={photo.src} alt="" locale={locale} placeholder priority />
+              )}
+              {hasGallery && (
+                <span
+                  class="product-photo-caption"
+                  data-product-caption
+                  data-caption-from-label={true}
+                >
+                  {photo.label?.[locale] || photo.alt[locale]}
+                </span>
               )}
             </div>
-            <div class="product-photo-stage">
-              <a
-                class="product-enlarge"
-                href={withBase(photo.src)}
-                data-gallery-open
-                aria-haspopup="dialog"
-                aria-controls="product-lightbox"
-              >
-                <ProductVisual
-                  id="product-main-image"
-                  src={photo.src}
-                  alt={photo.alt[locale]}
-                  locale={locale}
-                  placeholder={photo.placeholder}
-                  priority
-                />
-                <span class="product-enlarge-hint">
-                  {l(locale, 'Görseli büyüt', 'Enlarge image')}
-                </span>
-                <svg
-                  class="product-expand-icon"
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  aria-hidden="true"
-                >
-                  <path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5" />
-                </svg>
-              </a>
-              <span
-                class="product-photo-caption"
-                data-product-caption
-                data-caption-from-label={isSilo || undefined}
-              >
-                {isSilo ? photo.label?.[locale] || photo.alt[locale] : photo.alt[locale]}
-              </span>
-            </div>
-            {product.images.length > 1 && (
+            {images.length > 1 && (
               <>
                 <div class="product-gallery-navigation">
                   <span data-product-photo-count aria-live="polite">
-                    1 / {product.images.length}
+                    1 / {images.length}
                   </span>
                   <button
                     class="product-gallery-show-all"
@@ -210,17 +217,17 @@ const schema = product.sample
                     data-product-show-all
                     data-show={l(
                       locale,
-                      `${product.images.length} fotoğrafın tümünü göster`,
-                      `View all ${product.images.length} photos`,
+                      `${images.length} görselin tümünü göster`,
+                      `View all ${images.length} images`,
                     )}
-                    data-hide={l(locale, 'Fotoğraf şeridine dön', 'Back to photo strip')}
+                    data-hide={l(locale, 'Görsel şeridine dön', 'Back to thumbnails')}
                     aria-controls="product-photo-strip"
                     aria-expanded="false"
                   >
                     {l(
                       locale,
-                      `${product.images.length} fotoğrafın tümünü göster`,
-                      `View all ${product.images.length} photos`,
+                      `${images.length} görselin tümünü göster`,
+                      `View all ${images.length} images`,
                     )}
                   </button>
                   <div>
@@ -274,14 +281,7 @@ const schema = product.sample
                 </div>
               </>
             )}
-            <ProductLightbox product={galleryProduct} locale={locale} />
-            <p class="product-gallery-help">
-              {l(
-                locale,
-                'Büyütmek için görsele dokunun · Ayrıntıları yakınlaştırın',
-                'Select a photograph to enlarge · Zoom to inspect the details',
-              )}
-            </p>
+            {hasGallery && <ProductLightbox product={galleryProduct} locale={locale} />}
           </div>
           <div class="pressure-product-summary">
             <span class="pressure-product-type">{category.name[locale]}</span>
@@ -314,22 +314,16 @@ const schema = product.sample
                 )}
               </div>
             ) : (
-              <dl class="product-key-facts">
-                <div>
-                  <dt>{l(locale, 'Ürün grubu', 'Product family')}</dt>
-                  <dd>{category.name[locale]}</dd>
-                </div>
-                {displayedSpecs.slice(0, 2).map((spec) => (
-                  <div>
-                    <dt>{spec.label[locale]}</dt>
-                    <dd>{spec.value}</dd>
-                  </div>
-                ))}
-                <div>
-                  <dt>{l(locale, 'Konfigürasyon', 'Configuration')}</dt>
-                  <dd>{l(locale, 'Satış ekibiyle teyit edin', 'Confirm with sales')}</dd>
-                </div>
-              </dl>
+              displayedSpecs.length > 0 && (
+                <dl class="product-key-facts">
+                  {displayedSpecs.slice(0, 2).map((spec) => (
+                    <div>
+                      <dt>{spec.label[locale]}</dt>
+                      <dd>{spec.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )
             )}
             <div class="product-sales-actions">
               <a class="button button-accent" href={contact} data-primary-quote>
@@ -367,8 +361,8 @@ const schema = product.sample
               <p class="pressure-preview-note">
                 {l(
                   locale,
-                  'Ürün önizlemesi · Teknik bilgiler ve tedarik onayı bekleniyor',
-                  'Product preview · Technical review and supply approval pending',
+                  'Teknik özellikleri ve tedarik durumunu satış ekibiyle teyit edin.',
+                  'Confirm specifications and availability with sales.',
                 )}
               </p>
             )}
@@ -412,35 +406,21 @@ const schema = product.sample
     <section class="product-editorial-overview" id="overview">
       <div class="container">
         <div>
-          <span class="eyebrow">{l(locale, 'GENEL BAKIŞ', 'OVERVIEW')}</span>
-          <h2>
-            {l(
-              locale,
-              'Uygulamanız için doğru konfigürasyon',
-              'The right configuration for your application',
-            )}
-          </h2>
+          <h2>{l(locale, 'Ürün hakkında', 'Product overview')}</h2>
         </div>
         <p>{product.description[locale]}</p>
       </div>
     </section>
     <div class="container pressure-product-information">
       <section id="applications">
-        <span class="eyebrow">{l(locale, 'UYGULAMANIZ', 'YOUR APPLICATION')}</span>
-        <h2>{l(locale, 'Görüşülecek bilgiler', 'Information to discuss')}</h2>
+        <h2>{l(locale, 'Teklif için gereken bilgiler', 'What to include in your enquiry')}</h2>
         <ul class="pressure-requirements">
-          {(category.requirements?.[locale] || product.applications[locale]).map(
-            (requirement, index) => (
-              <li>
-                <span aria-hidden="true">0{index + 1}</span>
-                {requirement}
-              </li>
-            ),
-          )}
+          {(category.requirements?.[locale] || product.applications[locale]).map((requirement) => (
+            <li>{requirement}</li>
+          ))}
         </ul>
       </section>
       <section id="specifications">
-        <span class="eyebrow">{l(locale, 'ÜRÜN BİLGİLERİ', 'PRODUCT INFORMATION')}</span>
         <h2>{l(locale, 'Teknik özellikler', 'Technical specifications')}</h2>
         {displayedSpecs.length ? (
           <div
@@ -514,9 +494,9 @@ const schema = product.sample
             ))}
           </div>
         )}
-        <div id="documents">
-          <h3>{l(locale, 'Belgeler', 'Documents')}</h3>
-          {product.brochure ? (
+        {product.brochure && (
+          <div id="documents">
+            <h3>{l(locale, 'Belgeler', 'Documents')}</h3>
             <a
               class="text-link"
               data-brochure
@@ -526,16 +506,8 @@ const schema = product.sample
             >
               {product.brochure.label[locale]}
             </a>
-          ) : (
-            <p class="section-note">
-              {l(
-                locale,
-                'Onaylı ürün broşürü henüz eklenmedi',
-                'An approved product brochure has not been supplied yet',
-              )}
-            </p>
-          )}
-        </div>
+          </div>
+        )}
       </section>
       {product.specificationTable && (
         <section class="product-configuration-table">

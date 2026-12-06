@@ -18,17 +18,7 @@ const milestones = companyHistory.milestones;
   aria-labelledby="history-heading"
 >
   <header>
-    <span class="eyebrow">1972 / 2006</span>
-    <h2 id="history-heading">
-      {l(locale, 'Her dalda yeni bir başlangıç', 'A new beginning on every branch')}
-    </h2>
-    <p>
-      {l(
-        locale,
-        'Kuruluşumuzdan yeni üretim alanlarına uzanan kilometre taşları',
-        'Milestones from the founding years to new areas of production',
-      )}
-    </p>
+    <h2 id="history-heading">{l(locale, 'Üretim tarihçesi', 'Production milestones')}</h2>
   </header>
   <ol class="history-reading-list">
     {milestones.map((item, index) => (
