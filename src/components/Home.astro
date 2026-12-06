@@ -15,13 +15,31 @@ interface Props {
 const { locale } = Astro.props;
 const { categories: allCategories, articles, machines } = await getContent();
 const categories = allCategories.filter((c) => (c.published ?? ['en', 'tr']).includes(locale));
-const families = categories.map((category) => ({
-  category,
-  product:
-    machines.find(
-      (product) => product.categoryId === category.id && !product.images[0].placeholder,
-    ) || machines.find((product) => product.categoryId === category.id),
-}));
+// Existing catalogue assets selected for how they read at card size.
+const coverAssets: Record<string, readonly string[]> = {
+  silos: ['6775d2244cbb5c5818d550616c1d85723b8a56c9-1448x1086.webp'],
+};
+const publishedMachines = machines.filter((machine) => machine.published.includes(locale));
+const publishedImages = publishedMachines.flatMap((machine) => machine.images);
+const families = categories.map((category) => {
+  if (category.id === 'compressors') return { category, textOnly: true };
+  const cover = publishedImages.find((image) =>
+    coverAssets[category.id]?.includes(image.src.split('/').at(-1) || ''),
+  );
+  const image =
+    cover ??
+    publishedMachines
+      .filter((machine) => machine.categoryId === category.id)
+      .flatMap((machine) => machine.images)
+      .find((image) => !image.placeholder);
+  const note =
+    !image || image.illustrative
+      ? l(locale, 'Temsili görsel', 'Illustration')
+      : image.rightsStatus === 'pending'
+        ? l(locale, 'Referans görsel', 'Reference image')
+        : undefined;
+  return { category, image, note };
+});
 const copy = labels(locale);
 ---
 
@@ -79,45 +97,41 @@ const copy = labels(locale);
         </a>
       </div>
       <div class="pressure-family-grid">
-        {families.map(({ category, product }) => (
-          <a class="pressure-family" href={url(locale, 'categories', category.slug[locale])}>
-            <div class="home-family-visual">
-              {product && !product.images[0].placeholder ? (
-                <ProductVisual
-                  sizes="(max-width: 640px) 80vw, 20vw"
-                  src={product.images[0].src}
-                  alt=""
-                  locale={locale}
-                />
-              ) : (
-                <FamilyIllustration family={category.id} />
-              )}
-              {(!product ||
-                product.images[0].placeholder ||
-                product.images[0].illustrative ||
-                product.images[0].rightsStatus === 'pending') && (
-                <span class="home-visual-caption">
-                  {product && !product.images[0].placeholder && !product.images[0].illustrative
-                    ? l(locale, 'Referans fotoğraf', 'Reference photograph')
-                    : l(locale, 'Temsili görsel', 'Illustration')}
-                </span>
-              )}
+        {families.map(({ category, image, note, textOnly }) => (
+          <a
+            class:list={['pressure-family', { 'home-family-text': textOnly }]}
+            data-family={category.id}
+            href={url(locale, 'categories', category.slug[locale])}
+            aria-labelledby={`home-family-${category.id}`}
+            aria-describedby={note ? `home-family-${category.id}-note` : undefined}
+          >
+            {!textOnly && (
+              <div class:list={['home-family-visual', { 'home-family-visual-drawing': !image }]}>
+                {image ? (
+                  <ProductVisual
+                    sizes="(max-width: 760px) 45vw, (max-width: 1120px) 30vw, (max-width: 1467px) 18vw, 255px"
+                    src={image.src}
+                    alt=""
+                    locale={locale}
+                  />
+                ) : (
+                  <FamilyIllustration family={category.id} />
+                )}
+                {note && (
+                  <span class="home-visual-caption" id={`home-family-${category.id}-note`}>
+                    {note}
+                  </span>
+                )}
+              </div>
+            )}
+            <div class="home-family-title">
+              <h3 id={`home-family-${category.id}`}>{category.name[locale]}</h3>
+              <span aria-hidden="true">→</span>
+              {textOnly && <p>{category.description[locale]}</p>}
             </div>
-            <h3>{category.name[locale]}</h3>
-            <p>{category.description[locale]}</p>
-            <span class="pressure-family-link">
-              {l(locale, 'Ürünleri inceleyin', 'Explore products')}
-            </span>
           </a>
         ))}
       </div>
-      <p class="section-note">
-        {l(
-          locale,
-          'TECHNICSAN ürün kataloğu · Konfigürasyon ve tedarik teyit edilir',
-          'TECHNICSAN product catalogue · Configuration and supply subject to confirmation',
-        )}
-      </p>
     </section>
     {articles.some((article) => article.published.includes(locale)) && (
       <section class="guides-section container">
