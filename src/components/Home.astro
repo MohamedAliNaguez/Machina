@@ -14,7 +14,7 @@ interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
-const { categories: allCategories, articles, machines, settings } = await getContent();
+const { categories: allCategories, articles, machines } = await getContent();
 const categories = allCategories.filter((c) => (c.published ?? ['en', 'tr']).includes(locale));
 const families = categories.map((category) => ({
   category,
@@ -44,35 +44,25 @@ const copy = labels(locale);
           <span class="sr-only pressure-heading-text">{l(locale, 'BASINÇ', 'PRESSURE')}</span>
           <PressureWordmark />
         </div>
-        <h1 id="pressure-title" class="home-equipment-title">
-          {l(
-            locale,
-            'Çimento silobası, LPG ekipmanları, kompresörler, mikserler ve silolar',
-            'Cement bulkers, LPG equipment, compressors, mixers and silos',
-          )}
-        </h1>
         <div class="pressure-hero-copy">
-          <p class="pressure-signature" lang="en">
+          <h1 id="pressure-title" class="pressure-signature" lang="en">
             <span class="brand-slogan-part">{brand.sloganLines[0]}</span>{' '}
             <span class="brand-slogan-part">{brand.sloganLines[1]}</span>
-          </p>
+          </h1>
           <p class="pressure-hero-description">
             {l(
               locale,
-              settings.manufacturerVerified
-                ? 'Ankara, Türkiye merkezli endüstriyel ekipman üreticisi. Uygulamanızı paylaşın; ürün gereksinimlerini birlikte netleştirelim.'
-                : 'Ankara, Türkiye. Beş ürün grubumuzu inceleyin ve uygulama gereksinimlerinizi paylaşın.',
-              settings.manufacturerVerified
-                ? 'Industrial equipment manufacturer based in Ankara, Turkey. Share your application to discuss product requirements.'
-                : 'Based in Ankara, Turkey. Explore our five product families and discuss your application requirements.',
+              'Dökme malzeme taşımacılığı, depolama, karıştırma ve basınçlı hava ekipmanları.',
+              'Equipment for bulk transport, storage, mixing and compressed air.',
             )}
           </p>
           <div class="pressure-actions">
-            <a class="button button-accent" href={url(locale, 'machines')}>
+            <a class="button button-accent" href="#product-types-heading">
               {copy.explore}
+              <span aria-hidden="true">↓</span>
             </a>
             <a class="text-link" href={url(locale, 'contact')}>
-              {l(locale, 'İhtiyacınızı görüşelim', 'Discuss your requirements')}
+              {l(locale, 'Projenizi görüşelim', 'Discuss your project')}
             </a>
           </div>
         </div>
@@ -81,11 +71,8 @@ const copy = labels(locale);
     <section class="container pressure-families" aria-labelledby="product-types-heading">
       <div class="section-heading">
         <div>
-          <span class="eyebrow">
-            {l(locale, 'BEŞ ÜRÜN GRUBU · TEK ODAK', 'FIVE FAMILIES · ONE FOCUS')}
-          </span>
-          <h2 id="product-types-heading">
-            {l(locale, 'İhtiyacınıza uygun ürünler', 'Find your product family')}
+          <h2 id="product-types-heading" tabindex="-1">
+            {l(locale, 'Ürün gruplarını keşfedin', 'Explore product families')}
           </h2>
         </div>
         <a class="text-link" href={url(locale, 'machines')}>
@@ -93,9 +80,8 @@ const copy = labels(locale);
         </a>
       </div>
       <div class="pressure-family-grid">
-        {families.map(({ category, product }, index) => (
+        {families.map(({ category, product }) => (
           <a class="pressure-family" href={url(locale, 'categories', category.slug[locale])}>
-            <span class="pressure-family-number">0{index + 1}</span>
             <div class="home-family-visual">
               {product && !product.images[0].placeholder ? (
                 <ProductVisual

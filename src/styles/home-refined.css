@@ -6,49 +6,63 @@
   width: min(90%, 1320px);
 }
 .home-refined .pressure-hero {
-  border-bottom: 1px solid #3c553c;
+  background: radial-gradient(ellipse 55% 77% at 47% 36%, #1b3727 0%, #0d251b 47%, #061c14 83%);
+  border-bottom: 1px solid #223e2d;
 }
 .home-refined .pressure-hero-inner {
-  padding-block: 40px 44px;
+  padding-block: 28px 34px;
 }
 .home-refined .pressure-heading {
+  width: 100%;
   margin: 0 auto;
-  max-width: 1240px;
+  max-width: 1260px;
 }
 .home-refined .pressure-hero-copy {
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px 48px;
-  border-top: 1px solid #49644a60;
-  padding-top: 28px;
-  margin-top: 22px;
+  grid-template-rows: auto auto;
+  gap: 6px 32px;
+  border-top: 1px solid #9ab99a3b;
+  padding-top: 24px;
+  margin-top: 6px;
 }
 .home-refined .pressure-signature {
-  font: 600 clamp(28px, 2.7vw, 40px)/1.15 var(--display);
-  letter-spacing: -0.01em;
+  font: 600 clamp(32px, 3.2vw, 48px)/1.07 var(--display);
+  letter-spacing: -0.018em;
   margin: 0;
+  color: #f5f7ee;
 }
 .home-refined .pressure-hero-description {
-  font: 400 17px/1.6 var(--body);
-  color: #bccbbd;
+  font: 400 17px/1.5 var(--body);
+  color: #c1cec3;
   max-width: 650px;
   margin: 0;
 }
 .home-refined .pressure-hero-copy .pressure-actions {
-  gap: 12px;
-  align-items: stretch;
+  flex-direction: row;
+  align-items: center;
+  gap: 24px;
 }
 .home-refined .pressure-actions .button {
-  border-radius: 8px;
-  min-height: 50px;
+  border-radius: 6px;
+  min-height: 52px;
   font: 600 15px/1.4 var(--body);
-  padding: 14px 26px;
+  padding: 0 19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
 }
 .home-refined .pressure-actions .text-link {
   font: 600 14px/1.5 var(--body);
   padding: 8px 0;
+  color: #edf2e9;
+  text-decoration-color: #b0c4ae;
 }
 .home-refined .pressure-families {
-  padding-block: 76px 64px;
+  padding-block: 37px 64px;
+}
+.home-refined .pressure-families .section-heading h2 {
+  margin: 0;
 }
 .home-refined .section-heading {
   align-items: flex-end;
@@ -96,12 +110,6 @@
 .home-refined .pressure-family:last-child {
   max-width: none;
   grid-column: auto;
-}
-.home-refined .pressure-family-number {
-  font: 600 10px/1.4 var(--body);
-  letter-spacing: 0.1em;
-  color: #627868;
-  margin: 0;
 }
 .home-family-visual {
   position: relative;
@@ -292,29 +300,21 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
   }
-  .home-refined .pressure-hero-copy {
-    gap: 10px 32px;
-  }
   .home-refined .pressure-family h3 {
     font-size: 30px;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 980px) {
   .home-refined .pressure-hero-copy {
     grid-template-columns: 1fr;
-    gap: 16px;
   }
   .home-refined .pressure-hero-copy .pressure-actions {
     grid-column: 1;
     grid-row: auto;
-    flex-direction: row;
-    align-items: center;
-    gap: 24px;
-    margin-top: 4px;
+    margin-top: 10px;
   }
-  .home-refined .pressure-hero-inner {
-    padding-block: 32px;
-  }
+}
+@media (max-width: 900px) {
   .home-refined .pressure-brand-grid {
     grid-template-columns: 1fr 1fr;
     gap: 32px;
@@ -334,9 +334,6 @@
   .home-refined .pressure-brand-copy {
     order: -1;
   }
-  .home-refined .pressure-families {
-    padding-block: 44px;
-  }
   .home-refined .pressure-brand-section {
     padding-block: 40px;
   }
@@ -351,33 +348,37 @@
 }
 @media (max-width: 520px) {
   .home-refined .pressure-hero-inner {
-    padding-block: 26px 30px;
+    padding-block: 20px 24px;
   }
   .home-refined .pressure-heading {
-    margin-inline: -3%;
+    width: calc(100% + 12px);
+    max-width: none;
+    margin-inline: -6px;
   }
   .home-refined .pressure-hero-copy {
-    margin-top: 20px;
-    padding-top: 24px;
-    gap: 14px;
+    margin-top: 8px;
+    padding-top: 16px;
+    gap: 7px;
   }
   .home-refined .pressure-signature {
-    font-size: clamp(25px, 7.3vw, 36px);
-    line-height: 1.18;
+    font-size: clamp(23px, 7.65vw, 32px);
   }
   .home-refined .pressure-signature .brand-slogan-part {
     display: inline;
   }
   .home-refined .pressure-hero-description {
     font-size: 16px;
-    line-height: 1.65;
+    line-height: 1.43;
   }
   .home-refined .pressure-hero-copy .pressure-actions {
     display: grid;
     grid-template-columns: 1fr;
     width: 100%;
-    gap: 5px;
+    gap: 3px;
     text-align: center;
+  }
+  .home-refined .pressure-actions .button {
+    min-height: 48px;
   }
   .home-refined .pressure-actions .text-link {
     display: flex;
@@ -399,6 +400,15 @@
     display: inline-flex;
     align-items: center;
   }
+  .home-refined .pressure-families {
+    padding-block-start: 28px;
+  }
+  .home-refined .pressure-families .section-heading h2 {
+    font-size: 34px;
+  }
+  .home-refined .pressure-families .section-heading > .text-link {
+    display: none;
+  }
   .home-refined .pressure-family-grid {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -410,12 +420,6 @@
     column-gap: 16px;
     row-gap: 7px;
     padding: 20px 16px;
-  }
-  .home-refined .pressure-family-number {
-    position: absolute;
-    top: 12px;
-    left: 14px;
-    font-size: 9px;
   }
   .home-family-visual {
     grid-column: 1;
@@ -484,16 +488,4 @@
   .home-refined .pressure-contact-band .eyebrow {
     color: CanvasText;
   }
-}
-
-.home-refined .home-equipment-title {
-  max-width: 1000px;
-  margin: 16px 0 24px;
-  color: #f4f4ea;
-  font-family: 'Source Sans 3', sans-serif;
-  font-size: clamp(1.25rem, 2.3vw, 2rem);
-  line-height: 1.25;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  text-transform: none;
 }
