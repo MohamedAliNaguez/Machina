@@ -25,7 +25,7 @@
   position: relative;
   display: block;
   height: auto;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: var(--product-card-image-ratio, 4 / 3);
   background: #edf1ed;
   overflow: hidden;
   border-radius: 0;
@@ -45,6 +45,12 @@
 }
 .pressure-site .machine-card.pressure-product-card .machine-image .product-visual-pending img {
   padding: 18px;
+}
+.pressure-site .machine-card.machine-card-portrait .machine-image img {
+  object-fit: cover;
+}
+.pressure-site .machine-card.machine-card-portrait .machine-image:hover img {
+  transform: none;
 }
 .pressure-site .machine-card.pressure-product-card .machine-image:hover img {
   transform: scale(1.025);

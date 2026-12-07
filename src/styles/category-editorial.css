@@ -116,6 +116,20 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
+@media (min-width: 960px) {
+  .family-products #silo-capacity-groups:has(.machine-card-portrait) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 0;
+    margin-inline: -12px;
+  }
+  #silo-capacity-groups:has(.machine-card-portrait) > .machine-card {
+    grid-column: span 4;
+    margin-inline: 12px;
+  }
+  #silo-capacity-groups:has(.machine-card-portrait) > .machine-card-portrait {
+    grid-column: span 3;
+  }
+}
 .family-browse-link {
   display: inline-flex;
   align-items: center;

@@ -18,6 +18,12 @@ const copy = labels(locale);
 const { categories } = await getContent();
 const category = categories.find((item) => item.id === machine.categoryId)!;
 const href = url(locale, 'machines', machine.slug[locale]);
+const cover = machine.images[0];
+const portraitSiloCover =
+  machine.categoryId === 'silos' &&
+  !cover.placeholder &&
+  cover.dimensions &&
+  cover.dimensions.height > cover.dimensions.width;
 const isCapacityGroup =
   machine.categoryId === 'silos' &&
   siloCapacityGroups.some(({ id }) => machine.id === `silos-${id}`);
@@ -30,7 +36,11 @@ const reviewLabel =
 ---
 
 <article
-  class:list={['machine-card', 'pressure-product-card', { 'machine-card-compact': compact }]}
+  class:list={[
+    'machine-card',
+    'pressure-product-card',
+    { 'machine-card-compact': compact, 'machine-card-portrait': portraitSiloCover },
+  ]}
   data-machine-card
   data-id={machine.id}
   data-search={`${machine.model} ${machine.name[locale]} ${category.name[locale]} ${machine.summary[locale]}`}
@@ -38,10 +48,15 @@ const reviewLabel =
 >
   <a
     class="machine-image"
+    style={
+      portraitSiloCover && cover.dimensions
+        ? { '--product-card-image-ratio': `${cover.dimensions.width} / ${cover.dimensions.height}` }
+        : undefined
+    }
     href={href}
     aria-label={
       machine.name[locale] +
-      (machine.images[0].placeholder
+      (cover.placeholder
         ? ' · ' + l(locale, 'Ürün fotoğrafı eklenecek', 'Product photography pending')
         : '')
     }
@@ -51,10 +66,10 @@ const reviewLabel =
     )}
     <ProductVisual
       sizes="(max-width: 640px) 90vw, (max-width: 1024px) 44vw, 30vw"
-      src={machine.images[0].src}
-      alt={machine.images[0].alt[locale]}
+      src={cover.src}
+      alt={cover.alt[locale]}
       locale={locale}
-      placeholder={machine.images[0].placeholder}
+      placeholder={cover.placeholder}
       priority={priority}
     />
   </a>

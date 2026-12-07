@@ -91,6 +91,20 @@ test('silo capacity groups use the shared cards and keep capacity-specific quote
       .locator('.machine-image')
       .evaluate((element) => getComputedStyle(element).aspectRatio),
   ).toBe('4 / 3');
+  const portraits = grid.locator('.machine-card-portrait .machine-image');
+  await expect(portraits).toHaveCount(4);
+  expect(
+    await portraits.evaluateAll((frames) =>
+      frames.every((frame) => {
+        const bounds = frame.getBoundingClientRect();
+        const img = frame.querySelector('img')!;
+        return (
+          Math.abs(bounds.width / bounds.height - 3 / 4) < 0.003 &&
+          getComputedStyle(img).objectFit === 'cover'
+        );
+      }),
+    ),
+  ).toBe(true);
   await card.getByRole('link', { name: 'View product', exact: true }).click();
   await page.locator('[data-primary-quote]').click();
   await expect(page.locator('[name="machineId"]')).toHaveValue('silos-25-30-50');
