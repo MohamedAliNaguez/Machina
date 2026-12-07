@@ -5,6 +5,7 @@ import { labels, l, url } from '../lib/i18n';
 import ProductVisual from './ProductVisual.astro';
 import { getContent } from '../lib/content';
 import { getProductModel } from '../lib/product-models';
+import { siloCapacityGroups } from '../data/silo-capacity-groups';
 interface Props {
   machine: Machine;
   locale: Locale;
@@ -17,6 +18,15 @@ const copy = labels(locale);
 const { categories } = await getContent();
 const category = categories.find((item) => item.id === machine.categoryId)!;
 const href = url(locale, 'machines', machine.slug[locale]);
+const isCapacityGroup =
+  machine.categoryId === 'silos' &&
+  siloCapacityGroups.some(({ id }) => machine.id === `silos-${id}`);
+const reviewLabel =
+  isCapacityGroup && machine.technicalReview !== 'approved'
+    ? l(locale, 'Teknik inceleme bekleniyor', 'Technical review pending')
+    : machine.reference
+      ? l(locale, 'İnceleme bekliyor', 'Review pending')
+      : copy.sample;
 ---
 
 <article
@@ -49,18 +59,12 @@ const href = url(locale, 'machines', machine.slug[locale]);
     />
   </a>
   <div class="machine-card-body">
-    <div class="machine-card-labels">
-      <span class="pressure-product-type">{category.name[locale]}</span>
-      {machine.sample && (
-        <span class="sample-tag">
-          {machine.reference ? l(locale, 'İnceleme bekliyor', 'Review pending') : copy.sample}
-        </span>
-      )}
-    </div>
+    {!isCapacityGroup && <span class="pressure-product-type">{category.name[locale]}</span>}
     <h3>
       <a href={href}>{machine.name[locale]}</a>
     </h3>
-    <p class="machine-category">{machine.summary[locale]}</p>
+    {!isCapacityGroup && <p class="machine-category">{machine.summary[locale]}</p>}
+    {machine.sample && <p class="machine-card-review">{reviewLabel}</p>}
     {!machine.sample && machine.status !== 'available' && (
       <span class:list={['card-stock', machine.status]}>{copy[machine.status]}</span>
     )}

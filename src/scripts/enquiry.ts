@@ -38,10 +38,10 @@ export function initEnquiryForm() {
   const select = form.elements.namedItem('machineId') as HTMLSelectElement;
   if (selected && [...select.options].some((o) => o.value === selected)) select.value = selected;
   const family = params.get('family');
-  const siloCapacity =
-    family === 'silos'
-      ? siloCapacityGroups.find(({ id }) => id === params.get('siloCapacity'))
-      : undefined;
+  const capacityGroup = family === 'silos' ? params.get('siloCapacity') : null;
+  const siloCapacity = siloCapacityGroups.find(
+    ({ id }) => select.value === `silos-${id}` || id === capacityGroup,
+  );
   const familyOption = [...select.options].find((item) => item.dataset.family === family);
   const familyId = familyOption?.dataset.family;
   if (!selected && family && !guide) {

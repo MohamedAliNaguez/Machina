@@ -1,11 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import MachineCard from './MachineCard.astro';
-import ProductVisual from './ProductVisual.astro';
 import { getContent } from '../lib/content';
 import { l, labels, url, otherLocale } from '../lib/i18n';
 import type { Category, Locale } from '../lib/types';
-import { siloCapacityGroups, siloCapacityLabel } from '../data/silo-capacity-groups';
+import { siloCapacityGroups } from '../data/silo-capacity-groups';
 import '../styles/category-editorial.css';
 interface Props {
   category: Category;
@@ -21,11 +20,14 @@ const products = machines.filter(
 );
 const guides = articles.filter((a) => a.categoryId === category.id && a.published.includes(locale));
 const sizingGuide = guides.find((guide) => guide.id === 'guide-cement-silo-capacity');
-const capacityGroups = isSilos ? siloCapacityGroups : [];
-const productsById = new Map(products.map((product) => [product.id, product]));
-const otherProducts = products.filter(
-  (product) => !capacityGroups.some(({ id }) => product.id === `silos-${id}`),
-);
+const capacityOrder = new Map(siloCapacityGroups.map(({ id }, index) => [`silos-${id}`, index]));
+const orderedProducts = isSilos
+  ? products.toSorted(
+      (a, b) =>
+        (capacityOrder.get(a.id) ?? capacityOrder.size) -
+        (capacityOrder.get(b.id) ?? capacityOrder.size),
+    )
+  : products;
 ---
 
 <Layout
@@ -54,8 +56,8 @@ const otherProducts = products.filter(
         {isSilos
           ? l(
               locale,
-              '25 t ile 3.000 t arasındaki referans kapasite gruplarını inceleyin ve depolama ihtiyacınız için teklif alın.',
-              'Explore reference capacity groups from 25 to 3,000 tonnes and request a quote for your storage needs.',
+              'Çimento depolama siloları için 25 t ile 3.000 t arasında referans kapasite grupları.',
+              'Reference capacity groups from 25 to 3,000 tonnes for cement storage silos.',
             )
           : editorial?.overview[locale] || category.description[locale]}
       </p>
@@ -102,7 +104,7 @@ const otherProducts = products.filter(
       </h2>
       <span>
         {isSilos
-          ? `${capacityGroups.length} ${l(locale, 'grup', 'groups')}`
+          ? `${products.length} ${l(locale, 'grup', 'groups')}`
           : `${products.length} ${l(locale, 'ürün', 'products')}`}
       </span>
     </div>
@@ -116,13 +118,6 @@ const otherProducts = products.filter(
     )}
     {isSilos && (
       <div class="silo-capacity-help">
-        <p>
-          {l(
-            locale,
-            'Görselleri incelemek veya teklif almak için bir kapasite grubu seçin. Birden fazla silo gerekiyorsa toplam kullanılabilir depolama ihtiyacınızı belirtin.',
-            'Choose a capacity group to view photos or request a quote. If you need multiple silos, share your total usable storage target.',
-          )}
-        </p>
         <details id="silo-sizing-help">
           <summary>
             {l(locale, 'Gerekli kapasiteyi nasıl belirlerim?', 'How do I choose a capacity?')}
@@ -150,11 +145,6 @@ const otherProducts = products.filter(
               )}
             </li>
           </ul>
-          {sizingGuide && (
-            <a class="text-link" href={url(locale, 'guides', sizingGuide.slug[locale])}>
-              {l(locale, 'Kapasite seçim rehberini okuyun', 'Read the full silo sizing guide')}
-            </a>
-          )}
         </details>
         {sizingGuide && (
           <a
@@ -171,73 +161,7 @@ const otherProducts = products.filter(
       id={isSilos ? 'silo-capacity-groups' : undefined}
       tabindex={isSilos ? -1 : undefined}
     >
-      {capacityGroups.map(({ id, capacities }) => {
-        const capacity = siloCapacityLabel(capacities, locale);
-        const quote = labels(locale).quote;
-        const product = productsById.get(`silos-${id}`);
-        const image = product?.images[0];
-        const href = product && url(locale, 'machines', product.slug[locale]);
-        const portrait = (image?.dimensions?.height ?? 0) > (image?.dimensions?.width ?? 0);
-        const shownOnSide = id === '25-30-50' || id === '75-100-125';
-        const photo = (
-          <ProductVisual
-            src={image?.src || '/images/products/silos-placeholder.svg'}
-            alt={image?.alt[locale] || ''}
-            locale={locale}
-            placeholder={!image || image.placeholder}
-            sizes="(max-width: 360px) 88vw, (max-width: 760px) 44vw, 30vw"
-          />
-        );
-        return (
-          <article
-            class:list={[
-              'machine-card pressure-product-card silo-capacity-card',
-              { 'silo-card-portrait': portrait },
-            ]}
-          >
-            {href ? (
-              <a
-                class="machine-image"
-                href={href}
-                aria-label={`${product!.name[locale]} · ${l(locale, 'Fotoğrafları inceleyin', 'View photos')}`}
-              >
-                {photo}
-              </a>
-            ) : (
-              <div class="machine-image">{photo}</div>
-            )}
-            <div class="machine-card-body">
-              <h3>{href ? <a href={href}>{capacity}</a> : capacity}</h3>
-              {shownOnSide && image && !image.placeholder && (
-                <p class="silo-card-caption">
-                  {l(locale, 'Silo gövdesi yan yatırılmış durumda', 'Vessel shown on its side')}
-                </p>
-              )}
-              <div class="silo-card-actions">
-                {href && (
-                  <a
-                    class="text-link silo-card-details"
-                    href={href}
-                    aria-label={`${l(locale, 'Detayları inceleyin', 'View details')} (${capacity})`}
-                  >
-                    {l(locale, 'Detayları inceleyin', 'View details')}
-                  </a>
-                )}
-                <a
-                  class="text-link silo-card-quote"
-                  href={
-                    url(locale, 'contact') + '?family=silos&siloCapacity=' + id + '#sales-enquiry'
-                  }
-                  aria-label={`${quote} (${capacity})`}
-                >
-                  {quote}
-                </a>
-              </div>
-            </div>
-          </article>
-        );
-      })}
-      {otherProducts.map((p) => (
+      {orderedProducts.map((p) => (
         <MachineCard machine={p} locale={locale} />
       ))}
     </div>

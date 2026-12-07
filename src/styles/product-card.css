@@ -25,8 +25,8 @@
   position: relative;
   display: block;
   height: auto;
-  aspect-ratio: 1.65;
-  background: #f1f4ef;
+  aspect-ratio: 4 / 3;
+  background: #edf1ed;
   overflow: hidden;
   border-radius: 0;
 }
@@ -40,14 +40,17 @@
   height: 100%;
   aspect-ratio: auto;
   object-fit: contain;
-  padding: 16px;
+  padding: 0;
   transition: transform 220ms;
+}
+.pressure-site .machine-card.pressure-product-card .machine-image .product-visual-pending img {
+  padding: 18px;
 }
 .pressure-site .machine-card.pressure-product-card .machine-image:hover img {
   transform: scale(1.025);
 }
 .pressure-site .machine-card.pressure-product-card .machine-card-body {
-  padding: 22px 24px 24px;
+  padding: 16px 20px 12px;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -56,17 +59,10 @@
 .pressure-site .machine-card.pressure-product-card .machine-card-body > * {
   order: 0;
 }
-.pressure-site .machine-card.pressure-product-card .machine-card-labels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  width: 100%;
-}
 .pressure-site .machine-card.pressure-product-card h3 {
-  font: 600 30px/1.12 var(--display);
+  font: 600 clamp(25px, 2.15vw, 30px)/1.12 var(--display);
   letter-spacing: -0.015em;
-  margin: 12px 0 10px;
+  margin: 0 0 8px;
   color: var(--primary);
   overflow-wrap: anywhere;
 }
@@ -81,14 +77,12 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
+  margin-bottom: 6px;
 }
-.pressure-site .machine-card.pressure-product-card .sample-tag {
-  font: 400 10px/1.5 var(--body);
+.pressure-site .machine-card.pressure-product-card .machine-card-review {
+  font: 400 13px/1.4 var(--body);
   color: var(--muted);
-  background: var(--steel);
-  border: 0;
-  padding: 3px 7px;
-  margin: 0;
+  margin: 0 0 12px;
 }
 .pressure-site .machine-card.pressure-product-card .card-view {
   display: flex;
@@ -98,7 +92,6 @@
   font: 600 14px/1.4 var(--body);
   color: var(--primary);
   margin-top: auto;
-  padding-top: 12px;
   border: 0;
   border-top: 1px solid var(--border);
   text-decoration: none;

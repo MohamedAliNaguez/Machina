@@ -73,6 +73,30 @@ test('mobile product enquiry opens the selected form directly and section highli
   await expect(page.locator('[data-enquiry-heading]')).toBeFocused();
 });
 
+test('silo capacity groups use the shared cards and keep capacity-specific quotes', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/en/categories/silos/');
+  const grid = page.locator('#silo-capacity-groups');
+  const card = grid.locator('[data-machine-card]').first();
+  await expect(card).toHaveAttribute('data-id', 'silos-25-30-50');
+  expect(
+    await grid.evaluate(
+      (element) => getComputedStyle(element).gridTemplateColumns.split(' ').length,
+    ),
+  ).toBe(1);
+  expect(
+    await card
+      .locator('.machine-image')
+      .evaluate((element) => getComputedStyle(element).aspectRatio),
+  ).toBe('4 / 3');
+  await card.getByRole('link', { name: 'View product', exact: true }).click();
+  await page.locator('[data-primary-quote]').click();
+  await expect(page.locator('[name="machineId"]')).toHaveValue('silos-25-30-50');
+  await expect(page.locator('[name="message"]')).toHaveValue(/25 \/ 30 \/ 50 t/);
+});
+
 test('gallery paints its preview immediately and retains it if the detailed source fails', async ({
   page,
 }) => {
