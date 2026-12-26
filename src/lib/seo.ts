@@ -1,18 +1,23 @@
-import type { Content, Locale, SeoFields } from './types';
+import type { Content, EnquiryLocale, SeoFields } from './types';
 import { companyHistory } from '../data/history';
 import { paths, url } from './i18n';
+import { siteLocales } from './site-locales';
 import {
   companySearchIssues,
   brandSearchIssues,
   seoIssues,
+  frenchReleaseIssues,
   categorySearchIssues,
   productSearchIssues,
+  isSupplierProductCandidate,
+  isBrandGuideCandidate,
+  supplierProductSearchIssues,
   articleSearchIssues,
 } from './seo-policy';
 export * from './seo-policy';
 const text = (value: unknown): value is string => typeof value === 'string' && !!value.trim();
 export type SeoPage = {
-  locale: Locale;
+  locale: EnquiryLocale;
   kind: string;
   seo?: SeoFields;
   issues: string[];
@@ -20,11 +25,24 @@ export type SeoPage = {
 };
 export function resolveSeoPage(content: Content, pathname: string): SeoPage {
   const parts = pathname.split('/').filter(Boolean);
-  const start = parts.findIndex((p) => p === 'en' || p === 'tr');
-  const locale: Locale = parts[start] === 'tr' ? 'tr' : 'en';
+  const start = parts.findIndex((p) => p === 'en' || p === 'tr' || p === 'fr');
+  const locale = parts[start] === 'tr' || parts[start] === 'fr' ? parts[start] : 'en';
   const [section, slug] = parts.slice(start + 1);
   const brandOnly = content.settings.searchReleaseMode === 'brand-only';
   const common = brandOnly ? brandSearchIssues(content) : companySearchIssues(content);
+  if (locale === 'fr') {
+    const kind = !section ? 'home' : section === 'contact' && !slug ? 'contact' : 'excluded';
+    return {
+      locale,
+      kind,
+      seo: kind === 'excluded' ? undefined : content.settings.pageSeo?.[kind],
+      issues:
+        kind === 'excluded'
+          ? ['This route has no French publication']
+          : [...common, ...frenchReleaseIssues(content.settings)],
+    };
+  }
+  if (locale === 'tr') return { locale, kind: 'excluded', issues: ['Turkish URLs are retired'] };
   if (!brandOnly && !text(content.settings.about?.[locale]))
     common.push(`Approve the ${locale} company description`);
   if (!brandOnly && !text(content.settings.privacyNotice?.[locale]))
@@ -34,6 +52,8 @@ export function resolveSeoPage(content: Content, pathname: string): SeoPage {
   let issues: string[] = ['This route is not an editorial search landing page'];
   let family: string | undefined;
   let referenceCatalogue = false;
+  let supplierProduct = false;
+  let brandGuide = false;
   if (
     start >= 0 &&
     (!section || section === paths.about[locale] || section === paths.contact[locale])
@@ -59,6 +79,8 @@ export function resolveSeoPage(content: Content, pathname: string): SeoPage {
       seo = product;
       family = product.categoryId;
       issues = productSearchIssues(product, locale);
+      supplierProduct = brandOnly && product.kind === 'new' && isSupplierProductCandidate(product.id);
+      if (supplierProduct) issues.push(...supplierProductSearchIssues(product));
     }
   } else if (section === paths.guides[locale]) {
     if (slug) {
@@ -67,6 +89,7 @@ export function resolveSeoPage(content: Content, pathname: string): SeoPage {
         kind = 'article';
         seo = article;
         family = article.categoryId;
+        brandGuide = brandOnly && isBrandGuideCandidate(article.id);
         issues = articleSearchIssues(article, locale);
       }
     } else {
@@ -76,24 +99,27 @@ export function resolveSeoPage(content: Content, pathname: string): SeoPage {
         : ['Publish at least one approved guide'];
     }
   }
-  if (brandOnly && !referenceCatalogue && !['home', 'contact'].includes(kind))
-    common.push('Brand release covers Home, Contact and explicitly approved reference categories');
+  if (brandOnly && !referenceCatalogue && !supplierProduct && !brandGuide && !['home', 'contact'].includes(kind))
+    common.push('This page is outside the current brand search release');
   return { locale, kind, seo, family, issues: [...common, ...issues] };
 }
 export function searchReleasePages(content: Content) {
-  return (['en', 'tr'] as Locale[]).flatMap((locale) =>
-    [
-      url(locale),
-      url(locale, 'about'),
-      url(locale, 'contact'),
-      url(locale, 'guides'),
-      ...content.categories.map((c) => url(locale, 'categories', c.slug[locale])),
-      ...content.machines
-        .filter((p) => p.published.includes(locale))
-        .map((p) => url(locale, 'machines', p.slug[locale])),
-      ...content.articles
-        .filter((a) => a.published.includes(locale))
-        .map((a) => url(locale, 'guides', a.slug[locale])),
-    ].map((path) => ({ path, ...resolveSeoPage(content, path) })),
+  return siteLocales.flatMap((locale) =>
+    (locale === 'fr'
+      ? [url(locale), url(locale, 'contact')]
+      : [
+          url(locale),
+          url(locale, 'about'),
+          url(locale, 'contact'),
+          url(locale, 'guides'),
+          ...content.categories.map((c) => url(locale, 'categories', c.slug[locale])),
+          ...content.machines
+            .filter((p) => p.published.includes(locale))
+            .map((p) => url(locale, 'machines', p.slug[locale])),
+          ...content.articles
+            .filter((a) => a.published.includes(locale))
+            .map((a) => url(locale, 'guides', a.slug[locale])),
+        ]
+    ).map((path) => ({ path, ...resolveSeoPage(content, path) })),
   );
 }

@@ -1,0 +1,22 @@
+---
+import { productImageSrcset, productImageUrl } from '../lib/image-delivery';
+import { withBase } from '../lib/paths';
+
+interface Props {
+  src: string;
+  width?: number;
+  sizes: string;
+}
+const { src, width, sizes } = Astro.props;
+const source = withBase(src);
+const candidates = productImageSrcset(source, width);
+---
+
+<link
+  rel="preload"
+  as="image"
+  href={candidates ? undefined : productImageUrl(source, 960)}
+  imagesrcset={candidates}
+  imagesizes={candidates ? sizes : undefined}
+  fetchpriority="high"
+/>

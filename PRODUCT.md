@@ -8,11 +8,11 @@ web
 
 ## Users
 
-Professional buyers in Turkey and export markets looking for Cement bulker, LPG catalog, Compressors, Mixers or Silos. Visitors browse product types, describe their application and contact sales. Company staff maintain bilingual content; the owner of this project maintains the technical implementation.
+Professional buyers in export markets looking for Cement bulker, LPG catalog, Compressors, Mixers or Silos. Visitors browse product types, describe their application and contact sales. Company staff maintain localized content.
 
 ## Product Purpose
 
-A Turkish and English portfolio and catalogue for Ankara-based TECHNICSAN. Help visitors explore exactly five product types and submit relevant sales enquiries. There is no checkout or customer account system in the first release.
+An export-focused portfolio and catalogue for Ankara-based TECHNICSAN. English is the default, with French Home and Contact in the first localization release. Spanish, Ukrainian, and Russian are next as content is reviewed. Help visitors explore exactly five product types and submit relevant sales enquiries.
 
 ## Operating Context
 
@@ -37,7 +37,7 @@ The approved product scope is recorded in the conversation and in `src/data/prod
 ## Product Principles
 
 - Make equipment browsing and contact direct and readable
-- Preserve equivalent Turkish and English journeys
+- Keep English URLs stable and link to published localized equivalents
 - Distinguish examples from verified sales information
 - Keep content crawlable and measure search visibility without promising rankings
 

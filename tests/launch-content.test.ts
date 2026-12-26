@@ -45,9 +45,41 @@ function approvedFixture(): Content {
   return content;
 }
 const release = { releaseReady: true, preview: false, noindex: false };
-test('unverified repository content remains review-only with exactly five families', () => {
+test('English supplier search requires exact-model, owner, technical and photo approval for the two eligible listings', () => {
+  const content = structuredClone(repositoryContent);
+  content.settings.searchReleaseMode = 'brand-only';
+  content.settings.manufacturerVerified = false;
+  const readyProducts = () => searchReleasePages(content)
+    .filter((page) => page.kind === 'product' && !page.issues.length)
+    .map((page) => page.path).sort();
+  const ids = ['v-type-silobas', 'bnb-72-e', 'bnb-72-d'];
+  for (const id of ids) {
+    const machine = content.machines.find((product) => product.id === id)!;
+    Object.assign(machine, structuredClone(approved), {
+      sample: false,
+      technicalReview: 'approved',
+      modelVerified: true,
+      images: [{ src: '/test.webp', alt: { en: 'Test photo', tr: 'Test' }, illustrative: false, rightsStatus: 'approved' }],
+    });
+  }
+  assert.deepEqual(readyProducts(), []);
+  for (const id of ids) content.machines.find((machine) => machine.id === id)!.supplierSearchApproved = true;
+  assert.deepEqual(readyProducts(), ['/en/products/bnb-72-e/', '/en/products/v-type-silobas/']);
+  const bnb = content.machines.find((machine) => machine.id === 'bnb-72-e')!;
+  bnb.modelVerified = false;
+  assert.deepEqual(readyProducts(), ['/en/products/v-type-silobas/']);
+  bnb.modelVerified = true;
+  bnb.images[0].illustrative = true;
+  assert.deepEqual(readyProducts(), ['/en/products/v-type-silobas/']);
+  bnb.images[0].illustrative = false;
+  bnb.technicalReview = 'pending';
+  assert.deepEqual(readyProducts(), ['/en/products/v-type-silobas/']);
+  assert.equal(seoHeadState(content, '/en/products/v-type-silobas/', undefined,
+    { ...release, preview: true }).indexing, false);
+});
+test('unverified repository content remains review-only with six families', () => {
   validateContent(repositoryContent, false);
-  assert.equal(repositoryContent.machines.length, 15);
+  assert.equal(repositoryContent.machines.length, 24);
   assert.equal(repositoryContent.articles.length, 0);
   assert.equal(searchReleasePages(repositoryContent).filter((p) => !p.issues.length).length, 0);
   assert.throws(
@@ -55,33 +87,37 @@ test('unverified repository content remains review-only with exactly five famili
     /Launch blocked/,
   );
 });
-test('sixteen approved company/category pages can launch while all products stay unapproved', () => {
+test('nine approved English company/category pages can launch while all products stay unapproved', () => {
   const content = approvedFixture();
   validateContent(content, true, { enquiryProvider: 'formspree' });
   const ready = searchReleasePages(content).filter((p) => !p.issues.length);
-  assert.equal(ready.length, 16);
+  assert.equal(ready.length, 9);
   assert.ok(ready.every((p) => ['home', 'about', 'contact', 'category'].includes(p.kind)));
   assert.throws(
     () => validateContent(content, true, { enquiryProvider: 'cloudflare' }),
     /challenge/,
   );
 });
-test('approval and completeness are independent per language; alternates are reciprocal', () => {
+test('French publication requires review and both French approvals before emitting reciprocal alternates', () => {
   const content = approvedFixture();
-  content.settings.pageSeo!.home!.seoApproval!.tr = 'pending';
-  const en = seoHeadState(content, '/en/', '/tr/', release);
-  const tr = seoHeadState(content, '/tr/', '/en/', release);
-  assert.equal(en.indexing, true);
-  assert.equal(en.approvedAlternate, undefined);
-  assert.equal(en.englishDefault, '/en/');
-  assert.equal(tr.indexing, false);
-  assert.equal(tr.approvedAlternate, undefined);
-  content.settings.pageSeo!.home!.seoApproval!.tr = 'approved';
-  assert.equal(seoHeadState(content, '/en/', '/tr/', release).approvedAlternate, '/tr/');
-  assert.equal(seoHeadState(content, '/tr/', '/en/', release).approvedAlternate, '/en/');
-  content.settings.privacyNotice!.tr = '';
-  assert.equal(seoHeadState(content, '/tr/', '/en/', release).indexing, false);
-  assert.equal(seoHeadState(content, '/en/', '/tr/', release).indexing, true);
+  const page = (path: string, alternate: string) => seoHeadState(content, path, alternate, release);
+  assert.equal(page('/en/', '/fr/').approvedAlternate, undefined);
+  assert.equal(page('/fr/', '/en/').indexing, false);
+  content.settings.frenchReleaseReviewed = true;
+  for (const kind of ['home', 'contact'] as const) {
+    const seo = content.settings.pageSeo![kind]!;
+    seo.seoTitle!.fr = 'Titre de test';
+    seo.seoDescription!.fr = 'Description de test';
+    seo.seoApproval!.fr = 'approved';
+  }
+  assert.equal(page('/en/', '/fr/').approvedAlternate, '/fr/');
+  assert.equal(page('/fr/', '/en/').approvedAlternate, '/en/');
+  assert.equal(page('/fr/', '/en/').englishDefault, '/en/');
+  assert.equal(page('/tr/', '/en/').indexing, false);
+  assert.equal(page('/fr/about/', '/en/about/').indexing, false);
+  content.settings.pageSeo!.contact!.seoApproval!.fr = 'pending';
+  assert.equal(page('/fr/', '/en/').indexing, false);
+  assert.equal(page('/en/', '/fr/').indexing, true);
 });
 test('catalogue, filters, empty guides, brands, design and preview pages never become indexable', () => {
   const content = approvedFixture();
@@ -160,6 +196,36 @@ test('guide eligibility requires genuine authorship, review, publication dates a
   a.reviewedAt = '2099-01-01';
   assert.ok(articleSearchIssues(a, 'en').length > 0);
 });
+
+test('the English unloading guide can qualify for the brand release after article review', () => {
+  const content = structuredClone(repositoryContent);
+  content.settings.searchReleaseMode = 'brand-only';
+  content.settings.manufacturerVerified = false;
+  const article = {
+    ...structuredClone(initialGuideDrafts[0]),
+    ...structuredClone(approved),
+    id: 'guide-cement-bulker-unloading',
+    slug: { en: 'cement-bulker-unloading-compressor-selection', tr: 'test-unloading' },
+    published: ['en', 'tr'] as Content['articles'][number]['published'],
+    author: 'Test author',
+    reviewer: 'Test reviewer',
+    publishedAt: '2025-01-01',
+    reviewedAt: '2025-01-02',
+    imageAlt: { en: 'Test image', tr: 'Test image' },
+    sources: [{ title: 'Test reference', url: 'https://example.com/reference' }],
+    sample: true,
+  };
+  const other = { ...article, id: 'other-guide', slug: { en: 'other-guide', tr: 'other-guide' }, sample: false };
+  content.articles = [article, other];
+  const route = '/en/guides/cement-bulker-unloading-compressor-selection/';
+
+  assert.equal(seoHeadState(content, route, undefined, release).indexing, false);
+  article.sample = false;
+  assert.equal(seoHeadState(content, route, undefined, release).indexing, true);
+  assert.equal(seoHeadState(content, '/en/guides/other-guide/', undefined, release).indexing, false);
+  assert.equal(seoHeadState(content, '/en/guides/', undefined, release).indexing, false);
+  assert.equal(seoHeadState(content, '/tr/rehberler/test-unloading/', undefined, release).indexing, false);
+});
 test('five private editorial drafts cover the five families without fabricated reviewers or dates', () => {
   assert.equal(initialGuideDrafts.length, 5);
   assert.equal(new Set(initialGuideDrafts.map((g) => g.categoryId)).size, 5);
@@ -197,7 +263,7 @@ test('brand-only release indexes exactly Home and Contact without certifying mis
       .filter((p) => !p.issues.length)
       .map((p) => p.path)
       .sort(),
-    ['/en/', '/en/contact/', '/tr/', '/tr/iletisim/'].sort(),
+    ['/en/', '/en/contact/'].sort(),
   );
   assert.equal(seoHeadState(content, '/en/', '/tr/', release).indexing, true);
   assert.equal(seoHeadState(content, '/en/about/', '/tr/hakkimizda/', release).indexing, false);

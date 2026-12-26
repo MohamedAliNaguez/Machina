@@ -2,9 +2,12 @@
 import { withBase } from '../lib/paths';
 import Layout from '../layouts/Layout.astro';
 import '../styles/catalogue-showroom.css';
+import FamilyNavigation from './FamilyNavigation.astro';
+import CatalogueHeading from './CatalogueHeading.astro';
+import { familyProducts } from '../lib/family-products';
 import MachineCard from './MachineCard.astro';
 import { getContent } from '../lib/content';
-import { l, labels, otherLocale, url } from '../lib/i18n';
+import { l, labels, url } from '../lib/i18n';
 import type { Category, Locale } from '../lib/types';
 
 interface Props {
@@ -22,19 +25,11 @@ const availableProducts = machines.filter(
     (!category || product.categoryId === category.id) &&
     (!brandId || product.brandId === brandId),
 );
-// Give each approved family an equal first appearance, then retain the remaining inventory.
-const featured = categories.flatMap(
-  (type) => availableProducts.find((p) => p.categoryId === type.id) || [],
-);
-const visible = [...featured, ...availableProducts.filter((p) => !featured.includes(p))];
+const visible = categories.flatMap((family) => familyProducts(availableProducts, family.id, locale));
 const title = category?.name[locale] || copy.machines;
 const description =
   category?.description[locale] ||
-  l(
-    locale,
-    'Çimento silobası, LPG kataloğu, kompresörler, mikserler ve silolar',
-    'Cement bulker, LPG catalog, Compressors, Mixers and Silos',
-  );
+  l(locale, 'Ekipman kataloğuna göz atın', 'Browse equipment by family or search by application.');
 const crumbs = category
   ? [{ name: copy.machines, href: url(locale, 'machines') }, { name: title }]
   : [];
@@ -46,25 +41,15 @@ const guide = articles.find(
 <Layout
   noindex={true}
   locale={locale}
-  title={title}
-  description={description}
+  title={locale === 'en' && !category ? 'Industrial Equipment Product Catalogue' : title}
+  description={locale === 'en' && !category
+    ? 'Search and filter the TECHNICSAN catalogue for cement bulker trailers, LPG tanks and skids, electric and diesel compressors, concrete mixers and cement silos.'
+    : description}
   section="machines"
-  alternate={url(
-    otherLocale(locale),
-    category ? 'categories' : 'machines',
-    category?.slug[otherLocale(locale)],
-  )}
   breadcrumbs={crumbs.length ? crumbs : [{ name: title }]}
 >
-  <section class="showroom-intro">
-    <div class="container showroom-intro-inner">
-      <div>
-        <span class="eyebrow">{l(locale, 'ÜRÜN KATALOĞU', 'PRODUCT CATALOGUE')}</span>
-        <h1>{title}</h1>
-      </div>
-      <p>{description}</p>
-    </div>
-  </section>
+  <CatalogueHeading locale={locale} items={crumbs.length ? crumbs : [{ name: title }]} title={title} description={category?.description[locale]} />
+  <FamilyNavigation {locale} {categories} current={category?.id} />
   <div
     class:list={['container', 'showroom-catalogue', { 'category-catalogue': !!category }]}
     data-catalogue
@@ -84,7 +69,7 @@ const guide = articles.find(
           placeholder={l(
             locale,
             'Model, ürün grubu veya uygulama arayın',
-            'Search products by model, family or application',
+            'Search products',
           )}
           autocomplete="off"
         />
@@ -99,39 +84,22 @@ const guide = articles.find(
       </div>
       <aside
         id="machine-filters"
-        class="filter-panel"
+        class="catalogue-filters"
         aria-label={l(locale, 'Ürün filtreleri', 'Product filters')}
       >
-        {category ? (
-          <nav class="showroom-families" aria-label={l(locale, 'Ürün grupları', 'Product types')}>
-            <a class="family-chip" href={url(locale, 'machines')}>
-              {copy.all}
-            </a>
+        {!category && <details class="catalogue-filter-options">
+          <summary>{l(locale, 'Ürün grubuna göre filtrele', 'Filter by family')}</summary>
+          <fieldset>
+            <legend class="sr-only">{l(locale, 'Ürün grupları', 'Product families')}</legend>
             {categories.map((type) => (
-              <a
-                class="family-chip"
-                href={url(locale, 'categories', type.slug[locale])}
-                aria-current={type.id === category.id ? 'page' : undefined}
-              >
-                {type.name[locale]}
-              </a>
-            ))}
-          </nav>
-        ) : (
-          <fieldset class="showroom-families">
-            <legend class="sr-only">{l(locale, 'Ürün grupları', 'Product types')}</legend>
-            <button type="button" class="family-chip" data-all-categories aria-pressed="true">
-              {l(locale, 'Tüm ürünler', 'All products')}
-            </button>
-            {categories.map((type) => (
-              <label class="family-chip">
+              <label>
                 <input type="checkbox" data-filter="category" value={type.id} />
-                <span>{type.name[locale]}</span>
+                {type.name[locale]}
               </label>
             ))}
           </fieldset>
-        )}
-      </aside>
+        </details>}
+            </aside>
     </div>
     <section class="catalogue-results" aria-label={l(locale, 'Ürün sonuçları', 'Product results')}>
       <h2 class="sr-only" tabindex="-1">
@@ -141,7 +109,7 @@ const guide = articles.find(
         <p class="results-count" aria-live="polite" aria-atomic="true" data-results-count>
           {visible.length} {l(locale, 'ürün', 'products')}
         </p>
-        <button type="button" class="filter-reset" data-reset>
+        <button type="button" class="filter-reset" data-reset hidden>
           {l(locale, 'Filtreleri temizle', 'Reset filters')}
         </button>
       </div>
@@ -166,13 +134,7 @@ const guide = articles.find(
           {l(locale, 'Satış ekibiyle görüşün', 'Contact sales')}
         </a>
       </div>
-      <p class="section-note">
-        {l(
-          locale,
-          'TECHNICSAN katalog önizlemesi · Teknik bilgiler ve tedarik onayı bekleniyor',
-          'TECHNICSAN catalogue preview · Technical review and supply approval pending',
-        )}
-      </p>
+
       <noscript>
         <p class="notice">
           {l(

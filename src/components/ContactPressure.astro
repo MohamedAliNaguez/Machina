@@ -3,10 +3,10 @@ import EnquiryForm from './EnquiryForm.astro';
 import { directContactLinks } from '../lib/contact';
 import { l } from '../lib/i18n';
 import { withBase } from '../lib/paths';
-import type { Locale, Settings } from '../lib/types';
+import type { EnquiryLocale, Settings } from '../lib/types';
 import '../styles/contact-pressure.css';
 interface Props {
-  locale: Locale;
+  locale: EnquiryLocale;
   settings: Settings;
 }
 const { locale, settings } = Astro.props;
@@ -37,13 +37,20 @@ const channels = directContactLinks(settings, locale);
       </svg>
     </div>
     <div class="contact-brand-content">
-      <h1 id="contact-title">{l(locale, 'Satış iletişimi', 'Contact sales')}</h1>
+      <h1 id="contact-title">
+        {l(locale, 'Satış iletişimi', 'Contact sales', 'Contacter le service commercial')}
+      </h1>
       <a class="contact-form-shortcut" href="#sales-enquiry">
-        {l(locale, 'Teklif talebinizi iletin', 'Send an enquiry')}
+        {l(locale, 'Teklif talebinizi iletin', 'Send an enquiry', 'Envoyer une demande')}
       </a>
       <nav
         class="contact-channel-list"
-        aria-label={l(locale, 'Doğrudan satış iletişimi', 'Contact sales directly')}
+        aria-label={l(
+          locale,
+          'Doğrudan satış iletişimi',
+          'Contact sales directly',
+          'Joindre directement le service commercial',
+        )}
       >
         {channels.map((channel) => (
           <a
@@ -79,13 +86,15 @@ const channels = directContactLinks(settings, locale);
             <span class="contact-channel-copy">
               <span>
                 {channel.channel === 'phone'
-                  ? l(locale, 'ARAMA', 'CALL')
-                  : channel.label.toLocaleUpperCase(locale === 'tr' ? 'tr-TR' : 'en-GB')}
+                  ? l(locale, 'ARAMA', 'CALL', 'APPELER')
+                  : channel.label.toLocaleUpperCase(locale)}
               </span>
-              <strong>{channel.channel === 'whatsapp' ? 'WhatsApp' : channel.value}</strong>
+              <strong>{channel.value}</strong>
             </span>
             {channel.channel === 'whatsapp' && (
-              <span class="sr-only">{l(locale, ' (yeni sekme)', ' (new tab)')}</span>
+              <span class="sr-only">
+                {l(locale, ' (yeni sekme)', ' (new tab)', ' (nouvel onglet)')}
+              </span>
             )}
           </a>
         ))}
@@ -94,7 +103,9 @@ const channels = directContactLinks(settings, locale);
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 10a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z" />
         </svg>
-        <span>{settings.city}, Türkiye</span>
+        <span>
+          {settings.city}, {l(locale, 'Türkiye', 'Türkiye', 'Turquie')}
+        </span>
       </div>
       {settings.address && <p class="contact-verified-address">{settings.address}</p>}
     </div>
@@ -105,7 +116,8 @@ const channels = directContactLinks(settings, locale);
         {l(
           locale,
           'Hangi ürüne ihtiyacınız olduğunu biliyorsanız listeden seçin. Mesajınıza kapasiteyi, kullanım amacını ve teslimat yerini ekleyin.',
-          'Select a product if you know which one you need. Include capacity, intended use and delivery location.',
+          'Choose a product if you have one in mind. Tell us what it needs to do, your target capacity and the delivery country. Include any chassis or site requirements you already have.',
+          'Indiquez la capacité souhaitée, l’usage prévu et le lieu de livraison.',
         )}
       </p>
     </EnquiryForm>

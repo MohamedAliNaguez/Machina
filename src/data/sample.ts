@@ -1,12 +1,13 @@
 import type { Article, Content, Localized, Machine } from '../lib/types';
 import catalogueProducts from './catalogue-products.json';
 import { productTypes } from './product-types';
+import { fuelProducts } from './fuel-products';
 import contact from './contact.json';
 const t = <T>(tr: T, en: T): Localized<T> => ({ tr, en });
 
 // Imported manufacturer references stay unverified until supply, facts and reuse rights are approved.
 // These are source products, never represented as TECHNICSAN-manufactured equipment or confirmed stock.
-const machines = catalogueProducts as Machine[];
+const machines = [...(catalogueProducts as Machine[]), ...fuelProducts];
 
 const articles: Article[] = [
   {

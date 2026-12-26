@@ -1,4 +1,6 @@
 import { parseInternationalPhone } from './phone';
+import { siteLocales } from './site-locales';
+import type { EnquiryLocale } from './types';
 
 export type ErrorCode = 'required' | 'contact' | 'invalid' | 'length';
 export interface EnquiryInput {
@@ -6,7 +8,7 @@ export interface EnquiryInput {
   email: string;
   phone: string;
   message: string;
-  language: 'en' | 'tr';
+  language: EnquiryLocale;
   machineId: string;
 }
 export function validateEnquiry(
@@ -19,7 +21,7 @@ export function validateEnquiry(
     email: str('email'),
     phone: str('phone'),
     message: str('message'),
-    language: str('language') as 'en' | 'tr',
+    language: str('language') as EnquiryLocale,
     machineId: str('machineId'),
   };
   const errors: Record<string, ErrorCode> = {};
@@ -41,7 +43,7 @@ export function validateEnquiry(
     else errors.phone = 'invalid';
   }
   if (value.message.length < 10 || value.message.length > 4000) errors.message = 'length';
-  if (!['en', 'tr'].includes(value.language)) errors.language = 'invalid';
+  if (value.language !== 'tr' && !siteLocales.includes(value.language)) errors.language = 'invalid';
   if (value.machineId && !/^[a-zA-Z0-9_-]{1,100}$/.test(value.machineId))
     errors.machineId = 'invalid';
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, value };

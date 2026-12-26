@@ -13,6 +13,7 @@ const photos = product.images.map((image) => ({
   src: withBase(image.src),
   alt: image.alt[locale],
   placeholder: !!image.placeholder,
+  width: image.dimensions?.width,
   label: image.label?.[locale],
 }));
 ---
@@ -34,7 +35,7 @@ const photos = product.images.map((image) => ({
   <header class="product-lightbox-header">
     <div class="product-lightbox-heading">
       <h2 id="gallery-title">{product.name[locale]}</h2>
-      <span>{l(locale, 'Ürün galerisi', 'Product gallery')}</span>
+      <span data-gallery-caption>{photos[0]?.label || photos[0]?.alt}</span>
     </div>
     <div class="product-lightbox-tools">
       <span

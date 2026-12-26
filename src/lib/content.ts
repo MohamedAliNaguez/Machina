@@ -14,18 +14,38 @@ import { sanityConfig, sanityContentQuery } from './sanity';
 const buildEnv = import.meta.env ?? {};
 export const isDraftPreview = buildEnv.SANITY_PREVIEW === 'true';
 export const launchReady = buildEnv.PUBLIC_LAUNCH_READY === 'true';
+const allowStalePreview = buildEnv.DEV && !isDraftPreview && !launchReady;
+const pinPublishedPreview = allowStalePreview && buildEnv.SANITY_PIN_PUBLISHED_CONTENT === 'true';
+class SanityUnavailableError extends Error {}
+
 let pending: Promise<Content> | undefined;
-let loadedAt = 0;
+let cached: Content | undefined;
+let refreshAt = 0;
+
 export function getContent(): Promise<Content> {
-  // Refresh published CMS content on local page reloads; production builds share one snapshot.
-  if (buildEnv.DEV && Date.now() - loadedAt > 2000) pending = undefined;
-  if (!pending) {
-    loadedAt = Date.now();
-    pending = load().catch((error) => {
-      pending = undefined;
-      throw error;
-    });
+  // Production builds and automated browser reviews use a consistent content snapshot.
+  if (pending) return pending;
+  if (cached && (!buildEnv.DEV || pinPublishedPreview || Date.now() < refreshAt)) {
+    return Promise.resolve(cached);
   }
+
+  pending = load()
+    .then((content) => {
+      cached = content;
+      refreshAt = Date.now() + 2000;
+      return content;
+    })
+    .catch((error) => {
+      if (!allowStalePreview || !cached || !(error instanceof SanityUnavailableError)) throw error;
+      refreshAt = Date.now() + 10000;
+      console.warn(
+        'Sanity is temporarily unavailable. Using the last validated content for the local preview.',
+      );
+      return cached;
+    })
+    .finally(() => {
+      pending = undefined;
+    });
   return pending;
 }
 async function load(): Promise<Content> {
@@ -74,15 +94,60 @@ async function load(): Promise<Content> {
   );
   endpoint.searchParams.set('query', sanityContentQuery);
   endpoint.searchParams.set('perspective', isDraftPreview ? 'drafts' : 'published');
-  const response = await fetch(endpoint, {
-    headers: buildEnv.SANITY_READ_TOKEN
-      ? { Authorization: `Bearer ${buildEnv.SANITY_READ_TOKEN}` }
-      : {},
-    signal: AbortSignal.timeout(20000),
-  });
+  let response: Response;
+  try {
+    response = await fetch(endpoint, {
+      headers: buildEnv.SANITY_READ_TOKEN
+        ? { Authorization: `Bearer ${buildEnv.SANITY_READ_TOKEN}` }
+        : {},
+      signal: AbortSignal.timeout(allowStalePreview && cached ? 4000 : 20000),
+    });
+  } catch (error) {
+    throw new SanityUnavailableError('Could not connect to Sanity for the website content.', {
+      cause: error,
+    });
+  }
+  if (response.status === 429 || response.status >= 500)
+    throw new SanityUnavailableError(`Sanity content unavailable (${response.status}).`);
   if (!response.ok)
     throw new Error(`Sanity content unavailable (${response.status}). No sample fallback used.`);
-  const { result } = await response.json();
+  const { result }: { result: Content } = await response.json();
+  // Keep the repository listings available until the corresponding CMS records are published.
+  const bnb102Ids = ['bnb-102-diesel', 'bnb-102-electric'];
+  if (Array.isArray(result?.machines)) {
+    const knownIds = new Set(result.machines.map((machine) => machine.id));
+    result.machines.push(
+      ...repositoryContent.machines.filter(
+        (machine) => bnb102Ids.includes(machine.id) && !knownIds.has(machine.id),
+      ),
+    );
+    for (const id of ['bnb-72-d', 'bnb-72-e', ...bnb102Ids]) {
+      const machine = result.machines.find((item) => item.id === id);
+      const local = repositoryContent.machines.find((item) => item.id === id);
+      if (
+        local?.images.some((image) => !image.placeholder) &&
+        machine?.images?.every((image) => image.placeholder)
+      ) {
+        machine.images = local.images;
+      }
+      // Use the model-specific supplier tables until reviewed specifications are published in Sanity.
+      if (local && machine && machine.technicalReview !== 'approved') machine.specs = local.specs;
+    }
+    if (!isDraftPreview) {
+      const lpgProducts = new Map(
+        repositoryContent.machines
+          .filter((machine) => machine.categoryId === 'lpg-catalog')
+          .map((machine) => [machine.id, machine]),
+      );
+      for (const machine of result.machines) {
+        if (machine.categoryId !== 'lpg-catalog') continue;
+        const local = lpgProducts.get(machine.id);
+        if (!local) continue;
+        machine.images = local.images;
+        if (machine.technicalReview !== 'approved') machine.specs = local.specs;
+      }
+    }
+  }
   validateContent(result, launchReady, { enquiryProvider: provider });
   result.categories.sort(
     (a: Content['categories'][number], b: Content['categories'][number]) =>
@@ -111,7 +176,7 @@ export function validateContent(
     value.categories.length !== productTypeIds.length ||
     productTypeIds.some((id) => !value.categories.some((category) => category.id === id))
   )
-    throw new Error('Catalogue must contain exactly the five approved TECHNICSAN product types.');
+    throw new Error('Catalogue must contain exactly the approved TECHNICSAN product types.');
   if (live) {
     const issues =
       value.settings.searchReleaseMode === 'brand-only'
@@ -125,7 +190,7 @@ export function validateContent(
   for (const item of [...value.machines, ...value.categories, ...value.articles]) {
     if (!item.id || ids.has(item.id)) throw new Error('Content IDs must be unique.');
     ids.add(item.id);
-    if (!item.slug?.tr || !item.slug?.en) throw new Error(`Missing slugs on ${item.id}.`);
+    if (!item.slug?.en) throw new Error(`Missing English slug on ${item.id}.`);
     for (const slug of Object.values(item.slug))
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(`Invalid slug on ${item.id}.`);
     if (
@@ -135,7 +200,9 @@ export function validateContent(
       throw new Error(`Invalid search approval on ${item.id}.`);
   }
   for (const category of value.categories) {
-    for (const locale of category.published ?? (['en', 'tr'] as Locale[]))
+    for (const locale of (category.published ?? (['en'] as Locale[])).filter(
+      (code) => code !== 'tr',
+    ))
       if (
         !['en', 'tr'].includes(locale) ||
         !category.name?.[locale] ||
@@ -164,7 +231,7 @@ export function validateContent(
       throw new Error(`Invalid related equipment on ${machine.id}.`);
     if (
       !machine.published?.length ||
-      !machine.images?.length ||
+      !Array.isArray(machine.images) ||
       !Array.isArray(machine.specs) ||
       (!machine.sample && !machine.specs.length) ||
       !machine.source ||
@@ -181,7 +248,7 @@ export function validateContent(
       !['available', 'reserved', 'sold'].includes(machine.status)
     )
       throw new Error(`Invalid machine lifecycle on ${machine.id}.`);
-    for (const locale of machine.published) {
+    for (const locale of machine.published.filter((code) => code !== 'tr')) {
       if (
         !['tr', 'en'].includes(locale) ||
         !machine.name[locale] ||
@@ -231,7 +298,6 @@ export function validateContent(
         !machine.specificationTable.rows.length ||
         machine.specificationTable.rows.some(
           (row) =>
-            !row.label.tr ||
             !row.label.en ||
             row.values.length !== machine.specificationTable!.columns.length ||
             row.values.some((cell) => !cell),
@@ -243,7 +309,9 @@ export function validateContent(
     if (
       article.cardImage &&
       (!safeMediaUrl(article.cardImage.src) ||
-        article.published.some((locale) => !article.cardImage?.alt?.[locale]?.trim()))
+        article.published.some(
+          (locale) => locale !== 'tr' && !article.cardImage?.alt?.[locale]?.trim(),
+        ))
     )
       throw new Error(`Invalid editorial cover on ${article.id}.`);
     const tools = (article.sections || []).flatMap((s) => (s.tool ? [s.tool] : []));
@@ -255,7 +323,7 @@ export function validateContent(
       throw new Error(`Duplicate interactive tool in article ${article.id}.`);
     if (!article.published?.length || !article.sections?.length || !safeMediaUrl(article.image))
       throw new Error(`Incomplete article ${article.id}.`);
-    for (const locale of article.published)
+    for (const locale of article.published.filter((code) => code !== 'tr'))
       if (
         !article.title?.[locale] ||
         !article.excerpt?.[locale] ||
@@ -267,7 +335,7 @@ export function validateContent(
   }
   for (const group of [value.machines, value.categories, value.articles])
     for (const locale of ['tr', 'en'] as Locale[]) {
-      const slugs = group.map((item) => item.slug[locale]);
+      const slugs = group.map((item) => item.slug[locale]).filter(Boolean);
       if (new Set(slugs).size !== slugs.length) throw new Error(`Duplicate ${locale} slugs.`);
     }
 }

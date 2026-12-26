@@ -3,6 +3,7 @@ import type { Locale, Machine } from '../lib/types';
 import { l } from '../lib/i18n';
 import { withBase } from '../lib/paths';
 import { getProductModel } from '../lib/product-models';
+import { cataloguePhotoDescription } from '../lib/catalogue-copy';
 interface Props {
   product: Machine;
   locale: Locale;
@@ -28,8 +29,8 @@ const referencePoints =
           title: l(locale, 'Hortum güzergâhı', 'Hose routing'),
           description: l(
             locale,
-            'Referans görseldeki hortumu inceleyin. Bağlantıları ve teslimat kapsamını teyit edin.',
-            'Inspect the hose shown in the reference image. Confirm connections and the supplied equipment.',
+            'Hortumu ve bağlantılarını inceleyin. Teslimat kapsamını teyit edin.',
+            'Inspect the hose and its connections.',
           ),
           x: 48,
           y: 67,
@@ -56,7 +57,7 @@ const points =
     return {
       title: point.title[locale],
       description: point.description[locale],
-      photo: photo && { src: withBase(photo.src), alt: photo.alt[locale] },
+      photo: photo && { src: withBase(photo.src), alt: cataloguePhotoDescription(photo.alt[locale]) },
     };
   }) || referencePoints;
 const isWType = product.id === 'w-type-silobas';
@@ -96,7 +97,7 @@ const isWType = product.id === 'w-type-silobas';
           <div class="inspection-photo-object">
             <img
               src={withBase(poster.src)}
-              alt={poster.alt[locale]}
+              alt={cataloguePhotoDescription(poster.alt[locale])}
               width="1774"
               height="887"
               loading="lazy"
@@ -144,7 +145,7 @@ const isWType = product.id === 'w-type-silobas';
           </div>
         )}
         <span class="inspection-canvas-label" data-inspection-label>
-          {l(locale, 'REFERANS GÖRSEL', 'REFERENCE IMAGE')}
+          {l(locale, 'FOTOĞRAF', 'PHOTO')}
         </span>
         <p class="inspection-canvas-note" role="status" aria-live="polite" data-inspection-status>
           {model
@@ -152,7 +153,7 @@ const isWType = product.id === 'w-type-silobas';
             : l(
                 locale,
                 '2D referans görsel · Tam dönüş için onaylı 3D model gereklidir',
-                '2D reference image · Full rotation requires an approved 3D model',
+                'Photo · Pan and zoom',
               )}
         </p>
         {model && (
@@ -255,7 +256,7 @@ const isWType = product.id === 'w-type-silobas';
       <div class="inspection-availability">
         <strong>
           {model?.approved === false
-            ? l(locale, 'Fotoğraflara dayalı 3D illüstrasyon', 'Photo-based 3D illustration')
+            ? l(locale, 'Etkileşimli 3D görünüm', 'Interactive 3D view')
             : model
               ? l(locale, 'Onaylı 3D model', 'Approved 3D model')
               : l(locale, 'Onaylı 3D model bekleniyor', 'Awaiting an approved 3D model')}

@@ -1,10 +1,10 @@
 ---
-import Home from '../../components/Home.astro';
-import type { Locale } from '../../lib/types';
-export function getStaticPaths() {
-  return ['tr', 'en'].map((locale) => ({ params: { locale } }));
+import FrenchLanding from '../../components/FrenchLanding.astro';
+import { getContent, launchReady } from '../../lib/content';
+import { frenchPagesAvailable } from '../../lib/french-release';
+export async function getStaticPaths() {
+  return frenchPagesAvailable(await getContent(), launchReady) ? [{ params: { locale: 'fr' } }] : [];
 }
-const locale = Astro.params.locale as Locale;
 ---
 
-<Home locale={locale} />
+<FrenchLanding />

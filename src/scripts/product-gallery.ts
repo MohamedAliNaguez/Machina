@@ -1,7 +1,10 @@
+import { productImageSrcset, productImageUrl } from '../lib/image-delivery';
+
 interface GalleryPhoto {
   src: string;
   alt: string;
   placeholder: boolean;
+  width?: number;
   label?: string;
 }
 const gallery = document.querySelector<HTMLDialogElement>('[data-product-gallery]');
@@ -14,6 +17,7 @@ if (gallery) {
   const outgoing = dialog.querySelector<HTMLImageElement>('[data-gallery-outgoing]')!;
   const stage = dialog.querySelector<HTMLElement>('[data-gallery-stage]')!;
   const count = dialog.querySelector<HTMLElement>('[data-gallery-count]')!;
+  const galleryCaption = dialog.querySelector<HTMLElement>('[data-gallery-caption]');
   const error = dialog.querySelector<HTMLElement>('[data-gallery-error]')!;
   const recovery = dialog.querySelector<HTMLElement>('[data-gallery-recovery]')!;
   const zoomButton = dialog.querySelector<HTMLButtonElement>('[data-gallery-zoom]')!;
@@ -106,8 +110,10 @@ if (gallery) {
     }
   });
   function sync(photo: GalleryPhoto) {
-    main.removeAttribute('srcset');
-    main.src = photo.src;
+    const srcset = productImageSrcset(photo.src, photo.width);
+    if (srcset) main.srcset = srcset;
+    else main.removeAttribute('srcset');
+    main.src = productImageUrl(photo.src, 960);
     main.alt = photo.alt;
     const selectedCaption = document.querySelector('[data-product-caption]');
     if (selectedCaption)
@@ -170,6 +176,8 @@ if (gallery) {
       view.src = photo.src;
       view.alt = photo.alt;
       view.hidden = false;
+      if (galleryCaption) galleryCaption.textContent = photo.label || photo.alt;
+      updateGallerySelection(target);
       if (!reduced.matches && !outgoing.hidden) {
         const travel = direction * 42;
         animations.add(
@@ -222,18 +230,18 @@ if (gallery) {
     } else {
       view.hidden = !view.getAttribute('src');
     }
-    count.textContent = `${target + 1} / ${photos.length}`;
-    dialog
-      .querySelectorAll<HTMLButtonElement>('[data-gallery-index]')
-      .forEach((button) =>
-        button.setAttribute('aria-pressed', String(Number(button.dataset.galleryIndex) === target)),
-      );
     stage.removeAttribute('aria-busy');
     // Warm the next photograph without downloading the entire gallery.
     if (!failed && photos.length > 1) {
       const adjacent = new Image();
       adjacent.src = photos[(target + 1) % photos.length].src;
     }
+  }
+  function updateGallerySelection(target: number) {
+    count.textContent = `${target + 1} / ${photos.length}`;
+    dialog.querySelectorAll<HTMLButtonElement>('[data-gallery-index]').forEach((button) =>
+      button.setAttribute('aria-pressed', String(Number(button.dataset.galleryIndex) === target)),
+    );
   }
   opener?.addEventListener('click', (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -251,7 +259,7 @@ if (gallery) {
     zoomButton.disabled = true;
     dialog.showModal();
     const selected = photos.findIndex(
-      (photo) => new URL(photo.src, location.href).href === main.src,
+      (photo) => new URL(photo.src, location.href).href === opener.href,
     );
     // Paint the already decoded page preview before fetching the detailed source.
     cancelAnimations();
@@ -259,7 +267,10 @@ if (gallery) {
     view.alt = main.alt;
     view.hidden = false;
     recovery.hidden = true;
-    void select(selected < 0 ? 0 : selected);
+    const current = Math.max(0, selected);
+    if (galleryCaption) galleryCaption.textContent = photos[current].label || photos[current].alt;
+    updateGallerySelection(current);
+    void select(current);
     if (!reduced.matches)
       animations.add(
         dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }),

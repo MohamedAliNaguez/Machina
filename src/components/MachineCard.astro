@@ -3,36 +3,38 @@ import '../styles/product-card.css';
 import type { Locale, Machine } from '../lib/types';
 import { labels, l, url } from '../lib/i18n';
 import ProductVisual from './ProductVisual.astro';
+import { catalogueCardImageSizes } from '../lib/image-delivery';
 import { getContent } from '../lib/content';
 import { getProductModel } from '../lib/product-models';
-import { siloCapacityGroups } from '../data/silo-capacity-groups';
+import { cataloguePhotoDescription, catalogueSummary } from '../lib/catalogue-copy';
+import { getProductBuying } from '../data/product-buying';
+import { hasReviewedSupplierProduct } from '../lib/seo-policy';
 interface Props {
   machine: Machine;
   locale: Locale;
   priority?: boolean;
   compact?: boolean;
   relationship?: string;
+  grouped?: boolean;
 }
-const { machine, locale, priority = false, compact = false, relationship } = Astro.props;
+const { machine, locale, priority = false, compact = false, relationship, grouped = false } = Astro.props;
+const Heading = grouped ? 'h4' : 'h3';
+const buying = getProductBuying(machine.id, locale);
+const reviewedSupplierProduct = locale === 'en' && hasReviewedSupplierProduct(machine);
+const summary = reviewedSupplierProduct ? machine.summary[locale] : buying?.summary ?? catalogueSummary(machine.summary[locale], locale);
 const copy = labels(locale);
 const { categories } = await getContent();
 const category = categories.find((item) => item.id === machine.categoryId)!;
 const href = url(locale, 'machines', machine.slug[locale]);
-const cover = machine.images[0];
+const cover = machine.images.find((image) => image.alt.en === buying?.cardImageAlt) ?? machine.images[0];
+const modelBadge = !reviewedSupplierProduct && getProductModel(machine.id) ? '3D model' : undefined;
+const pendingLabel = cover?.placeholder ? l(locale, 'Fotoğraf bekleniyor', 'Photo pending') : undefined;
 const portraitSiloCover =
   machine.categoryId === 'silos' &&
+  cover &&
   !cover.placeholder &&
   cover.dimensions &&
   cover.dimensions.height > cover.dimensions.width;
-const isCapacityGroup =
-  machine.categoryId === 'silos' &&
-  siloCapacityGroups.some(({ id }) => machine.id === `silos-${id}`);
-const reviewLabel =
-  isCapacityGroup && machine.technicalReview !== 'approved'
-    ? l(locale, 'Teknik inceleme bekleniyor', 'Technical review pending')
-    : machine.reference
-      ? l(locale, 'İnceleme bekliyor', 'Review pending')
-      : copy.sample;
 ---
 
 <article
@@ -43,10 +45,10 @@ const reviewLabel =
   ]}
   data-machine-card
   data-id={machine.id}
-  data-search={`${machine.model} ${machine.name[locale]} ${category.name[locale]} ${machine.summary[locale]}`}
+  data-search={`${machine.model} ${machine.name[locale]} ${category.name[locale]} ${machine.summary[locale]} ${summary}`}
   data-category={machine.categoryId}
 >
-  <a
+  {cover && <a
     class="machine-image"
     style={
       portraitSiloCover && cover.dimensions
@@ -54,32 +56,30 @@ const reviewLabel =
         : undefined
     }
     href={href}
-    aria-label={
-      machine.name[locale] +
-      (cover.placeholder
-        ? ' · ' + l(locale, 'Ürün fotoğrafı eklenecek', 'Product photography pending')
-        : '')
-    }
+    aria-label={[machine.name[locale], modelBadge, pendingLabel].filter(Boolean).join(' · ')}
   >
-    {getProductModel(machine.id) && (
-      <span class="product-model-badge">{l(locale, '3D önizleme', '3D preview')}</span>
+    {modelBadge && (
+      <span class="product-model-badge">{modelBadge}</span>
     )}
-    <ProductVisual
-      sizes="(max-width: 640px) 90vw, (max-width: 1024px) 44vw, 30vw"
+    {pendingLabel ? <span class="card-photo-pending">{pendingLabel}</span> : <ProductVisual
+      sizes={grouped
+        ? '(max-width: 640px) 90vw, 44vw'
+        : catalogueCardImageSizes}
       src={cover.src}
-      alt={cover.alt[locale]}
+      alt={cataloguePhotoDescription(cover.alt[locale])}
+      dimensions={cover.dimensions}
       locale={locale}
       placeholder={cover.placeholder}
       priority={priority}
-    />
-  </a>
+      fetchPriority={compact && !priority ? 'low' : undefined}
+    />}
+  </a>}
   <div class="machine-card-body">
-    {!isCapacityGroup && <span class="pressure-product-type">{category.name[locale]}</span>}
-    <h3>
+    {!grouped && <span class="pressure-product-type">{category.name[locale]}</span>}
+    <Heading>
       <a href={href}>{machine.name[locale]}</a>
-    </h3>
-    {!isCapacityGroup && <p class="machine-category">{machine.summary[locale]}</p>}
-    {machine.sample && <p class="machine-card-review">{reviewLabel}</p>}
+    </Heading>
+    <p class="machine-category">{summary}</p>
     {!machine.sample && machine.status !== 'available' && (
       <span class:list={['card-stock', machine.status]}>{copy[machine.status]}</span>
     )}

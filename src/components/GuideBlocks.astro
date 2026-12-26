@@ -4,12 +4,21 @@ import type { Locale } from '../lib/types';
 import { withBase } from '../lib/paths';
 import { l } from '../lib/i18n';
 const { blocks, locale } = Astro.props as { blocks: GuideBlock[]; locale: Locale };
+const guideCopy = (text: string | undefined) =>
+  text
+    ?.replace(/\billustrative calculation input\b/gi, 'assumption used in the calculation')
+    .replace(/\billustrative (?:simple payback|annual contribution margin)\b/gi, (value) =>
+      value.replace(/^illustrative/i, 'estimated'))
+    .replace(/\billustrative (duty point|specifications|conditions|filling fraction|inputs)\b/gi, 'assumed $1')
+    .replace(/\bIllustrative value\b/g, 'Input value')
+    .replace(/\bAn illustrative 80 cubic metre silo\b/g, 'An 80 cubic metre silo')
+    .replace(/\bCalculations are illustrative\b/g, 'Calculations depend on the stated assumptions');
 ---
 
 {blocks.map((block) => (
   <>
-    {block.kind === 'paragraph' && <p>{block.text?.[locale]}</p>}
-    {block.kind === 'heading' && <h3>{block.text?.[locale]}</h3>}
+    {block.kind === 'paragraph' && <p>{guideCopy(block.text?.[locale])}</p>}
+    {block.kind === 'heading' && <h3>{guideCopy(block.text?.[locale])}</h3>}
     {block.kind === 'links' && (
       <ul class="guide-resource-links">
         {block.links?.map((link) => (
@@ -22,7 +31,7 @@ const { blocks, locale } = Astro.props as { blocks: GuideBlock[]; locale: Locale
     {block.kind === 'list' && (
       <ul>
         {block.items?.map((item) => (
-          <li>{item[locale]}</li>
+          <li>{guideCopy(item[locale])}</li>
         ))}
       </ul>
     )}
@@ -47,7 +56,7 @@ const { blocks, locale } = Astro.props as { blocks: GuideBlock[]; locale: Locale
           <thead>
             <tr>
               {block.columns?.map((c) => (
-                <th scope="col">{c[locale]}</th>
+                <th scope="col">{guideCopy(c[locale])}</th>
               ))}
             </tr>
           </thead>
@@ -67,12 +76,12 @@ const { blocks, locale } = Astro.props as { blocks: GuideBlock[]; locale: Locale
       <figure>
         <img
           src={withBase(block.image.src)}
-          alt={block.image.alt[locale]}
+          alt={guideCopy(block.image.alt[locale])}
           loading="lazy"
           width="1200"
           height="800"
         />
-        <figcaption>{block.caption?.[locale]}</figcaption>
+        <figcaption>{guideCopy(block.caption?.[locale])}</figcaption>
         <a
           class="guide-figure-full"
           href={withBase(block.image.src)}

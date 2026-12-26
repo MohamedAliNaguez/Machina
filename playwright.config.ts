@@ -10,8 +10,10 @@ export default defineConfig({
   webServer: {
     command: `npm run dev -- --port ${new URL(baseURL).port || '4321'} --ignore-lock`,
     url: `${baseURL}/en/`,
+    env: { SANITY_PIN_PUBLISHED_CONTENT: 'true' },
     reuseExistingServer: true,
-    timeout: 60000,
+    // Readiness waits for Astro's first rendered page, including the published CMS snapshot.
+    timeout: 120000,
   },
   workers: 1,
   reporter: 'list',

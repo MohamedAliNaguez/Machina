@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { getContent } from '../lib/content';
 import { readingMinutes } from '../lib/guides';
 import { guidePresentation } from '../lib/guide-presentation';
-import { l, url, otherLocale } from '../lib/i18n';
+import { l, url } from '../lib/i18n';
 import { withBase } from '../lib/paths';
 import type { Locale, Content } from '../lib/types';
 import '../styles/guides.css';
@@ -27,14 +27,13 @@ const title = l(
 
 <Layout
   locale={locale}
-  title={title}
+  title={l(locale, title, 'Industrial Equipment Buying and Sizing Guides')}
   description={l(
     locale,
     'Seçenekleri karşılaştırın, projenizi hazırlayın ve daha net bir teklif talebi oluşturun.',
-    'Compare your options, prepare your project and make a better-informed equipment enquiry.',
+    'Use the cement bulker buying checklist, pneumatic unloading and compressor guide, and cement silo sizing calculator to plan equipment enquiries.',
   )}
   section="guides"
-  alternate={url(otherLocale(locale), 'guides')}
 >
   <section class="guide-hub-intro">
     <div class="container">

@@ -1,0 +1,44 @@
+---
+import Breadcrumbs from './Breadcrumbs.astro';
+import type { Locale } from '../lib/types';
+interface Props {
+  locale: Locale;
+  items: {name: string; href?: string}[];
+  title: string;
+  tagline?: string;
+  description?: string;
+}
+const { locale, items, title, tagline, description } = Astro.props;
+---
+<header class="catalogue-heading">
+  <div class="container">
+    <Breadcrumbs locale={locale} items={items} />
+    <h1>{title}</h1>
+    {tagline && <p class="catalogue-tagline">{tagline}</p>}
+    {description && <p>{description}</p>}
+    <slot />
+  </div>
+</header>
+<style>
+  .catalogue-heading { background: #f0f4f0; border-bottom: 1px solid var(--border); padding-block: clamp(16px, 2vw, 28px) clamp(22px, 3vw, 36px); }
+  .catalogue-heading :global(.steel-breadcrumbs), .catalogue-heading :global(.steel-breadcrumbs a) { color: var(--muted); }
+  .catalogue-heading :global(.steel-breadcrumbs [aria-current]) { color: var(--primary); }
+  .catalogue-heading h1 { font: 600 clamp(2.25rem, 4.5vw, 3.75rem)/1.04 var(--display); color: var(--primary); margin: 4px 0 0; text-wrap: balance; }
+  .catalogue-heading p { margin: 10px 0 0; max-width: 76ch; color: var(--muted); line-height: 1.5; }
+  .catalogue-heading .catalogue-tagline {
+    position: relative;
+    margin-block-start: clamp(0.875rem, 1.35vw, 1.125rem);
+    padding-inline-start: 1.24em;
+    color: var(--primary);
+    font: 600 clamp(1.375rem, 2.3vw, 2rem)/1.2 var(--display);
+  }
+  .catalogue-tagline::before {
+    position: absolute;
+    inset-block-start: 0.54em;
+    inset-inline-start: 0;
+    inline-size: 0.88em;
+    block-size: 3px;
+    background: var(--accent);
+    content: '';
+  }
+</style>

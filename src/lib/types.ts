@@ -1,10 +1,12 @@
 export type Locale = 'en' | 'tr';
+import type { SiteLocale } from './site-locales';
+export type EnquiryLocale = Locale | SiteLocale;
 export type Localized<T = string> = Record<Locale, T>;
 export type Status = 'available' | 'reserved' | 'sold';
 export interface SeoFields {
-  seoTitle?: Partial<Localized>;
-  seoDescription?: Partial<Localized>;
-  seoApproval?: Partial<Localized<'pending' | 'approved'>>;
+  seoTitle?: Partial<Record<EnquiryLocale, string>>;
+  seoDescription?: Partial<Record<EnquiryLocale, string>>;
+  seoApproval?: Partial<Record<EnquiryLocale, 'pending' | 'approved'>>;
 }
 export interface EditorialSection {
   heading: Localized;
@@ -40,6 +42,7 @@ export interface Machine extends SeoFields {
   name: Localized;
   model: string;
   modelVerified?: boolean;
+  supplierSearchApproved?: boolean;
   sku?: string;
   brandId?: string;
   categoryId: string;
@@ -118,6 +121,7 @@ export interface Article extends SeoFields {
   published: Locale[];
 }
 export interface Settings {
+  frenchReleaseReviewed?: boolean;
   searchReleaseMode?: 'brand-only' | 'company';
   featuredGuideId?: string;
   name: string;

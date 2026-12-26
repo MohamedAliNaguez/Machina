@@ -1,5 +1,6 @@
 ---
 import { url } from '../lib/i18n';
+import { defaultSiteLocale } from '../lib/site-locales';
 ---
 
 <!doctype html>
@@ -9,9 +10,9 @@ import { url } from '../lib/i18n';
     <meta name="viewport" content="width=device-width" />
     <meta
       name="description"
-      content="TECHNICSAN ürün kataloğu / Cement bulker, LPG catalog, Compressors, Mixers and Silos"
+      content="TECHNICSAN equipment catalogue for bulk transport, storage, mixing and compressed air"
     />
-    <meta http-equiv="refresh" content={'0;url=' + url('en')} />
+    <meta http-equiv="refresh" content={'0;url=' + url(defaultSiteLocale)} />
     <link
       rel="canonical"
       href={new URL(url('en'), import.meta.env.PUBLIC_SITE_URL || 'http://localhost:4321').href}
@@ -20,6 +21,6 @@ import { url } from '../lib/i18n';
     <title>TECHNICSAN product catalogue</title>
   </head>
   <body>
-    <a href={url('en')}>Continue in English</a> · <a href={url('tr')}>Türkçe</a>
+    <a href={url(defaultSiteLocale)}>Continue in English</a>
   </body>
 </html>

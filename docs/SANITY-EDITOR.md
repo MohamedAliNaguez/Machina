@@ -14,7 +14,7 @@ The approved logo, slogan, visual design, history animation and product-3D regis
 ## Write, review and publish
 
 1. Open a product or create a guide. Changes save as a draft automatically.
-2. Complete the languages selected for publication and keep both stable URL fields. Each language has a separate SEO approval; incomplete translations stay excluded.
+2. Complete the languages selected for publication and keep stable URL fields. Turkish content is retained for the URL archive. The current catalogue and guides publish in English. French Home and Contact are reviewed through Company & launch settings, with separate SEO fields for each page.
 3. Upload genuine product images, describe each in both languages and record rights/illustrative status honestly. Generic placeholder images remain labelled.
 4. Use **Bilingual preview** to inspect the saved draft inside your signed-in Studio. This is a content preview, not a full website layout preview.
 5. Resolve validation errors, then select **Publish** to make the approved content available to the website build.

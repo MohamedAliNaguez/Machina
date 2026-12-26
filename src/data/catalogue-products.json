@@ -15,58 +15,64 @@
     "status": "available",
     "summary": {
       "tr": "Dökme çimento taşımacılığı için V tipi silobas",
-      "en": "V-type bulker for bulk cement transport"
+      "en": "V-type cement bulker for pneumatic unloading into a receiving silo."
     },
     "description": {
       "tr": "Dökme çimento taşıma ve boşaltma ihtiyaçlarınızı görüşmek için bu ürünle başlayın. Kapasite, boşaltma bağlantıları ve teslimat kapsamı gerçek model belgeleriyle teyit edilmelidir.",
-      "en": "Use this product as a starting point for bulk cement transport and discharge enquiries. Confirm capacity, discharge connections and delivery scope against the actual model documentation."
+      "en": "Size the V-type around the cement density and permitted payload for your tractor and routes. Choose an outlet position that fits the truck parking bay, hose run and receiving-silo connection. Confirm the final configuration on the quote drawing."
     },
     "applications": {
-      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
-      "en": ["Application and material", "Required capacity and interfaces"]
+      "tr": [
+        "Uygulama ve malzeme",
+        "Gerekli kapasite ve bağlantılar"
+      ],
+      "en": [
+        "Application and material",
+        "Required capacity and interfaces"
+      ]
     },
     "specs": [
       {
         "label": {
           "tr": "Hacim",
-          "en": "Volume"
+          "en": "Geometric tank volume options"
         },
-        "value": "22 - 52 M3"
+        "value": "30, 34 or 37 m³"
       },
       {
         "label": {
-          "tr": "Kalınlık",
-          "en": "Thickness"
+          "tr": "Sevk hunisi",
+          "en": "Discharge hoppers"
         },
-        "value": "3 - 6 MM"
+        "value": "1"
       },
       {
         "label": {
           "tr": "Malzeme",
           "en": "Material"
         },
-        "value": "S235JR, S355JR"
+        "value": "Carbon steel"
       },
       {
         "label": {
-          "tr": "Aks sayısı",
-          "en": "Number of axles"
+          "tr": "Boş ağırlık",
+          "en": "Unladen weight by configuration"
         },
-        "value": "2 - 4"
+        "value": "6,700–8,000 kg"
       },
       {
         "label": {
-          "tr": "Süspansiyon tipi",
-          "en": "Suspension type"
+          "tr": "İşletme basıncı",
+          "en": "Operating pressure"
         },
-        "value": "MECHANICAL OR AIR SUSPENSION"
+        "value": "2 bar"
       },
       {
         "label": {
-          "tr": "Lastik düzeni",
-          "en": "Tyre arrangement"
+          "tr": "Boşaltma hattı",
+          "en": "Discharge line"
         },
-        "value": "SINGLE, DOUBLE"
+        "value": "DN 200"
       }
     ],
     "images": [
@@ -76,6 +82,7 @@
           "tr": "V tipi çimento silobasının ön çapraz görünümü",
           "en": "Front three-quarter view of the V-type cement bulker"
         },
+        "illustrative": true,
         "rightsStatus": "pending"
       },
       {
@@ -84,6 +91,7 @@
           "tr": "V tipi çimento silobasının tam yan görünümü",
           "en": "Full side profile of the V-type cement bulker"
         },
+        "illustrative": true,
         "rightsStatus": "pending"
       },
       {
@@ -92,6 +100,7 @@
           "tr": "Erişim merdiveniyle arka çapraz görünüm",
           "en": "Rear three-quarter view with the access ladder"
         },
+        "illustrative": true,
         "rightsStatus": "pending"
       },
       {
@@ -100,6 +109,7 @@
           "tr": "Römork tekerlekleri ve yan boruların alçak açıdan görünümü",
           "en": "Low-angle view of the trailer wheels and side pipework"
         },
+        "illustrative": true,
         "rightsStatus": "pending"
       },
       {
@@ -108,6 +118,7 @@
           "tr": "Üst yürüme platformu ve dolum kapakları",
           "en": "Top walkway and loading hatches"
         },
+        "illustrative": true,
         "rightsStatus": "pending"
       },
       {
@@ -116,6 +127,7 @@
           "tr": "Basınç göstergeleri ve kumanda paneli",
           "en": "Pressure gauges and control panel"
         },
+        "illustrative": true,
         "rightsStatus": "pending"
       },
       {
@@ -124,6 +136,7 @@
           "tr": "Tank altındaki huni ve çıkış",
           "en": "Hopper and outlet beneath the tank"
         },
+        "illustrative": true,
         "rightsStatus": "pending"
       },
       {
@@ -132,6 +145,7 @@
           "tr": "Tank altındaki boşaltma boruları",
           "en": "Discharge pipework beneath the tank"
         },
+        "illustrative": true,
         "rightsStatus": "pending"
       },
       {
@@ -140,6 +154,7 @@
           "tr": "Boşaltma kaplininin yakın görünümü",
           "en": "Close-up of the discharge coupling"
         },
+        "illustrative": true,
         "rightsStatus": "pending"
       },
       {
@@ -148,6 +163,7 @@
           "tr": "Şasi profilleri ve destek ayağı",
           "en": "Chassis rails and landing leg"
         },
+        "illustrative": true,
         "rightsStatus": "pending"
       },
       {
@@ -156,14 +172,7 @@
           "tr": "Tank yan yüzeyi ve borunun yakın görünümü",
           "en": "Close-up of the tank side and pipe"
         },
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/technicsan/v-type-gallery-wheel-hub.webp",
-        "alt": {
-          "tr": "Tekerlek göbeği ve jant",
-          "en": "Wheel hub and rim"
-        },
+        "illustrative": true,
         "rightsStatus": "pending"
       },
       {
@@ -172,6 +181,7 @@
           "tr": "Çamurluk ve yan işaret lambası",
           "en": "Mudguard and side marker"
         },
+        "illustrative": true,
         "rightsStatus": "pending"
       },
       {
@@ -180,6 +190,7 @@
           "tr": "Bağlantı bloğu ve renkli hatlar",
           "en": "Connection block and coloured lines"
         },
+        "illustrative": true,
         "rightsStatus": "pending"
       },
       {
@@ -188,12 +199,16 @@
           "tr": "Şasi altından geçen hatlar",
           "en": "Lines routed beneath the chassis"
         },
+        "illustrative": true,
         "rightsStatus": "pending"
       }
     ],
     "source": "Technical documentation retained privately; confirmation pending.",
     "sample": true,
-    "published": ["tr", "en"],
+    "published": [
+      "tr",
+      "en"
+    ],
     "technicalReview": "pending"
   },
   {
@@ -219,8 +234,12 @@
       "en": "Explore the W-type cement bulker from multiple angles, including close-ups of the chassis, discharge pipework, top walkway and loading hatches. Confirm capacity, connections and delivery scope when requesting a quotation."
     },
     "applications": {
-      "tr": ["Dökme çimento taşımacılığı"],
-      "en": ["Bulk cement transport"]
+      "tr": [
+        "Dökme çimento taşımacılığı"
+      ],
+      "en": [
+        "Bulk cement transport"
+      ]
     },
     "specs": [],
     "images": [
@@ -233,34 +252,24 @@
         "rightsStatus": "pending"
       },
       {
-        "src": "/images/products/technicsan/w-type-side-profile.webp",
-        "alt": {
-          "tr": "W tipi çimento silobasının tam yan görünümü",
-          "en": "Full side profile of the W-type cement bulker"
-        },
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/technicsan/w-type-rear.webp",
-        "alt": {
-          "tr": "W tipi silobasın arka merdiveni ve bağlantıları",
-          "en": "Straight rear view showing the W-type bulker's ladder and connections"
-        },
-        "rightsStatus": "pending"
-      },
-      {
         "src": "/images/products/technicsan/w-type-hopper-pipework.webp",
-        "label": { "tr": "Huni ve borular", "en": "Hopper and pipework" },
+        "label": {
+          "tr": "Huni ve borular",
+          "en": "Hopper and pipework"
+        },
         "alt": {
-          "tr": "OKT Trailer referans görünümü: gövde altındaki sevk hunisi ve bağlantı hortumları",
-          "en": "OKT Trailer reference view of the underside hopper and connecting hoses"
+          "tr": "gövde altındaki sevk hunisi ve bağlantı hortumları",
+          "en": "View of the underside hopper and connecting hoses"
         },
         "illustrative": true,
         "rightsStatus": "pending"
       },
       {
         "src": "/images/products/technicsan/v-type-gallery-hopper.webp",
-        "label": { "tr": "Huni referansı", "en": "Hopper reference" },
+        "label": {
+          "tr": "Huni referansı",
+          "en": "Hopper reference"
+        },
         "alt": {
           "tr": "V tipi galerisinde de gösterilen ortak donanım referansı: sevk hunisinin karşıdan görünümü",
           "en": "Shared hardware reference also shown in the V-type gallery: straight-on view of the hopper"
@@ -270,7 +279,10 @@
       },
       {
         "src": "/images/products/technicsan/v-type-gallery-outlet-coupling.webp",
-        "label": { "tr": "Kaplin referansı", "en": "Coupling reference" },
+        "label": {
+          "tr": "Kaplin referansı",
+          "en": "Coupling reference"
+        },
         "alt": {
           "tr": "V tipi galerisinde de gösterilen ortak donanım referansı: boşaltma kaplini ve vana kolu",
           "en": "Shared hardware reference also shown in the V-type gallery: discharge coupling and valve handle"
@@ -305,8 +317,8 @@
       {
         "src": "/images/products/technicsan/w-type-chassis-and-hoses.webp",
         "alt": {
-          "tr": "OKT Trailer referans görünümü: yan vanalar, hortumlar, destek ayağı ve akslar",
-          "en": "OKT Trailer reference view of the side valves, hoses, landing leg and axles"
+          "tr": "yan vanalar, hortumlar, destek ayağı ve akslar",
+          "en": "View of the side valves, hoses, landing leg and axles"
         },
         "illustrative": true,
         "rightsStatus": "pending"
@@ -329,10 +341,13 @@
       },
       {
         "src": "/images/products/technicsan/w-type-open-hatch.webp",
-        "label": { "tr": "Açık dolum kapağı", "en": "Open loading hatch" },
+        "label": {
+          "tr": "Açık dolum kapağı",
+          "en": "Open loading hatch"
+        },
         "alt": {
-          "tr": "OKT Trailer referans görünümü: açık dolum kapağı, conta ve mandallar",
-          "en": "OKT Trailer reference view of the open loading hatch, gasket and clamps"
+          "tr": "açık dolum kapağı, conta ve mandallar",
+          "en": "View of the open loading hatch, gasket and clamps"
         },
         "illustrative": true,
         "rightsStatus": "pending"
@@ -348,7 +363,10 @@
     ],
     "source": "Product imagery supplied by TECHNICSAN. Technical documentation pending.",
     "sample": true,
-    "published": ["tr", "en"],
+    "published": [
+      "tr",
+      "en"
+    ],
     "technicalReview": "pending"
   },
   {
@@ -374,212 +392,151 @@
       "en": "Specify capacity requirements, tractor compatibility and delivery country for your LPG transport project. Confirm vessel details, connections and applicable documentation for the configuration being quoted."
     },
     "applications": {
-      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
-      "en": ["Application and material", "Required capacity and interfaces"]
+      "tr": [
+        "Uygulama ve malzeme",
+        "Gerekli kapasite ve bağlantılar"
+      ],
+      "en": [
+        "Application and material",
+        "Required capacity and interfaces"
+      ]
     },
     "specs": [
       {
         "label": {
-          "tr": "Hacim",
-          "en": "Volume"
+          "en": "Tank volume",
+          "tr": "Tank hacmi"
         },
-        "value": "42 - 60 m³"
+        "value": "42–60 m³"
       },
       {
         "label": {
-          "tr": "Tip",
-          "en": "Type"
+          "en": "Configuration",
+          "tr": "Konfigürasyon"
         },
-        "value": "DEPOT TO DEPOT, COUNTER SYSTEM"
+        "value": "Depot-to-depot transfer or metered delivery"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen tasarım kodları",
-          "en": "Listed design codes"
+          "en": "Design code options",
+          "tr": "Tasarım kodu seçenekleri"
         },
-        "value": "AD2000, 13445, ASME"
+        "value": "AD 2000, EN 13445, ASME"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen malzeme",
-          "en": "Listed material"
+          "en": "Listed materials",
+          "tr": "Listelenen malzemeler"
         },
-        "value": "P355GH/NH, ASTM A516 GR70"
+        "value": "P355GH or P355NH, ASTM A516 Grade 70"
       },
       {
         "label": {
-          "tr": "Aks sayısı",
-          "en": "Number of axles"
+          "en": "Number of axles",
+          "tr": "Aks sayısı"
         },
-        "value": "2 - 4"
+        "value": "2–4"
       },
       {
         "label": {
-          "tr": "Süspansiyon",
-          "en": "Suspension"
+          "en": "Suspension",
+          "tr": "Süspansiyon"
         },
-        "value": "MECHANICAL OR AIR SUSPENSION"
+        "value": "Mechanical or air"
       },
       {
         "label": {
-          "tr": "Lastik düzeni",
-          "en": "Tyre arrangement"
+          "en": "Tyre arrangement",
+          "tr": "Lastik düzeni"
         },
-        "value": "SINGLE, DOUBLE"
+        "value": "Single or dual"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen özellikler",
-          "en": "Listed features"
+          "en": "Transfer",
+          "tr": "Transfer"
         },
-        "value": "SUITABLE FOR ALL TYPE OF TRUCK, SELF LOADING & UNLOADING"
+        "value": "Self-loading and unloading"
       }
     ],
     "images": [
       {
-        "src": "/images/products/lpg/lpg-semi-trailer-technicsan.webp",
+        "src": "/images/products/lpg/catalogue/lpg-semi-trailer-technicsan.webp",
         "alt": {
           "tr": "LPG yarı römork — TECHNICSAN logolu arka görünüm",
           "en": "LPG semi-trailer — rear view with TECHNICSAN logo"
         },
         "illustrative": true,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1536,
+          "height": 1024
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-semi-trailer-2.webp",
+        "src": "/images/products/lpg/catalogue/lpg-semi-trailer-2-clean.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG yarı römork — görünüm 2",
-          "en": "Reference photograph: LPG semi-trailer — view 2"
+          "tr": "LPG yarı römork — görünüm 2",
+          "en": "LPG semi-trailer — view 2"
         },
-        "illustrative": false,
+        "illustrative": true,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-semi-trailer-3.webp",
+        "src": "/images/products/lpg/catalogue/lpg-semi-trailer-3-clean.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG yarı römork — görünüm 3",
-          "en": "Reference photograph: LPG semi-trailer — view 3"
+          "tr": "LPG yarı römork — görünüm 3",
+          "en": "LPG semi-trailer — view 3"
         },
-        "illustrative": false,
+        "illustrative": true,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-semi-trailer-4.webp",
+        "src": "/images/products/lpg/catalogue/lpg-semi-trailer-4-clean.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG yarı römork — görünüm 4",
-          "en": "Reference photograph: LPG semi-trailer — view 4"
+          "tr": "LPG yarı römork — görünüm 4",
+          "en": "LPG semi-trailer — view 4"
         },
-        "illustrative": false,
+        "illustrative": true,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-semi-trailer-5.webp",
+        "src": "/images/products/lpg/catalogue/lpg-semi-trailer-8-clean.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG yarı römork — görünüm 5",
-          "en": "Reference photograph: LPG semi-trailer — view 5"
+          "tr": "LPG yarı römork — görünüm 8",
+          "en": "LPG semi-trailer — view 8"
         },
-        "illustrative": false,
+        "illustrative": true,
         "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-semi-trailer-6.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG yarı römork — görünüm 6",
-          "en": "Reference photograph: LPG semi-trailer — view 6"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-semi-trailer-7.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG yarı römork — görünüm 7",
-          "en": "Reference photograph: LPG semi-trailer — view 7"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-semi-trailer-8.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG yarı römork — görünüm 8",
-          "en": "Reference photograph: LPG semi-trailer — view 8"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-semi-trailer-9.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG yarı römork — görünüm 9",
-          "en": "Reference photograph: LPG semi-trailer — view 9"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-semi-trailer-10.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG yarı römork — görünüm 10",
-          "en": "Reference photograph: LPG semi-trailer — view 10"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-semi-trailer-11.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG yarı römork — görünüm 11",
-          "en": "Reference photograph: LPG semi-trailer — view 11"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-semi-trailer-12.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG yarı römork — görünüm 12",
-          "en": "Reference photograph: LPG semi-trailer — view 12"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-semi-trailer-13.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG yarı römork — görünüm 13",
-          "en": "Reference photograph: LPG semi-trailer — view 13"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-semi-trailer-14.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG yarı römork — görünüm 14",
-          "en": "Reference photograph: LPG semi-trailer — view 14"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       }
     ],
     "source": "Technical documentation retained privately; confirmation pending.",
     "sample": true,
-    "published": ["tr", "en"],
+    "published": [
+      "tr",
+      "en"
+    ],
     "technicalReview": "pending",
     "catalogueOrder": 1
   },
@@ -606,178 +563,109 @@
       "en": "Share the vehicle, capacity and discharge arrangement needed for your LPG distribution work. Confirm whether the chassis, metering equipment and other accessories are included in the quotation."
     },
     "applications": {
-      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
-      "en": ["Application and material", "Required capacity and interfaces"]
+      "tr": [
+        "Uygulama ve malzeme",
+        "Gerekli kapasite ve bağlantılar"
+      ],
+      "en": [
+        "Application and material",
+        "Required capacity and interfaces"
+      ]
     },
     "specs": [
       {
         "label": {
-          "tr": "Hacim",
-          "en": "Volume"
+          "en": "Tank volume",
+          "tr": "Tank hacmi"
         },
-        "value": "7 - 34 m³"
+        "value": "7–34 m³"
       },
       {
         "label": {
-          "tr": "Tip",
-          "en": "Type"
+          "en": "Configuration",
+          "tr": "Konfigürasyon"
         },
-        "value": "DEPOT TO DEPOT, COUNTER SYSTEM"
+        "value": "Depot-to-depot transfer or metered delivery"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen tasarım kodları",
-          "en": "Listed design codes"
+          "en": "Design code options",
+          "tr": "Tasarım kodu seçenekleri"
         },
-        "value": "AD2000, 13445, ASME"
+        "value": "AD 2000, EN 13445, ASME"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen malzeme",
-          "en": "Listed material"
+          "en": "Listed materials",
+          "tr": "Listelenen malzemeler"
         },
-        "value": "P355GH/NH, ASTM A516 GR70"
+        "value": "P355GH or P355NH, ASTM A516 Grade 70"
       },
       {
         "label": {
-          "tr": "Pompa seçeneği",
-          "en": "Pump option"
+          "en": "Pump drive",
+          "tr": "Pompa tahriki"
         },
-        "value": "HYDRAULIC OR ELECTRICAL"
+        "value": "Hydraulic or electric"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen özellikler",
-          "en": "Listed features"
+          "en": "Transfer",
+          "tr": "Transfer"
         },
-        "value": "SUITABLE FOR ALL TYPE OF TRUCK, SELF LOADING & UNLOADING"
+        "value": "Self-loading and unloading"
       }
     ],
     "images": [
       {
-        "src": "/images/products/lpg/lpg-bobtail-technicsan.webp",
+        "src": "/images/products/lpg/catalogue/lpg-bobtail-technicsan.webp",
         "alt": {
           "tr": "LPG tanker gövdesi — TECHNICSAN logolu yan görünüm",
           "en": "LPG bobtail tank body — side view with TECHNICSAN logo"
         },
         "illustrative": true,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1536,
+          "height": 1024
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-bobtail-2.webp",
+        "src": "/images/products/lpg/catalogue/lpg-bobtail-3.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG tanker kamyon — görünüm 2",
-          "en": "Reference photograph: LPG bobtail — view 2"
+          "tr": "LPG tanker kamyon — görünüm 3",
+          "en": "LPG bobtail — view 3"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-bobtail-3.webp",
+        "src": "/images/products/lpg/catalogue/lpg-bobtail-4.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG tanker kamyon — görünüm 3",
-          "en": "Reference photograph: LPG bobtail — view 3"
+          "tr": "LPG tanker kamyon — görünüm 4",
+          "en": "LPG bobtail — view 4"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-bobtail-4.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG tanker kamyon — görünüm 4",
-          "en": "Reference photograph: LPG bobtail — view 4"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-bobtail-5.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG tanker kamyon — görünüm 5",
-          "en": "Reference photograph: LPG bobtail — view 5"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-bobtail-6.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG tanker kamyon — görünüm 6",
-          "en": "Reference photograph: LPG bobtail — view 6"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-bobtail-7.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG tanker kamyon — görünüm 7",
-          "en": "Reference photograph: LPG bobtail — view 7"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-bobtail-8.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG tanker kamyon — görünüm 8",
-          "en": "Reference photograph: LPG bobtail — view 8"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-bobtail-9.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG tanker kamyon — görünüm 9",
-          "en": "Reference photograph: LPG bobtail — view 9"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-bobtail-10.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG tanker kamyon — görünüm 10",
-          "en": "Reference photograph: LPG bobtail — view 10"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-bobtail-11.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG tanker kamyon — görünüm 11",
-          "en": "Reference photograph: LPG bobtail — view 11"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-bobtail-12.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG tanker kamyon — görünüm 12",
-          "en": "Reference photograph: LPG bobtail — view 12"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       }
     ],
     "source": "Technical documentation retained privately; confirmation pending.",
     "sample": true,
-    "published": ["tr", "en"],
+    "published": [
+      "tr",
+      "en"
+    ],
     "technicalReview": "pending",
     "catalogueOrder": 2
   },
@@ -804,83 +692,176 @@
       "en": "Share the available power supply, air demand and working conditions when discussing an electric compressor. Confirm pressure, air delivery and electrical requirements against approved model documentation."
     },
     "applications": {
-      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
-      "en": ["Application and material", "Required capacity and interfaces"]
+      "tr": [
+        "Uygulama ve malzeme",
+        "Gerekli kapasite ve bağlantılar"
+      ],
+      "en": [
+        "Application and material",
+        "Required capacity and interfaces"
+      ]
     },
     "specs": [
       {
         "label": {
-          "tr": "Tahrik",
-          "en": "Drive"
+          "en": "Drive",
+          "tr": "Tahrik"
         },
         "value": "Electric"
       },
       {
         "label": {
-          "tr": "Motor gücü",
-          "en": "Motor power"
+          "en": "Listed flow rate",
+          "tr": "Belirtilen debi"
         },
-        "value": "18.5 kW (25 HP)"
+        "value": "7,200 L/min"
       },
       {
         "label": {
-          "tr": "Motor devri",
-          "en": "Motor speed"
-        },
-        "value": "1500 rpm"
-      },
-      {
-        "label": {
-          "tr": "Test basıncı",
-          "en": "Test pressure"
-        },
-        "value": "3 bar"
-      },
-      {
-        "label": {
-          "tr": "Çalışma basıncı",
-          "en": "Operating pressure"
+          "en": "Operating pressure",
+          "tr": "Çalışma basıncı"
         },
         "value": "2 bar"
       },
       {
         "label": {
-          "tr": "Debi",
-          "en": "Flow rate"
+          "en": "Test pressure",
+          "tr": "Test basıncı"
         },
-        "value": "7200 L/min"
+        "value": "3 bar"
       },
       {
         "label": {
-          "tr": "Piston çapları",
-          "en": "Piston diameters"
+          "en": "Motor power",
+          "tr": "Motor gücü"
         },
-        "value": "160 / 160 mm"
+        "value": "18.5 kW (25 hp)"
       },
       {
         "label": {
-          "tr": "Ağırlık",
-          "en": "Weight"
+          "en": "Motor speed",
+          "tr": "Motor devri"
+        },
+        "value": "1,500 rpm"
+      },
+      {
+        "label": {
+          "en": "Piston diameters",
+          "tr": "Piston çapları"
+        },
+        "value": "3 × 160 mm"
+      },
+      {
+        "label": {
+          "en": "Weight",
+          "tr": "Ağırlık"
         },
         "value": "520 kg"
+      },
+      {
+        "label": {
+          "en": "Overall dimensions (L × W × H)",
+          "tr": "Dış ölçüler (U × G × Y)"
+        },
+        "value": "1,500 × 1,000 × 1,000 mm"
+      },
+      {
+        "label": {
+          "en": "Skid dimensions (L × W)",
+          "tr": "Şase ölçüleri (U × G)"
+        },
+        "value": "1,200 × 440 mm"
+      },
+      {
+        "label": {
+          "en": "Mounting hole centres (L × W)",
+          "tr": "Montaj delik eksen aralıkları (U × G)"
+        },
+        "value": "1,010 × 400 mm"
+      },
+      {
+        "label": {
+          "en": "First mounting hole offset from rail end",
+          "tr": "İlk montaj deliğinin ray ucuna uzaklığı"
+        },
+        "value": "90 mm"
       }
     ],
     "images": [
       {
-        "src": "/images/products/compressors-placeholder.svg",
+        "src": "/images/products/bnb-72-e-workshop.webp",
         "alt": {
-          "tr": "BNB 72-E elektrikli kompresör — ürün fotoğrafı eklenecek",
-          "en": "BNB 72-E electric compressor — product photography pending"
+          "en": "BNB 72-E electric compressor, front three-quarter view",
+          "tr": "BNB 72-E elektrikli kompresör, önden çapraz görünüm"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
         },
         "illustrative": true,
-        "placeholder": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-72-e-side.webp",
+        "alt": {
+          "en": "Side profile showing the electric motor and compressor",
+          "tr": "Elektrik motoru ve kompresörün yandan görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-72-e-motor-angle.webp",
+        "alt": {
+          "en": "Three-quarter view from the motor side",
+          "tr": "Motor tarafından çapraz görünüm"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-72-e-rear.webp",
+        "alt": {
+          "en": "Rear view showing the motor grille",
+          "tr": "Motor ızgarasının arkadan görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-72-e-front.webp",
+        "alt": {
+          "en": "Front detail showing the fan guard and pressure gauge",
+          "tr": "Fan koruması ve basınç göstergesinin önden görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
         "rightsStatus": "pending"
       }
     ],
-    "source": "Technical documentation retained privately; confirmation pending.",
+    "source": "Supplier model specifications and dimension drawings. Flow rate is as listed; measurement conditions are not specified.",
     "sample": true,
-    "published": ["tr", "en"],
-    "technicalReview": "pending"
+    "published": [
+      "tr",
+      "en"
+    ],
+    "technicalReview": "pending",
+    "catalogueOrder": 302
   },
   {
     "id": "bnb-72-d",
@@ -905,282 +886,1121 @@
       "en": "Describe the site, air demand and operating pattern for your diesel-driven compressor enquiry. Confirm engine, pressure and air delivery details for the actual model."
     },
     "applications": {
-      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
-      "en": ["Application and material", "Required capacity and interfaces"]
+      "tr": [
+        "Uygulama ve malzeme",
+        "Gerekli kapasite ve bağlantılar"
+      ],
+      "en": [
+        "Application and material",
+        "Required capacity and interfaces"
+      ]
     },
     "specs": [
       {
         "label": {
-          "tr": "Tahrik",
-          "en": "Drive"
+          "en": "Drive",
+          "tr": "Tahrik"
         },
         "value": "Diesel"
       },
       {
         "label": {
-          "tr": "Motor devri",
-          "en": "Motor speed"
+          "en": "Listed flow rate",
+          "tr": "Belirtilen debi"
         },
-        "value": "1500 rpm"
+        "value": "7,200 L/min"
       },
       {
         "label": {
-          "tr": "Test basıncı",
-          "en": "Test pressure"
-        },
-        "value": "3 bar"
-      },
-      {
-        "label": {
-          "tr": "Çalışma basıncı",
-          "en": "Operating pressure"
+          "en": "Operating pressure",
+          "tr": "Çalışma basıncı"
         },
         "value": "2 bar"
       },
       {
         "label": {
-          "tr": "Debi",
-          "en": "Flow rate"
+          "en": "Test pressure",
+          "tr": "Test basıncı"
         },
-        "value": "7200 L/min"
+        "value": "3 bar"
       },
       {
         "label": {
-          "tr": "Piston çapları",
-          "en": "Piston diameters"
+          "en": "Motor speed",
+          "tr": "Motor devri"
         },
-        "value": "160 / 160 mm"
+        "value": "1,500 rpm"
       },
       {
         "label": {
-          "tr": "Ağırlık",
-          "en": "Weight"
+          "en": "Piston diameters",
+          "tr": "Piston çapları"
+        },
+        "value": "3 × 160 mm"
+      },
+      {
+        "label": {
+          "en": "Weight",
+          "tr": "Ağırlık"
         },
         "value": "740 kg"
+      },
+      {
+        "label": {
+          "en": "Overall dimensions (L × W × H)",
+          "tr": "Dış ölçüler (U × G × Y)"
+        },
+        "value": "2,000 × 1,000 × 1,000 mm"
+      },
+      {
+        "label": {
+          "en": "Skid dimensions (L × W)",
+          "tr": "Şase ölçüleri (U × G)"
+        },
+        "value": "1,500 × 440 mm"
+      },
+      {
+        "label": {
+          "en": "Mounting hole centres (L × W)",
+          "tr": "Montaj delik eksen aralıkları (U × G)"
+        },
+        "value": "1,010 × 400 mm"
+      },
+      {
+        "label": {
+          "en": "First mounting hole offset from rail end",
+          "tr": "İlk montaj deliğinin ray ucuna uzaklığı"
+        },
+        "value": "90 mm"
       }
     ],
     "images": [
       {
-        "src": "/images/products/compressors-placeholder.svg",
+        "src": "/images/products/catalogue/bnb-72-d-cover.webp",
         "alt": {
-          "tr": "BNB 72-D dizel kompresör — ürün fotoğrafı eklenecek",
-          "en": "BNB 72-D diesel compressor — product photography pending"
+          "en": "BNB 72-D diesel compressor, front three-quarter view",
+          "tr": "BNB 72-D dizel kompresör, önden çapraz görünüm"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
         },
         "illustrative": true,
-        "placeholder": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-72-d-front.webp",
+        "alt": {
+          "en": "Front view of the fan guard and pressure gauge",
+          "tr": "Fan koruması ve basınç göstergesinin önden görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-72-d-side.webp",
+        "alt": {
+          "en": "Side profile of the diesel engine and compressor",
+          "tr": "Dizel motor ve kompresörün yandan görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-72-d-engine-side.webp",
+        "alt": {
+          "en": "Engine-side view of the fan and fuel tank",
+          "tr": "Fan ve yakıt deposunun motor tarafından görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-72-d-rear.webp",
+        "alt": {
+          "en": "Rear view of the fuel tank and belt drive",
+          "tr": "Yakıt deposu ve kayış tahrikinin arkadan görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-72-d-front-detail.webp",
+        "alt": {
+          "en": "Three-quarter detail of the compressor heads",
+          "tr": "Kompresör kafalarının çapraz görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
         "rightsStatus": "pending"
       }
     ],
-    "source": "Technical documentation retained privately; confirmation pending.",
+    "source": "Supplier model specifications and dimension drawings. Flow rate is as listed; measurement conditions are not specified.",
     "sample": true,
-    "published": ["tr", "en"],
-    "technicalReview": "pending"
+    "published": [
+      "tr",
+      "en"
+    ],
+    "technicalReview": "pending",
+    "catalogueOrder": 301
   },
   {
     "id": "wet-system",
     "slug": {
-      "tr": "yas-sistem-transmikser",
-      "en": "wet-system"
+      "en": "wet-system",
+      "tr": "yas-sistem-transmikser"
     },
     "name": {
-      "tr": "Yaş Sistem Transmikser",
-      "en": "Wet System Truck Mixer"
+      "en": "Wet-system concrete mixer",
+      "tr": "Yaş sistem beton mikseri"
     },
-    "model": "NTK",
+    "model": "Wet-system concrete mixer",
     "categoryId": "mixers",
     "kind": "new",
     "status": "available",
+    "catalogueOrder": 401,
     "summary": {
-      "tr": "Beton taşıma ve karıştırma ihtiyaçları için transmikser",
-      "en": "Truck mixer for concrete transport and mixing enquiries"
+      "en": "For delivering ready-mixed concrete while keeping it agitated.",
+      "tr": "Hazır betonun sevkiyat boyunca karıştırılarak taşınması için."
     },
     "description": {
-      "tr": "Beton taşıma ve karıştırma projeniz için hacim ihtiyacını, şasi bilgilerini ve çalışma düzenini paylaşın. Model konfigürasyonları ve dahil olan tahrik veya kontrol ekipmanı teklif aşamasında teyit edilmelidir.",
-      "en": "Share the required volume, chassis information and operating pattern for your concrete transport and mixing project. Confirm the model configuration and included drive or control equipment during quotation."
+      "en": "Specify the working volume per delivery and how the drum will be driven.",
+      "tr": "Sefer başına taşıma hacmini ve tamburun nasıl tahrik edileceğini belirtin."
     },
     "applications": {
-      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
-      "en": ["Application and material", "Required capacity and interfaces"]
+      "en": [
+        "Concrete volume per delivery",
+        "Time from batching to discharge",
+        "Available drum drive"
+      ],
+      "tr": [
+        "Sefer başına beton hacmi",
+        "Betonun hazırlanmasından boşaltılmasına kadar geçen süre",
+        "Mevcut tambur tahrik sistemi"
+      ]
     },
     "specs": [
       {
         "label": {
-          "tr": "Platform kodu",
-          "en": "Platform code"
+          "en": "Nominal capacity options",
+          "tr": "Nominal kapasite seçenekleri"
         },
-        "value": "NTK"
-      },
-      {
-        "label": {
-          "tr": "Ürün ailesi kapasite aralığı",
-          "en": "Family capacity range"
-        },
-        "value": "6–12 m³"
+        "value": "6 / 8 / 9 / 10 / 12 m³"
       }
     ],
     "images": [
       {
-        "src": "/images/products/mixers-placeholder.svg",
+        "src": "/images/products/mixers/wet-system.webp",
         "alt": {
-          "tr": "Yaş Sistem Transmikser — ürün fotoğrafı eklenecek",
-          "en": "Wet System Truck Mixer — product photography pending"
+          "en": "Wet-system concrete mixer",
+          "tr": "Yaş sistem beton mikseri"
+        },
+        "label": {
+          "en": "Edited reference image",
+          "tr": "Düzenlenmiş referans görsel"
+        },
+        "dimensions": {
+          "width": 1440,
+          "height": 1080
         },
         "illustrative": true,
-        "placeholder": true,
-        "rightsStatus": "pending"
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/wet-system-rear-view.webp",
+        "alt": {
+          "en": "Rear view of the loading hopper, access ladder and discharge chute",
+          "tr": "Besleme hunisi, erişim merdiveni ve boşaltma oluğunun arkadan görünümü"
+        },
+        "label": {
+          "en": "Rear view of the loading hopper, access ladder and discharge chute",
+          "tr": "Besleme hunisi, erişim merdiveni ve boşaltma oluğunun arkadan görünümü"
+        },
+        "dimensions": {
+          "width": 1535,
+          "height": 1025
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/wet-system-cooling-fan.webp",
+        "alt": {
+          "en": "Cooling fan",
+          "tr": "Soğutma fanı"
+        },
+        "label": {
+          "en": "Cooling fan",
+          "tr": "Soğutma fanı"
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/wet-system-hydraulic-drive.webp",
+        "alt": {
+          "en": "Hydraulic drive connections",
+          "tr": "Hidrolik tahrik bağlantıları"
+        },
+        "label": {
+          "en": "Hydraulic drive connections",
+          "tr": "Hidrolik tahrik bağlantıları"
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/wet-system-drum-access-cover.webp",
+        "alt": {
+          "en": "Drum shell and bolted access cover",
+          "tr": "Tambur gövdesi ve cıvatalı erişim kapağı"
+        },
+        "label": {
+          "en": "Drum shell and bolted access cover",
+          "tr": "Tambur gövdesi ve cıvatalı erişim kapağı"
+        },
+        "dimensions": {
+          "width": 1075,
+          "height": 850
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/wet-system-chute-extension.webp",
+        "alt": {
+          "en": "Stowed discharge chute extension",
+          "tr": "Sabitlenmiş boşaltma oluğu uzatması"
+        },
+        "label": {
+          "en": "Stowed discharge chute extension",
+          "tr": "Sabitlenmiş boşaltma oluğu uzatması"
+        },
+        "dimensions": {
+          "width": 815,
+          "height": 530
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/wet-system-discharge-chute.webp",
+        "alt": {
+          "en": "Discharge chute and hinge",
+          "tr": "Boşaltma oluğu ve menteşesi"
+        },
+        "label": {
+          "en": "Discharge chute and hinge",
+          "tr": "Boşaltma oluğu ve menteşesi"
+        },
+        "dimensions": {
+          "width": 730,
+          "height": 530
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/wet-system-drive-housing.webp",
+        "alt": {
+          "en": "Drive housing and hose connections",
+          "tr": "Tahrik muhafazası ve hortum bağlantıları"
+        },
+        "label": {
+          "en": "Drive housing and hose connections",
+          "tr": "Tahrik muhafazası ve hortum bağlantıları"
+        },
+        "dimensions": {
+          "width": 1535,
+          "height": 1025
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/wet-system-fluid-canister.webp",
+        "alt": {
+          "en": "Fluid canister and line fittings",
+          "tr": "Sıvı haznesi ve hat bağlantıları"
+        },
+        "label": {
+          "en": "Fluid canister and line fittings",
+          "tr": "Sıvı haznesi ve hat bağlantıları"
+        },
+        "dimensions": {
+          "width": 555,
+          "height": 715
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/wet-system-push-button-controls.webp",
+        "alt": {
+          "en": "Mixer push-button controls",
+          "tr": "Mikser düğmeli kumandaları"
+        },
+        "label": {
+          "en": "Mixer push-button controls",
+          "tr": "Mikser düğmeli kumandaları"
+        },
+        "dimensions": {
+          "width": 850,
+          "height": 660
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/wet-system-mounting-bracket.webp",
+        "alt": {
+          "en": "Mixer mounting bracket and fasteners",
+          "tr": "Mikser montaj braketi ve bağlantı elemanları"
+        },
+        "label": {
+          "en": "Mixer mounting bracket and fasteners",
+          "tr": "Mikser montaj braketi ve bağlantı elemanları"
+        },
+        "dimensions": {
+          "width": 1080,
+          "height": 780
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/wet-system-front-equipment.webp",
+        "alt": {
+          "en": "Drum-side cooling assembly and hoses",
+          "tr": "Tambur yanındaki soğutma grubu ve hortumlar"
+        },
+        "label": {
+          "en": "Drum-side cooling assembly and hoses",
+          "tr": "Tambur yanındaki soğutma grubu ve hortumlar"
+        },
+        "dimensions": {
+          "width": 1155,
+          "height": 895
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/wet-system-gauge-and-reservoir.webp",
+        "alt": {
+          "en": "Gauge and red reservoir cap",
+          "tr": "Gösterge ve kırmızı hazne kapağı"
+        },
+        "label": {
+          "en": "Gauge and red reservoir cap",
+          "tr": "Gösterge ve kırmızı hazne kapağı"
+        },
+        "dimensions": {
+          "width": 1125,
+          "height": 900
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/wet-system-hydraulic-valve-block.webp",
+        "alt": {
+          "en": "Hydraulic valve block and hoses",
+          "tr": "Hidrolik valf bloğu ve hortumlar"
+        },
+        "label": {
+          "en": "Hydraulic valve block and hoses",
+          "tr": "Hidrolik valf bloğu ve hortumlar"
+        },
+        "dimensions": {
+          "width": 1485,
+          "height": 700
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
       }
     ],
-    "source": "Technical documentation retained privately; confirmation pending.",
+    "source": "TECHNICSAN catalogue configuration. Project specifications subject to confirmation.",
     "sample": true,
-    "published": ["tr", "en"],
+    "published": [
+      "tr",
+      "en"
+    ],
+    "technicalReview": "pending",
     "specificationTable": {
-      "columns": ["6 m³ / NTK 6", "8 m³ / NTK 8", "9 m³ / NTK 9", "10 m³ / NTK 10"],
+      "columns": [
+        "6 m³",
+        "8 m³",
+        "9 m³",
+        "10 m³"
+      ],
       "rows": [
         {
           "label": {
-            "tr": "Nominal kapasite m³",
-            "en": "Nominal capacity m³"
+            "en": "Nominal capacity (m³)",
+            "tr": "Nominal kapasite (m³)"
           },
-          "values": ["6", "8", "9", "10"]
+          "values": [
+            "6",
+            "8",
+            "9",
+            "10"
+          ]
         },
         {
           "label": {
-            "tr": "Geometrik hacim m³",
-            "en": "Geometric volume m³"
+            "en": "Geometric drum volume (m³)",
+            "tr": "Geometrik tambur hacmi (m³)"
           },
-          "values": ["14.2", "14.6", "15.8", "16.9"]
+          "values": [
+            "14.2",
+            "14.6",
+            "15.8",
+            "16.9"
+          ]
         },
         {
           "label": {
-            "tr": "Su hacmi m³",
-            "en": "Water line volume m³"
+            "en": "Waterline volume (m³)",
+            "tr": "Su hattı hacmi (m³)"
           },
-          "values": ["9.0", "9.5", "9.6", "9.6"]
+          "values": [
+            "9.0",
+            "9.5",
+            "9.6",
+            "9.6"
+          ]
         },
         {
           "label": {
-            "tr": "Doluluk oranı %",
-            "en": "Filling ratio %"
+            "en": "Filling ratio (%)",
+            "tr": "Doluluk oranı (%)"
           },
-          "values": ["58", "60", "64", "64"]
+          "values": [
+            "58",
+            "60",
+            "64",
+            "64"
+          ]
         },
         {
           "label": {
-            "tr": "Kazan dönüş hızı dk/dv",
-            "en": "Drum speed rpm"
+            "en": "Drum speed (rpm)",
+            "tr": "Tambur devri (dev/dak)"
           },
-          "values": ["0/15", "0/15", "0/15", "0/15"]
+          "values": [
+            "0–15",
+            "0–15",
+            "0–15",
+            "0–15"
+          ]
         },
         {
           "label": {
-            "tr": "Gerekli güç kW / hp",
-            "en": "Required power kW / hp"
+            "en": "Power figure (unit to confirm)",
+            "tr": "Güç değeri (birim teyit edilmeli)"
           },
-          "values": ["58", "58", "70", "70"]
+          "values": [
+            "58",
+            "58",
+            "70",
+            "70"
+          ]
         },
         {
           "label": {
-            "tr": "Su pompası l/dk",
-            "en": "Water pump l/min"
+            "en": "Water pump flow (L/min)",
+            "tr": "Su pompası debisi (L/dak)"
           },
-          "values": ["413", "413", "413", "413"]
+          "values": [
+            "413",
+            "413",
+            "413",
+            "413"
+          ]
         },
         {
           "label": {
-            "tr": "Su tank kapasitesi l",
-            "en": "Water tank capacity l"
+            "en": "Water tank volume (L)",
+            "tr": "Su deposu hacmi (L)"
           },
-          "values": ["1,500", "1,500", "1,500", "1,500"]
+          "values": [
+            "1,500",
+            "1,500",
+            "1,500",
+            "1,500"
+          ]
         },
         {
           "label": {
-            "tr": "Şase uzunluğu mm",
-            "en": "Chassis length mm"
+            "en": "Reference chassis length (mm)",
+            "tr": "Referans şase uzunluğu (mm)"
           },
-          "values": ["5,800", "5,800", "5,800", "5,800"]
+          "values": [
+            "5,800",
+            "5,800",
+            "5,800",
+            "5,800"
+          ]
         },
         {
           "label": {
-            "tr": "Yükseklik mm",
-            "en": "Overall height mm"
+            "en": "Overall height (mm)",
+            "tr": "Toplam yükseklik (mm)"
           },
-          "values": ["2,600", "2,700", "2,770", "2,770"]
+          "values": [
+            "2,600",
+            "2,700",
+            "2,770",
+            "2,770"
+          ]
         },
         {
           "label": {
-            "tr": "Ağırlık merkezi mm",
-            "en": "Centre of gravity mm"
+            "en": "Centre-of-gravity dimension (mm)",
+            "tr": "Ağırlık merkezi ölçüsü (mm)"
           },
-          "values": ["2,150", "2,395", "2,710", "2,710"]
+          "values": [
+            "2,150",
+            "2,395",
+            "2,710",
+            "2,710"
+          ]
         },
         {
           "label": {
-            "tr": "Kazan çapı (maks.) mm",
-            "en": "Max. drum diameter mm"
+            "en": "Maximum drum diameter (mm)",
+            "tr": "Azami tambur çapı (mm)"
           },
-          "values": ["2,100", "2,200", "2,350", "2,350"]
+          "values": [
+            "2,100",
+            "2,200",
+            "2,350",
+            "2,350"
+          ]
         },
         {
           "label": {
-            "tr": "Ağırlık kg",
-            "en": "Approx. weight kg"
+            "en": "Approximate weight (kg)",
+            "tr": "Yaklaşık ağırlık (kg)"
           },
-          "values": ["3,700", "3,900", "4,000", "4,100"]
+          "values": [
+            "3,700",
+            "3,900",
+            "4,000",
+            "4,100"
+          ]
         }
       ]
-    },
-    "technicalReview": "pending"
+    }
   },
   {
     "id": "lightweight",
     "slug": {
-      "tr": "hafifletilmis-transmikser",
-      "en": "lightweight"
+      "en": "lightweight",
+      "tr": "hafifletilmis-transmikser"
     },
     "name": {
-      "tr": "Hafifletilmiş Transmikser",
-      "en": "Lightweight Truck Mixer"
+      "en": "Lightweight concrete mixer",
+      "tr": "Hafif beton mikseri"
     },
-    "model": "NTL",
+    "model": "Lightweight concrete mixer",
     "categoryId": "mixers",
     "kind": "new",
     "status": "available",
+    "catalogueOrder": 402,
     "summary": {
-      "tr": "Hafifletilmiş transmikser konfigürasyonu",
-      "en": "Lightweight truck-mixer configuration"
+      "en": "For installations where the mixer’s weight limits the payload.",
+      "tr": "Mikser ağırlığının faydalı yükü sınırladığı uygulamalar için."
     },
     "description": {
-      "tr": "Transmikser seçiminizde şasi ve yük planlaması öncelikliyse bu konfigürasyonu görüşün. Ağırlık, faydalı yük ve hacim değerleri onaylı belgelere göre teyit edilmeden karşılaştırma yapılmamalıdır.",
-      "en": "Discuss this configuration when chassis and load planning are priorities in truck-mixer selection. Confirm weight, payload and volume using approved documentation before making comparisons."
+      "en": "Share the permitted equipment weight and the concrete volume you need per load.",
+      "tr": "İzin verilen ekipman ağırlığını ve sefer başına gereken beton hacmini paylaşın."
     },
     "applications": {
-      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
-      "en": ["Application and material", "Required capacity and interfaces"]
+      "en": [
+        "Maximum permitted installed mixer weight",
+        "Target concrete payload or volume",
+        "Vehicle and axle weight limits"
+      ],
+      "tr": [
+        "Montaj sonrası izin verilen azami mikser ağırlığı",
+        "Hedef beton yükü veya hacmi",
+        "Araç ve dingil ağırlık sınırları"
+      ]
     },
     "specs": [
       {
         "label": {
-          "tr": "Platform kodu",
-          "en": "Platform code"
+          "en": "Nominal capacity options",
+          "tr": "Nominal kapasite seçenekleri"
         },
-        "value": "NTL"
+        "value": "7 / 8 / 9 / 10 m³"
+      },
+      {
+        "label": {
+          "en": "Minimum reference mixer weight (configuration-dependent)",
+          "tr": "Referans asgari mikser ağırlığı (konfigürasyona bağlı)"
+        },
+        "value": "≈ 3,300 kg"
+      },
+      {
+        "label": {
+          "en": "Drum shell",
+          "tr": "Tambur gövdesi"
+        },
+        "value": "4 mm TBL / 30 MnB5; 3 mm Domex"
       }
     ],
     "images": [
       {
-        "src": "/images/products/mixers-placeholder.svg",
+        "src": "/images/products/mixers/lightweight.webp",
         "alt": {
-          "tr": "Hafifletilmiş Transmikser — ürün fotoğrafı eklenecek",
-          "en": "Lightweight Truck Mixer — product photography pending"
+          "en": "Lightweight concrete mixer",
+          "tr": "Hafif beton mikseri"
+        },
+        "label": {
+          "en": "Edited reference image",
+          "tr": "Düzenlenmiş referans görsel"
+        },
+        "dimensions": {
+          "width": 1440,
+          "height": 1080
         },
         "illustrative": true,
-        "placeholder": true,
-        "rightsStatus": "pending"
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/lightweight-drum-profile.webp",
+        "alt": {
+          "en": "Drum shell profile",
+          "tr": "Tambur gövdesinin profili"
+        },
+        "label": {
+          "en": "Drum shell profile",
+          "tr": "Tambur gövdesinin profili"
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/lightweight-hopper-and-rail.webp",
+        "alt": {
+          "en": "Hopper and access rail",
+          "tr": "Besleme hunisi ve erişim korkuluğu"
+        },
+        "label": {
+          "en": "Hopper and access rail",
+          "tr": "Besleme hunisi ve erişim korkuluğu"
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
       }
     ],
-    "source": "Technical documentation retained privately; confirmation pending.",
+    "source": "TECHNICSAN catalogue configuration. Project specifications subject to confirmation.",
     "sample": true,
-    "published": ["tr", "en"],
+    "published": [
+      "tr",
+      "en"
+    ],
+    "technicalReview": "pending"
+  },
+  {
+    "id": "standard-concrete-mixer",
+    "slug": {
+      "en": "standard-concrete-mixer",
+      "tr": "standart-beton-mikseri"
+    },
+    "name": {
+      "en": "Standard concrete mixer",
+      "tr": "Standart beton mikseri"
+    },
+    "model": "Standard concrete mixer",
+    "categoryId": "mixers",
+    "kind": "new",
+    "status": "available",
+    "catalogueOrder": 403,
+    "summary": {
+      "en": "For fleet orders that need the same drum and mounting arrangement across units.",
+      "tr": "Tüm ünitelerde aynı tambur ve montaj düzeninin gerektiği filo siparişleri için."
+    },
+    "description": {
+      "en": "For a common fleet specification, list the drive, controls and discharge fittings that must match across units.",
+      "tr": "Filodaki ünitelerde aynı olması gereken tahrik, kumanda ve boşaltma donanımını belirtin."
+    },
+    "applications": {
+      "en": [
+        "Number of matching units",
+        "Shared mounting dimensions",
+        "Drive, controls and discharge fittings to standardize"
+      ],
+      "tr": [
+        "Aynı konfigürasyonda istenen ünite sayısı",
+        "Ortak montaj ölçüleri",
+        "Standartlaştırılacak tahrik, kumanda ve boşaltma donanımı"
+      ]
+    },
+    "specs": [],
+    "images": [
+      {
+        "src": "/images/products/mixers/standard-concrete-mixer.webp",
+        "alt": {
+          "en": "Standard concrete mixer",
+          "tr": "Standart beton mikseri"
+        },
+        "label": {
+          "en": "Edited reference image",
+          "tr": "Düzenlenmiş referans görsel"
+        },
+        "dimensions": {
+          "width": 1440,
+          "height": 1080
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/standard-concrete-mixer-drum-opening.webp",
+        "alt": {
+          "en": "Drum opening and support rollers",
+          "tr": "Tambur ağzı ve taşıyıcı makaralar"
+        },
+        "label": {
+          "en": "Drum opening and support rollers",
+          "tr": "Tambur ağzı ve taşıyıcı makaralar"
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/standard-concrete-mixer-drum-end.webp",
+        "alt": {
+          "en": "Drum end and workshop cradle",
+          "tr": "Tambur ucu ve atölye sehpası"
+        },
+        "label": {
+          "en": "Drum end and workshop cradle",
+          "tr": "Tambur ucu ve atölye sehpası"
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      }
+    ],
+    "source": "TECHNICSAN catalogue configuration. Project specifications subject to confirmation.",
+    "sample": true,
+    "published": [
+      "tr",
+      "en"
+    ],
+    "technicalReview": "pending"
+  },
+  {
+    "id": "semi-trailer-mixer",
+    "slug": {
+      "en": "semi-trailer-mixer",
+      "tr": "yari-romork-mikseri"
+    },
+    "name": {
+      "en": "Semi-trailer mixer",
+      "tr": "Yarı römork mikseri"
+    },
+    "model": "Semi-trailer mixer",
+    "categoryId": "mixers",
+    "kind": "new",
+    "status": "available",
+    "catalogueOrder": 404,
+    "summary": {
+      "en": "For fitting a mixer to a semi-trailer frame.",
+      "tr": "Mikserin yarı römork şasesine monte edileceği uygulamalar için."
+    },
+    "description": {
+      "en": "Send the trailer mounting drawing, available space and desired discharge position.",
+      "tr": "Römork montaj çizimini, kullanılabilir alanı ve istenen boşaltma konumunu paylaşın."
+    },
+    "applications": {
+      "en": [
+        "Semi-trailer frame and mounting drawing",
+        "Available installation space",
+        "Required discharge height and position"
+      ],
+      "tr": [
+        "Yarı römork şasesi ve montaj çizimi",
+        "Kullanılabilir montaj alanı",
+        "Gerekli boşaltma yüksekliği ve konumu"
+      ]
+    },
+    "specs": [
+      {
+        "label": {
+          "en": "Standard nominal capacity options",
+          "tr": "Standart nominal kapasite seçenekleri"
+        },
+        "value": "12 / 15 m³"
+      },
+      {
+        "label": {
+          "en": "Lightweight nominal capacity options",
+          "tr": "Hafifletilmiş tip nominal kapasite seçenekleri"
+        },
+        "value": "10 / 12 m³"
+      }
+    ],
+    "images": [
+      {
+        "src": "/images/products/mixers/semi-trailer-mixer.webp",
+        "alt": {
+          "en": "Semi-trailer mixer",
+          "tr": "Yarı römork mikseri"
+        },
+        "label": {
+          "en": "Edited reference image",
+          "tr": "Düzenlenmiş referans görsel"
+        },
+        "dimensions": {
+          "width": 1440,
+          "height": 1080
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/semi-trailer-mixer-unpainted-drum.webp",
+        "alt": {
+          "en": "Unpainted mixer drum",
+          "tr": "Boyasız mikser tamburu"
+        },
+        "label": {
+          "en": "Unpainted mixer drum",
+          "tr": "Boyasız mikser tamburu"
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/semi-trailer-mixer-power-unit.webp",
+        "alt": {
+          "en": "Mixer power unit and hoses",
+          "tr": "Mikser güç ünitesi ve hortumlar"
+        },
+        "label": {
+          "en": "Mixer power unit and hoses",
+          "tr": "Mikser güç ünitesi ve hortumlar"
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      }
+    ],
+    "source": "TECHNICSAN catalogue configuration. Project specifications subject to confirmation.",
+    "sample": true,
+    "published": [
+      "tr",
+      "en"
+    ],
+    "technicalReview": "pending"
+  },
+  {
+    "id": "tunnel-mixer",
+    "slug": {
+      "en": "tunnel-mixer",
+      "tr": "tunel-tipi-mikser"
+    },
+    "name": {
+      "en": "Tunnel mixer",
+      "tr": "Tünel tipi mikser"
+    },
+    "model": "Tunnel mixer",
+    "categoryId": "mixers",
+    "kind": "new",
+    "status": "available",
+    "catalogueOrder": 405,
+    "summary": {
+      "en": "For tunnels and sites where overhead clearance limits the installation.",
+      "tr": "Geçiş yüksekliğinin montajı sınırladığı tünel ve şantiyeler için."
+    },
+    "description": {
+      "en": "Specify the lowest clear height along the route and the space available at the discharge point.",
+      "tr": "Güzergâhtaki en düşük net geçiş yüksekliğini ve boşaltma noktasındaki kullanılabilir alanı belirtin."
+    },
+    "applications": {
+      "en": [
+        "Lowest clear height along the route",
+        "Available width and turning space",
+        "Clearance at the discharge point"
+      ],
+      "tr": [
+        "Güzergâhtaki en düşük net geçiş yüksekliği",
+        "Kullanılabilir genişlik ve dönüş alanı",
+        "Boşaltma noktasındaki net açıklık"
+      ]
+    },
+    "specs": [
+      {
+        "label": {
+          "en": "Nominal capacity options",
+          "tr": "Nominal kapasite seçenekleri"
+        },
+        "value": "6 / 7 / 8 m³"
+      }
+    ],
+    "images": [
+      {
+        "src": "/images/products/mixers/tunnel-mixer.webp",
+        "alt": {
+          "en": "Tunnel mixer",
+          "tr": "Tünel tipi mikser"
+        },
+        "label": {
+          "en": "Edited reference image",
+          "tr": "Düzenlenmiş referans görsel"
+        },
+        "dimensions": {
+          "width": 1440,
+          "height": 1080
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/tunnel-mixer-drum-from-above.webp",
+        "alt": {
+          "en": "Drum viewed from above",
+          "tr": "Tamburun üstten görünümü"
+        },
+        "label": {
+          "en": "Drum viewed from above",
+          "tr": "Tamburun üstten görünümü"
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/tunnel-mixer-loading-hopper.webp",
+        "alt": {
+          "en": "Loading hopper and access rail",
+          "tr": "Besleme hunisi ve erişim korkuluğu"
+        },
+        "label": {
+          "en": "Loading hopper and access rail",
+          "tr": "Besleme hunisi ve erişim korkuluğu"
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      }
+    ],
+    "source": "TECHNICSAN catalogue configuration. Project specifications subject to confirmation.",
+    "sample": true,
+    "published": [
+      "tr",
+      "en"
+    ],
+    "technicalReview": "pending"
+  },
+  {
+    "id": "custom-mixer",
+    "slug": {
+      "en": "custom-mixer",
+      "tr": "ozel-tasarim-mikser"
+    },
+    "name": {
+      "en": "Custom mixer equipment",
+      "tr": "Özel tasarım mikser ekipmanı"
+    },
+    "model": "Custom mixer equipment",
+    "categoryId": "mixers",
+    "kind": "new",
+    "status": "available",
+    "catalogueOrder": 406,
+    "summary": {
+      "en": "For projects that need a custom mount, drive or discharge arrangement.",
+      "tr": "Özel montaj, tahrik veya boşaltma düzeni gerektiren projeler için."
+    },
+    "description": {
+      "en": "Share a mounting sketch, the material to be mixed and any limits on the drive or discharge arrangement.",
+      "tr": "Montaj krokisini, karıştırılacak malzemeyi ve tahrik veya boşaltma düzenine ilişkin sınırları paylaşın."
+    },
+    "applications": {
+      "en": [
+        "Installation sketch with available space",
+        "Material and required mixing volume",
+        "Drive or discharge requirements that need a custom solution"
+      ],
+      "tr": [
+        "Kullanılabilir alanı gösteren montaj krokisi",
+        "Karıştırılacak malzeme ve gereken hacim",
+        "Özel çözüm gerektiren tahrik veya boşaltma koşulları"
+      ]
+    },
+    "specs": [],
+    "images": [
+      {
+        "src": "/images/products/mixers/custom-mixer.webp",
+        "alt": {
+          "en": "Custom mixer equipment",
+          "tr": "Özel tasarım mikser ekipmanı"
+        },
+        "label": {
+          "en": "Edited reference image",
+          "tr": "Düzenlenmiş referans görsel"
+        },
+        "dimensions": {
+          "width": 1440,
+          "height": 1080
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/custom-mixer-workshop-drive.webp",
+        "alt": {
+          "en": "Skid-mounted mixer and drive",
+          "tr": "Kızak üzerinde mikser ve tahrik ünitesi"
+        },
+        "label": {
+          "en": "Skid-mounted mixer and drive",
+          "tr": "Kızak üzerinde mikser ve tahrik ünitesi"
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      },
+      {
+        "src": "/images/products/mixers/custom-mixer-workshop-frame.webp",
+        "alt": {
+          "en": "Custom mixer support frame",
+          "tr": "Özel tasarım mikserin taşıyıcı şasesi"
+        },
+        "label": {
+          "en": "Custom mixer support frame",
+          "tr": "Özel tasarım mikserin taşıyıcı şasesi"
+        },
+        "illustrative": true,
+        "rightsStatus": "approved"
+      }
+    ],
+    "source": "TECHNICSAN catalogue configuration. Project specifications subject to confirmation.",
+    "sample": true,
+    "published": [
+      "tr",
+      "en"
+    ],
     "technicalReview": "pending"
   },
   {
@@ -1206,8 +2026,14 @@
       "en": "Share the stored material, capacity requirement and loading or discharge arrangement. Confirm layout, connections and any suitability for pressurised service against documentation for the actual product."
     },
     "applications": {
-      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
-      "en": ["Application and material", "Required capacity and interfaces"]
+      "tr": [
+        "Uygulama ve malzeme",
+        "Gerekli kapasite ve bağlantılar"
+      ],
+      "en": [
+        "Application and material",
+        "Required capacity and interfaces"
+      ]
     },
     "specs": [
       {
@@ -1246,7 +2072,10 @@
     ],
     "source": "Technical documentation retained privately; confirmation pending.",
     "sample": true,
-    "published": ["tr", "en"],
+    "published": [
+      "tr",
+      "en"
+    ],
     "technicalReview": "pending"
   },
   {
@@ -1272,8 +2101,14 @@
       "en": "Discuss cement storage together with site layout, filling and discharge arrangements. Confirm capacity variants, foundation requirements and included accessories for the model being quoted."
     },
     "applications": {
-      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
-      "en": ["Application and material", "Required capacity and interfaces"]
+      "tr": [
+        "Uygulama ve malzeme",
+        "Gerekli kapasite ve bağlantılar"
+      ],
+      "en": [
+        "Application and material",
+        "Required capacity and interfaces"
+      ]
     },
     "specs": [
       {
@@ -1298,7 +2133,10 @@
     ],
     "source": "Technical documentation retained privately; confirmation pending.",
     "sample": true,
-    "published": ["tr", "en"],
+    "published": [
+      "tr",
+      "en"
+    ],
     "technicalReview": "pending"
   },
   {
@@ -1324,67 +2162,84 @@
       "en": "Discuss the tank, pump and dispenser scope for your autogas or cylinder-filling project. Confirm capacity, interfaces and applicable documentation for the configuration being quoted."
     },
     "applications": {
-      "tr": ["Otogaz dolum projesi", "Tüp dolum projesi"],
-      "en": ["Autogas filling project", "Cylinder-filling project"]
+      "tr": [
+        "Otogaz dolum projesi",
+        "Tüp dolum projesi"
+      ],
+      "en": [
+        "Autogas filling project",
+        "Cylinder-filling project"
+      ]
     },
     "source": "Technical reference retained privately; configuration, supply and image reuse require confirmation.",
     "sample": true,
     "technicalReview": "pending",
-    "published": ["tr", "en"],
+    "published": [
+      "tr",
+      "en"
+    ],
     "specs": [
       {
         "label": {
-          "tr": "Hacim",
-          "en": "Volume"
+          "en": "Tank volume",
+          "tr": "Tank hacmi"
         },
-        "value": "5 - 60 m³"
+        "value": "5–60 m³"
       },
       {
         "label": {
-          "tr": "Tip",
-          "en": "Type"
+          "en": "Application",
+          "tr": "Uygulama"
         },
-        "value": "AUTOGAS, CYLINDER FILLING"
+        "value": "Autogas dispensing or cylinder filling"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen tasarım kodları",
-          "en": "Listed design codes"
+          "en": "Design code options",
+          "tr": "Tasarım kodu seçenekleri"
         },
-        "value": "AD2000, 13445"
+        "value": "AD 2000, EN 13445"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen malzeme",
-          "en": "Listed material"
+          "en": "Listed materials",
+          "tr": "Listelenen malzemeler"
         },
-        "value": "P355GH/NH, ASTM A516 GR70"
+        "value": "P355GH or P355NH, ASTM A516 Grade 70"
       },
       {
         "label": {
-          "tr": "Pompa seçeneği",
-          "en": "Pump option"
+          "en": "Pump drive",
+          "tr": "Pompa tahriki"
         },
-        "value": "ELECTRICAL"
+        "value": "Electric"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen özellikler",
-          "en": "Listed features"
+          "en": "Transfer",
+          "tr": "Transfer"
         },
-        "value": "SELF LOADING & UNLOADING"
+        "value": "Self-loading and unloading"
       }
     ],
     "images": [
       {
-        "src": "/images/products/lpg/lpg-dispenser-skid-system-1.webp",
+        "src": "/images/products/lpg/catalogue/lpg-dispenser-skid-illustration.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG dispenser skid sistemi — görünüm 1",
-          "en": "Reference photograph: LPG dispenser skid system — view 1"
+          "tr": "Yatay LPG tankı ve sundurma altındaki otogaz dispenserinin illüstrasyonu",
+          "en": "A horizontal LPG tank and a sheltered vehicle dispenser"
         },
-        "illustrative": false,
+        "label": {
+          "tr": "Otogaz dispenseri düzeni",
+          "en": "Autogas dispenser layout"
+        },
+        "illustrative": true,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       }
     ],
     "catalogueOrder": 3
@@ -1412,87 +2267,84 @@
       "en": "Specify tank capacity, weighing arrangements and equipment scope for your cylinder-filling project. Pump selection, interfaces and compliance documents require confirmation during sales review."
     },
     "applications": {
-      "tr": ["Tüp dolum projesi", "Tartımlı dolum düzeni"],
-      "en": ["Cylinder-filling project", "Weighing-based filling layout"]
+      "tr": [
+        "Tüp dolum projesi",
+        "Tartımlı dolum düzeni"
+      ],
+      "en": [
+        "Cylinder-filling project",
+        "Weighing-based filling layout"
+      ]
     },
     "source": "Technical reference retained privately; configuration, supply and image reuse require confirmation.",
     "sample": true,
     "technicalReview": "pending",
-    "published": ["tr", "en"],
+    "published": [
+      "tr",
+      "en"
+    ],
     "specs": [
       {
         "label": {
-          "tr": "Hacim",
-          "en": "Volume"
+          "en": "Tank volume",
+          "tr": "Tank hacmi"
         },
-        "value": "5 - 60 m³"
+        "value": "5–60 m³"
       },
       {
         "label": {
-          "tr": "Tip",
-          "en": "Type"
+          "en": "Application",
+          "tr": "Uygulama"
         },
-        "value": "CYLINDER FILLING"
+        "value": "Cylinder filling"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen tasarım kodları",
-          "en": "Listed design codes"
+          "en": "Design code options",
+          "tr": "Tasarım kodu seçenekleri"
         },
-        "value": "AD2000, 13445"
+        "value": "AD 2000, EN 13445"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen malzeme",
-          "en": "Listed material"
+          "en": "Listed materials",
+          "tr": "Listelenen malzemeler"
         },
-        "value": "P355GH/NH, ASTM A516 GR70"
+        "value": "P355GH or P355NH, ASTM A516 Grade 70"
       },
       {
         "label": {
-          "tr": "Pompa seçeneği",
-          "en": "Pump option"
+          "en": "Pump drive",
+          "tr": "Pompa tahriki"
         },
-        "value": "ELECTRICAL"
+        "value": "Electric"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen özellikler",
-          "en": "Listed features"
+          "en": "Transfer",
+          "tr": "Transfer"
         },
-        "value": "SELF LOADING & UNLOADING"
+        "value": "Self-loading and unloading"
       }
     ],
     "images": [
       {
-        "src": "/images/products/lpg/lpg-scale-skid-technicsan-1.webp",
+        "src": "/images/products/lpg/catalogue/lpg-cylinder-filling-skid-illustration.webp",
         "alt": {
-          "tr": "LPG terazili skid sistemi — tank ve dolum çerçevesinin genel görünümü",
-          "en": "LPG scale skid system — tank and filling frame overview"
+          "tr": "Sundurma altında boş tartım platformları bulunan LPG tüp dolum skid sistemi illüstrasyonu",
+          "en": "An LPG cylinder filling skid with empty weighing platforms under a canopy"
+        },
+        "label": {
+          "tr": "Tüp tartım ve dolum düzeni",
+          "en": "Cylinder weighing and filling layout"
         },
         "illustrative": true,
         "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-scale-skid-technicsan-2.webp",
-        "alt": {
-          "tr": "LPG terazili skid sistemi — dolum ekipmanı ayrıntısı",
-          "en": "LPG scale skid system — filling equipment detail"
-        },
-        "illustrative": true,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-scale-skid-technicsan-3.webp",
-        "alt": {
-          "tr": "LPG terazili skid sistemi — tank ve dolum çerçevesinin dış mekan görünümü",
-          "en": "LPG scale skid system — outdoor view of tank and filling frame"
-        },
-        "illustrative": true,
-        "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       }
     ],
     "catalogueOrder": 4
@@ -1520,70 +2372,80 @@
       "en": "Share storage requirements, site conditions and whether installation is above or below ground. The reference range illustrates 10, 20, 21, 45, 60 and 115 m³ configurations; the requested configuration and documentation require separate confirmation."
     },
     "applications": {
-      "tr": ["LPG depolama projesi", "Sahaya uygun tank yerleşimi"],
-      "en": ["LPG storage project", "Site-specific tank layout"]
+      "tr": [
+        "LPG depolama projesi",
+        "Sahaya uygun tank yerleşimi"
+      ],
+      "en": [
+        "LPG storage project",
+        "Site-specific tank layout"
+      ]
     },
     "source": "Technical reference retained privately; configuration, supply and image reuse require confirmation.",
     "sample": true,
     "technicalReview": "pending",
-    "published": ["tr", "en"],
+    "published": [
+      "tr",
+      "en"
+    ],
     "specs": [
       {
         "label": {
-          "tr": "Hacim",
-          "en": "Volume"
+          "en": "Tank volume",
+          "tr": "Tank hacmi"
         },
-        "value": "10 - 200 m³"
+        "value": "10–200 m³"
       },
       {
         "label": {
-          "tr": "Tip",
-          "en": "Type"
+          "en": "Orientation",
+          "tr": "Yerleşim yönü"
         },
-        "value": "HORIZONTAL, VERTICAL"
+        "value": "Horizontal or vertical"
       },
       {
         "label": {
-          "tr": "Kurulum",
-          "en": "Installation"
+          "en": "Installation",
+          "tr": "Kurulum"
         },
-        "value": "UNDERGROUND, ABOVEGROUND"
+        "value": "Above ground or underground"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen malzeme",
-          "en": "Listed material"
+          "en": "Listed materials",
+          "tr": "Listelenen malzemeler"
         },
-        "value": "P335GH/NH, ASTM 516GR 70"
+        "value": "ASTM A516 Grade 70, P335GH/NH (grade designation to confirm)"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen tasarım kodları",
-          "en": "Listed design codes"
+          "en": "Design code options",
+          "tr": "Tasarım kodu seçenekleri"
         },
-        "value": "AD2000, 13445, ASME"
+        "value": "AD 2000, EN 13445, ASME"
+      },
+      {
+        "label": {
+          "en": "Example tank sizes",
+          "tr": "Örnek tank hacimleri"
+        },
+        "value": "10, 20, 21, 45, 60 and 115 m³"
       }
     ],
     "images": [
       {
-        "src": "/images/products/lpg/lpg-bulk-storage-tank-workshop.webp",
+        "src": "/images/products/lpg/catalogue/lpg-bulk-storage-tank-workshop.webp",
         "alt": {
           "en": "TECHNICSAN LPG bulk storage tank — full side view inside the workshop",
           "tr": "TECHNICSAN LPG dökme depolama tankı — atölyede tam yan görünüm"
         },
         "illustrative": true,
         "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-bulk-storage-tank-transport.webp",
-        "alt": {
-          "en": "LPG bulk storage tank secured on a flatbed trailer inside the workshop",
-          "tr": "Atölyede açık kasa treylere sabitlenmiş LPG dökme depolama tankı"
-        },
-        "illustrative": true,
-        "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1447,
+          "height": 1087
+        }
       }
     ],
     "catalogueOrder": 5
@@ -1611,180 +2473,217 @@
       "en": "Share the required storage capacity, installation area and intended application. Horizontal or vertical layout, above- or below-ground installation and documentation must be confirmed for the quoted product."
     },
     "applications": {
-      "tr": ["Küçük ölçekli LPG depolama", "Yerleşime uygun tank seçimi"],
-      "en": ["Smaller-scale LPG storage", "Installation-specific tank selection"]
+      "tr": [
+        "Küçük ölçekli LPG depolama",
+        "Yerleşime uygun tank seçimi"
+      ],
+      "en": [
+        "Smaller-scale LPG storage",
+        "Installation-specific tank selection"
+      ]
     },
     "source": "Technical reference retained privately; configuration, supply and image reuse require confirmation.",
     "sample": true,
     "technicalReview": "pending",
-    "published": ["tr", "en"],
+    "published": [
+      "tr",
+      "en"
+    ],
     "specs": [
       {
         "label": {
-          "tr": "Hacim",
-          "en": "Volume"
+          "en": "Tank volume",
+          "tr": "Tank hacmi"
         },
-        "value": "1 - 10 m³"
+        "value": "1–10 m³"
       },
       {
         "label": {
-          "tr": "Tip",
-          "en": "Type"
+          "en": "Orientation",
+          "tr": "Yerleşim yönü"
         },
-        "value": "HORIZONTAL, VERTICAL"
+        "value": "Horizontal or vertical"
       },
       {
         "label": {
-          "tr": "Kurulum",
-          "en": "Installation"
+          "en": "Installation",
+          "tr": "Kurulum"
         },
-        "value": "UNDERGROUND, ABOVEGROUND"
+        "value": "Above ground or underground"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen malzeme",
-          "en": "Listed material"
+          "en": "Listed materials",
+          "tr": "Listelenen malzemeler"
         },
-        "value": "P335GH/NH, ASTM 516GR 70"
+        "value": "ASTM A516 Grade 70, P335GH/NH (grade designation to confirm)"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen tasarım kodları",
-          "en": "Listed design codes"
+          "en": "Design code options",
+          "tr": "Tasarım kodu seçenekleri"
         },
-        "value": "AD2000, 13445, ASME"
+        "value": "AD 2000, EN 13445, ASME"
       }
     ],
     "images": [
       {
-        "src": "/images/products/lpg/lpg-domestic-tank-1.webp",
+        "src": "/images/products/lpg/catalogue/lpg-domestic-tank-6.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG küçük hacimli depolama tankı — görünüm 1",
-          "en": "Reference photograph: LPG domestic tank — view 1"
+          "tr": "Atölyede sıralanmış yatay LPG tankları",
+          "en": "Horizontal domestic LPG tanks lined up in the workshop"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        },
+        "label": {
+          "tr": "Atölyede tank sırası",
+          "en": "Domestic tanks in the workshop"
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-domestic-tank-2.webp",
+        "src": "/images/products/lpg/catalogue/lpg-domestic-tank-1.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG küçük hacimli depolama tankı — görünüm 2",
-          "en": "Reference photograph: LPG domestic tank — view 2"
+          "tr": "LPG küçük hacimli depolama tankı — görünüm 1",
+          "en": "LPG domestic tank — view 1"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-domestic-tank-3.webp",
+        "src": "/images/products/lpg/catalogue/lpg-domestic-tank-2.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG küçük hacimli depolama tankı — görünüm 3",
-          "en": "Reference photograph: LPG domestic tank — view 3"
+          "tr": "LPG küçük hacimli depolama tankı — görünüm 2",
+          "en": "LPG domestic tank — view 2"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-domestic-tank-4.webp",
+        "src": "/images/products/lpg/catalogue/lpg-domestic-tank-3.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG küçük hacimli depolama tankı — görünüm 4",
-          "en": "Reference photograph: LPG domestic tank — view 4"
+          "tr": "LPG küçük hacimli depolama tankı — görünüm 3",
+          "en": "LPG domestic tank — view 3"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-domestic-tank-5.webp",
+        "src": "/images/products/lpg/catalogue/lpg-domestic-tank-4.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG küçük hacimli depolama tankı — görünüm 5",
-          "en": "Reference photograph: LPG domestic tank — view 5"
+          "tr": "LPG küçük hacimli depolama tankı — görünüm 4",
+          "en": "LPG domestic tank — view 4"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-domestic-tank-6.webp",
+        "src": "/images/products/lpg/catalogue/lpg-domestic-tank-5.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG küçük hacimli depolama tankı — görünüm 6",
-          "en": "Reference photograph: LPG domestic tank — view 6"
+          "tr": "LPG küçük hacimli depolama tankı — görünüm 5",
+          "en": "LPG domestic tank — view 5"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-domestic-tank-7.webp",
+        "src": "/images/products/lpg/catalogue/lpg-domestic-tank-7.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG küçük hacimli depolama tankı — görünüm 7",
-          "en": "Reference photograph: LPG domestic tank — view 7"
+          "tr": "LPG küçük hacimli depolama tankı — görünüm 7",
+          "en": "LPG domestic tank — view 7"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-domestic-tank-8.webp",
+        "src": "/images/products/lpg/catalogue/lpg-domestic-tank-8-clean.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG küçük hacimli depolama tankı — görünüm 8",
-          "en": "Reference photograph: LPG domestic tank — view 8"
+          "tr": "LPG küçük hacimli depolama tankı — görünüm 8",
+          "en": "LPG domestic tank — view 8"
         },
-        "illustrative": false,
+        "illustrative": true,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-domestic-tank-9.webp",
+        "src": "/images/products/lpg/catalogue/lpg-domestic-tank-11.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG küçük hacimli depolama tankı — görünüm 9",
-          "en": "Reference photograph: LPG domestic tank — view 9"
+          "tr": "LPG küçük hacimli depolama tankı — görünüm 11",
+          "en": "LPG domestic tank — view 11"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-domestic-tank-10.webp",
+        "src": "/images/products/lpg/catalogue/lpg-domestic-tank-12.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG küçük hacimli depolama tankı — görünüm 10",
-          "en": "Reference photograph: LPG domestic tank — view 10"
+          "tr": "LPG küçük hacimli depolama tankı — görünüm 12",
+          "en": "LPG domestic tank — view 12"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-domestic-tank-11.webp",
+        "src": "/images/products/lpg/catalogue/lpg-domestic-tank-13.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG küçük hacimli depolama tankı — görünüm 11",
-          "en": "Reference photograph: LPG domestic tank — view 11"
+          "tr": "LPG küçük hacimli depolama tankı — görünüm 13",
+          "en": "LPG domestic tank — view 13"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-domestic-tank-12.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG küçük hacimli depolama tankı — görünüm 12",
-          "en": "Reference photograph: LPG domestic tank — view 12"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-domestic-tank-13.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG küçük hacimli depolama tankı — görünüm 13",
-          "en": "Reference photograph: LPG domestic tank — view 13"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1200,
+          "height": 800
+        }
       }
     ],
     "catalogueOrder": 6
@@ -1812,95 +2711,552 @@
       "tr": "Referans tablosunda dikey yerleşim ve 1–10 m³ tank hacmi belirtilir. Bu hacim doğrulanmış bir buharlaştırma kapasitesi değildir. Seçim öncesinde debi, enerji kaynağı, malzeme ve proje belgelerini satış ekibiyle teyit edin."
     },
     "applications": {
-      "tr": ["LPG buharlaştırma projesi", "Uygulamaya uygun kapasite değerlendirmesi"],
-      "en": ["LPG vaporisation project", "Application-specific capacity review"]
+      "tr": [
+        "LPG buharlaştırma projesi",
+        "Uygulamaya uygun kapasite değerlendirmesi"
+      ],
+      "en": [
+        "LPG vaporisation project",
+        "Application-specific capacity review"
+      ]
     },
     "source": "Technical reference retained privately; configuration, supply and image reuse require confirmation.",
     "sample": true,
     "technicalReview": "pending",
-    "published": ["tr", "en"],
+    "published": [
+      "tr",
+      "en"
+    ],
     "specs": [
       {
         "label": {
-          "en": "Source-listed volume — technical review pending",
-          "tr": "Referansta belirtilen hacim — teknik inceleme bekliyor"
+          "en": "Listed vessel volume",
+          "tr": "Belirtilen kap hacmi"
         },
-        "value": "1 - 10 m³"
+        "value": "1–10 m³"
       },
       {
         "label": {
-          "tr": "Tip",
-          "en": "Type"
+          "en": "Orientation",
+          "tr": "Yerleşim yönü"
         },
-        "value": "VERTICAL"
+        "value": "Vertical"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen malzeme",
-          "en": "Listed material"
+          "en": "Listed materials",
+          "tr": "Listelenen malzemeler"
         },
-        "value": "P335GH/NH, ASTM 516GR 70"
+        "value": "ASTM A516 Grade 70, P335GH/NH (grade designation to confirm)"
       },
       {
         "label": {
-          "tr": "Kaynakta listelenen tasarım kodları",
-          "en": "Listed design codes"
+          "en": "Design code options",
+          "tr": "Tasarım kodu seçenekleri"
         },
-        "value": "AD2000, 13445, ASME"
+        "value": "AD 2000, EN 13445, ASME"
       }
     ],
     "images": [
       {
-        "src": "/images/products/lpg/lpg-vaporiser-1.webp",
+        "src": "/images/products/lpg/lpg-vaporiser-gallery-workshop-row.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG buharlaştırıcı — görünüm 1",
-          "en": "Reference photograph: LPG vaporiser — view 1"
+          "tr": "Sıralanmış mavi LPG buharlaştırıcıları",
+          "en": "Row of blue LPG vaporisers"
         },
-        "illustrative": false,
+        "label": {
+          "en": "Wide workshop view",
+          "tr": "Geniş atölye görünümü"
+        },
+        "illustrative": true,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1536,
+          "height": 1024
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-vaporiser-2.webp",
+        "src": "/images/products/lpg/lpg-vaporiser-gallery-vessel-detail.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG buharlaştırıcı — görünüm 2",
-          "en": "Reference photograph: LPG vaporiser — view 2"
+          "tr": "LPG buharlaştırıcılarının kapları ve bağlantı ağızları",
+          "en": "Close view of LPG vaporiser vessels and ports"
         },
-        "illustrative": false,
+        "label": {
+          "en": "Vessel and port detail",
+          "tr": "Kap ve bağlantı ağzı detayı"
+        },
+        "illustrative": true,
         "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1536,
+          "height": 1024
+        }
       },
       {
-        "src": "/images/products/lpg/lpg-vaporiser-3.webp",
+        "src": "/images/products/lpg/lpg-vaporiser-gallery-level-indicator.webp",
         "alt": {
-          "tr": "Referans fotoğraf: LPG buharlaştırıcı — görünüm 3",
-          "en": "Reference photograph: LPG vaporiser — view 3"
+          "tr": "Mavi LPG buharlaştırıcısı üzerindeki seviye göstergesi",
+          "en": "Level indicator on a blue LPG vaporiser vessel"
         },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-vaporiser-4.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG buharlaştırıcı — görünüm 4",
-          "en": "Reference photograph: LPG vaporiser — view 4"
+        "label": {
+          "en": "Level indicator detail",
+          "tr": "Seviye göstergesi detayı"
         },
-        "illustrative": false,
+        "illustrative": true,
         "placeholder": false,
-        "rightsStatus": "pending"
-      },
-      {
-        "src": "/images/products/lpg/lpg-vaporiser-5.webp",
-        "alt": {
-          "tr": "Referans fotoğraf: LPG buharlaştırıcı — görünüm 5",
-          "en": "Reference photograph: LPG vaporiser — view 5"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "pending"
+        "rightsStatus": "pending",
+        "dimensions": {
+          "width": 1536,
+          "height": 1024
+        }
       }
     ],
     "catalogueOrder": 7
+  },
+  {
+    "id": "bnb-102-diesel",
+    "slug": {
+      "en": "bnb-102-diesel",
+      "tr": "bnb-102-diesel"
+    },
+    "name": {
+      "en": "BNB-102-D diesel compressor",
+      "tr": "BNB-102-D dizel kompresör"
+    },
+    "model": "BNB-102-D",
+    "categoryId": "compressors",
+    "kind": "new",
+    "status": "available",
+    "summary": {
+      "en": "Diesel-driven compressor.",
+      "tr": "Dizel tahrikli kompresör."
+    },
+    "description": {
+      "en": "For a BNB-102 diesel quote, share the application, required air delivery and working pressure.",
+      "tr": "BNB-102 dizel kompresör teklifi için uygulama alanını, gereken hava debisini ve çalışma basıncını belirtin."
+    },
+    "applications": {
+      "en": [
+        "Application and operating conditions",
+        "Required air delivery and pressure"
+      ],
+      "tr": [
+        "Uygulama ve çalışma koşulları",
+        "Gerekli hava debisi ve basınç"
+      ]
+    },
+    "specs": [
+      {
+        "label": {
+          "en": "Drive",
+          "tr": "Tahrik"
+        },
+        "value": "Diesel"
+      },
+      {
+        "label": {
+          "en": "Listed flow rate",
+          "tr": "Belirtilen debi"
+        },
+        "value": "10,200 L/min"
+      },
+      {
+        "label": {
+          "en": "Operating pressure",
+          "tr": "Çalışma basıncı"
+        },
+        "value": "2 bar"
+      },
+      {
+        "label": {
+          "en": "Test pressure",
+          "tr": "Test basıncı"
+        },
+        "value": "3 bar"
+      },
+      {
+        "label": {
+          "en": "Motor speed",
+          "tr": "Motor devri"
+        },
+        "value": "1,500 rpm"
+      },
+      {
+        "label": {
+          "en": "Piston diameters",
+          "tr": "Piston çapları"
+        },
+        "value": "2 × 220 mm"
+      },
+      {
+        "label": {
+          "en": "Weight",
+          "tr": "Ağırlık"
+        },
+        "value": "740 kg"
+      },
+      {
+        "label": {
+          "en": "Overall dimensions (L × W × H)",
+          "tr": "Dış ölçüler (U × G × Y)"
+        },
+        "value": "2,000 × 1,000 × 1,000 mm"
+      },
+      {
+        "label": {
+          "en": "Skid dimensions (L × W)",
+          "tr": "Şase ölçüleri (U × G)"
+        },
+        "value": "1,500 × 540 mm"
+      },
+      {
+        "label": {
+          "en": "Mounting hole centres (L × W)",
+          "tr": "Montaj delik eksen aralıkları (U × G)"
+        },
+        "value": "1,010 × 505 mm"
+      },
+      {
+        "label": {
+          "en": "First mounting hole offset from rail end",
+          "tr": "İlk montaj deliğinin ray ucuna uzaklığı"
+        },
+        "value": "90 mm"
+      }
+    ],
+    "images": [
+      {
+        "src": "/images/products/catalogue/bnb-102-d-cover.webp",
+        "alt": {
+          "en": "BNB 102-D diesel compressor, front three-quarter view",
+          "tr": "BNB 102-D dizel kompresör, önden çapraz görünüm"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-102-d-square-frame-front.webp",
+        "alt": {
+          "en": "Front view of the square frame and fan guard",
+          "tr": "Kare şase ve fan korumasının önden görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-102-d-square-frame-angle.webp",
+        "alt": {
+          "en": "Three-quarter view of the square frame and diesel engine",
+          "tr": "Kare şase ve dizel motorun çapraz görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-102-d-side.webp",
+        "alt": {
+          "en": "Side profile showing the compressor, engine and fuel tank",
+          "tr": "Kompresör, motor ve yakıt deposunun yandan görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-102-d-engine-angle.webp",
+        "alt": {
+          "en": "Engine-side view with the cooling fan and fuel tank",
+          "tr": "Soğutma fanı ve yakıt deposunun motor tarafından görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-102-d-rear.webp",
+        "alt": {
+          "en": "Rear view of the cooling fan and diesel tank",
+          "tr": "Soğutma fanı ve dizel deposunun arkadan görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-102-d-curved-guard-front.webp",
+        "alt": {
+          "en": "Front view of the curved guard and pressure gauge",
+          "tr": "Kavisli koruma ve basınç göstergesinin önden görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-102-d-engine-detail.webp",
+        "alt": {
+          "en": "Close three-quarter view of the engine and fuel tank",
+          "tr": "Motor ve yakıt deposunun yakından çapraz görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      }
+    ],
+    "source": "Supplier model specifications and dimension drawings. Flow rate is as listed; measurement conditions are not specified.",
+    "sample": true,
+    "published": [
+      "en"
+    ],
+    "technicalReview": "pending",
+    "catalogueOrder": 1001
+  },
+  {
+    "id": "bnb-102-electric",
+    "slug": {
+      "en": "bnb-102-electric",
+      "tr": "bnb-102-electric"
+    },
+    "name": {
+      "en": "BNB-102-E electric compressor",
+      "tr": "BNB-102-E elektrikli kompresör"
+    },
+    "model": "BNB-102-E",
+    "categoryId": "compressors",
+    "kind": "new",
+    "status": "available",
+    "summary": {
+      "en": "Electric-drive compressor.",
+      "tr": "Elektrik tahrikli kompresör."
+    },
+    "description": {
+      "en": "For a BNB-102 electric quote, share the required air delivery, working pressure and available power supply.",
+      "tr": "BNB-102 elektrikli kompresör teklifi için gereken hava debisini, çalışma basıncını ve mevcut elektrik beslemesini belirtin."
+    },
+    "applications": {
+      "en": [
+        "Application and operating conditions",
+        "Required air delivery and pressure"
+      ],
+      "tr": [
+        "Uygulama ve çalışma koşulları",
+        "Gerekli hava debisi ve basınç"
+      ]
+    },
+    "specs": [
+      {
+        "label": {
+          "en": "Drive",
+          "tr": "Tahrik"
+        },
+        "value": "Electric"
+      },
+      {
+        "label": {
+          "en": "Listed flow rate",
+          "tr": "Belirtilen debi"
+        },
+        "value": "10,200 L/min"
+      },
+      {
+        "label": {
+          "en": "Operating pressure",
+          "tr": "Çalışma basıncı"
+        },
+        "value": "2 bar"
+      },
+      {
+        "label": {
+          "en": "Test pressure",
+          "tr": "Test basıncı"
+        },
+        "value": "3 bar"
+      },
+      {
+        "label": {
+          "en": "Motor power",
+          "tr": "Motor gücü"
+        },
+        "value": "22 kW (30 hp)"
+      },
+      {
+        "label": {
+          "en": "Motor speed",
+          "tr": "Motor devri"
+        },
+        "value": "1,500 rpm"
+      },
+      {
+        "label": {
+          "en": "Piston diameters",
+          "tr": "Piston çapları"
+        },
+        "value": "2 × 220 mm"
+      },
+      {
+        "label": {
+          "en": "Weight",
+          "tr": "Ağırlık"
+        },
+        "value": "540 kg"
+      },
+      {
+        "label": {
+          "en": "Overall dimensions (L × W × H)",
+          "tr": "Dış ölçüler (U × G × Y)"
+        },
+        "value": "1,550 × 1,000 × 900 mm"
+      },
+      {
+        "label": {
+          "en": "Skid dimensions (L × W)",
+          "tr": "Şase ölçüleri (U × G)"
+        },
+        "value": "1,200 × 540 mm"
+      },
+      {
+        "label": {
+          "en": "Mounting hole centres (L × W)",
+          "tr": "Montaj delik eksen aralıkları (U × G)"
+        },
+        "value": "1,010 × 505 mm"
+      },
+      {
+        "label": {
+          "en": "First mounting hole offset from rail end",
+          "tr": "İlk montaj deliğinin ray ucuna uzaklığı"
+        },
+        "value": "90 mm"
+      }
+    ],
+    "images": [
+      {
+        "src": "/images/products/catalogue/bnb-102-e-cover.webp",
+        "alt": {
+          "en": "BNB 102-E electric compressor, front three-quarter view",
+          "tr": "BNB 102-E elektrikli kompresör, önden çapraz görünüm"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-102-e-front.webp",
+        "alt": {
+          "en": "Front frame, fan guard and pressure gauge",
+          "tr": "Ön şase, fan koruması ve basınç göstergesi"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-102-e-frame-angle.webp",
+        "alt": {
+          "en": "Three-quarter view of the square front frame",
+          "tr": "Kare ön şasenin çapraz görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-102-e-side.webp",
+        "alt": {
+          "en": "Side profile showing the electric motor",
+          "tr": "Elektrik motorunun yandan görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-102-e-motor-angle.webp",
+        "alt": {
+          "en": "Three-quarter view from the motor end",
+          "tr": "Motor tarafından çapraz görünüm"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-102-e-rear.webp",
+        "alt": {
+          "en": "Rear view of the motor grille and cylinder heads",
+          "tr": "Motor ızgarası ve silindir kafalarının arkadan görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      },
+      {
+        "src": "/images/products/catalogue/bnb-102-e-front-detail.webp",
+        "alt": {
+          "en": "Front three-quarter detail of the compressor heads and guard",
+          "tr": "Kompresör kafaları ve korumanın önden çapraz görünümü"
+        },
+        "dimensions": {
+          "width": 1448,
+          "height": 1086
+        },
+        "illustrative": true,
+        "rightsStatus": "pending"
+      }
+    ],
+    "source": "Supplier model specifications and dimension drawings. Flow rate is as listed; measurement conditions are not specified.",
+    "sample": true,
+    "published": [
+      "en"
+    ],
+    "technicalReview": "pending",
+    "catalogueOrder": 1002
   }
 ]

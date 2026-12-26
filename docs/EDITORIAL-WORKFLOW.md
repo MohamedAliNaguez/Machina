@@ -1,5 +1,7 @@
 # TECHNICSAN content and launch workflow
 
+Use the [website content standard](BRAND-CONTENT.md) for English brand copy, product positioning and technical claims.
+
 ## Edit the focused catalogue
 
 **Sanity is now the primary editor.** Use https://technicsan-content.sanity.studio/ for products, guides, the five families and company settings. Follow [SANITY-EDITOR.md](SANITY-EDITOR.md). The local JSON files below remain recovery/seed snapshots, not a bidirectional mirror of subsequent CMS edits. Website deployment remains manual; the current public review website is excluded from indexing.

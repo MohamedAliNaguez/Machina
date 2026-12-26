@@ -1,4 +1,20 @@
 export {};
+const familyPicker = document.querySelector<HTMLDetailsElement>('.product-family-picker');
+if (familyPicker) {
+  familyPicker.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !familyPicker.open) return;
+    event.preventDefault();
+    familyPicker.open = false;
+    familyPicker.querySelector('summary')?.focus();
+  });
+  function closeOutside(event: Event) {
+    if (familyPicker?.open && event.target instanceof Node && !familyPicker.contains(event.target)) {
+      familyPicker.open = false;
+    }
+  }
+  document.addEventListener('click', closeOutside);
+  document.addEventListener('focusin', closeOutside);
+}
 const navigation = document.querySelector<HTMLElement>('.product-section-nav');
 if (navigation) {
   const links = [...navigation.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
@@ -23,9 +39,10 @@ if (navigation) {
       else link.removeAttribute('aria-current');
     });
     if (bar && quote) {
+      const bounds = quote.getBoundingClientRect();
       const show =
         mobile.matches &&
-        quote.getBoundingClientRect().bottom < offset &&
+        (bounds.bottom < offset || bounds.top >= window.innerHeight) &&
         !document.querySelector('dialog[open]');
       bar.hidden = !show;
       document.body.classList.toggle('has-mobile-quote', show);

@@ -9,7 +9,9 @@ interface Props {
   alt: string;
   locale: Locale;
   placeholder?: boolean;
+  dimensions?: { width: number; height: number };
   priority?: boolean;
+  fetchPriority?: 'high' | 'low';
   sizes?: string;
   class?: string;
 }
@@ -19,7 +21,9 @@ const {
   alt,
   locale,
   placeholder = false,
+  dimensions,
   priority = false,
+  fetchPriority = priority ? 'high' : 'auto',
   sizes = '(max-width: 900px) 90vw, 60vw',
   class: className,
 } = Astro.props;
@@ -29,14 +33,14 @@ const {
   <img
     id={id}
     src={withBase(productImageUrl(src, 960))}
-    srcset={productImageSrcset(src)}
+    srcset={productImageSrcset(withBase(src), dimensions?.width)}
     sizes={sizes}
     alt={alt}
-    width="900"
-    height="560"
+    width={dimensions?.width ?? 900}
+    height={dimensions?.height ?? 560}
     loading={priority ? 'eager' : 'lazy'}
     decoding="async"
-    fetchpriority={priority ? 'high' : 'auto'}
+    fetchpriority={fetchPriority}
   />
   <span class="photography-pending" hidden={!placeholder}>
     {l(locale, 'Ürün fotoğrafı eklenecek', 'Product photography pending')}

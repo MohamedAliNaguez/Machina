@@ -7,6 +7,7 @@ if (artwork) {
   const loader = document.querySelector<HTMLElement>('[data-site-loader]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const contrast = matchMedia('(forced-colors: active)');
+  const mobile = matchMedia('(max-width: 760px)');
   const animations = new Set<Animation>();
   let played = false;
   let ready = false;
@@ -16,7 +17,7 @@ if (artwork) {
   let introExpired = false;
 
   function enabled() {
-    return !reduced.matches && !contrast.matches;
+    return !mobile.matches && !reduced.matches && !contrast.matches;
   }
   function stop() {
     run++;
@@ -147,6 +148,7 @@ if (artwork) {
   }
   reduced.addEventListener('change', preferenceChanged);
   contrast.addEventListener('change', preferenceChanged);
+  mobile.addEventListener('change', preferenceChanged);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       stop();

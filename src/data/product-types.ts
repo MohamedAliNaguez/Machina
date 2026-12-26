@@ -2,7 +2,7 @@ import type { Category, Localized } from '../lib/types';
 
 const t = <T>(tr: T, en: T): Localized<T> => ({ tr, en });
 
-// The five approved product families, in the owner's requested order.
+// Catalogue families in display order.
 export const productTypes: Category[] = [
   {
     id: 'cement-bulker',
@@ -118,6 +118,17 @@ export const productTypes: Category[] = [
         'Installation space and site layout',
       ],
     ),
+  },
+  {
+    id: 'fuel-tankers-and-storage',
+    slug: t('akaryakit-tankerleri-ve-depolama', 'fuel-tankers-and-storage'),
+    name: t('Akaryakıt tankerleri ve depolama tankları', 'Fuel Tankers & Storage Tanks'),
+    description: t(
+      'Akaryakıt tankerleri, tek cidarlı ve çift cidarlı depolama tankları',
+      'Compare fuel tanker trailers and single-wall and double-wall fuel storage tanks for bulk fuel transport and on-site storage.',
+    ),
+    icon: 'fuel-tankers-and-storage',
+    published: ['en'],
   },
 ];
 

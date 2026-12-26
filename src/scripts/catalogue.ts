@@ -11,6 +11,7 @@ export function initCatalogue() {
   const fold = (value: string) =>
     value
       .toLocaleLowerCase(tr ? 'tr-TR' : 'en-GB')
+      .replace(tr ? /(?<=\d)\.(?=\d{3}\b)/g : /(?<=\d),(?=\d{3}\b)/g, '')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/ı/g, 'i');
@@ -43,6 +44,7 @@ export function initCatalogue() {
       current.textContent = categories.length
         ? `${categories.length} ${tr ? 'ürün grubu seçildi' : 'product types selected'}`
         : root!.dataset.fixedCategoryName || (tr ? 'Tüm ürünler' : 'All products');
+    root!.querySelector<HTMLButtonElement>('.filter-reset')!.hidden = !query && !categories.length;
     clear.hidden = !search.value;
     if (persist) {
       const params = new URLSearchParams();

@@ -6,54 +6,74 @@ import PressureWordmark from './PressureWordmark.astro';
 import FamilyIllustration from './FamilyIllustration.astro';
 import '../styles/home-refined.css';
 import { getContent } from '../lib/content';
-import { labels, l, url, otherLocale } from '../lib/i18n';
+import { labels, l, url } from '../lib/i18n';
 import type { Locale } from '../lib/types';
 import brand from '../data/brand.json';
+import { fuelCategoryId } from '../data/fuel-products';
+import { desktopPressureArtwork, mobilePressureArtwork, pressureArtworkSizes } from '../lib/pressure-artwork';
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
 const { categories: allCategories, articles, machines } = await getContent();
-const categories = allCategories.filter((c) => (c.published ?? ['en', 'tr']).includes(locale));
+const familyOrder = new Map([
+  ['cement-bulker', 0],
+  ['compressors', 1],
+  ['silos', 2],
+  ['mixers', 3],
+  ['lpg-catalog', 4],
+  [fuelCategoryId, 5],
+]);
+const categories = allCategories
+  .filter((category) => (category.published ?? ['en', 'tr']).includes(locale))
+  .sort(
+    (a, b) => (familyOrder.get(a.id) ?? familyOrder.size) - (familyOrder.get(b.id) ?? familyOrder.size),
+  );
 // Existing catalogue assets selected for how they read at card size.
 const coverAssets: Record<string, readonly string[]> = {
+  compressors: ['bnb-72-e-workshop.webp'],
   silos: ['6775d2244cbb5c5818d550616c1d85723b8a56c9-1448x1086.webp'],
 };
 const publishedMachines = machines.filter((machine) => machine.published.includes(locale));
 const publishedImages = publishedMachines.flatMap((machine) => machine.images);
 const families = categories.map((category) => {
-  if (category.id === 'compressors') return { category, textOnly: true };
   const cover = publishedImages.find((image) =>
     coverAssets[category.id]?.includes(image.src.split('/').at(-1) || ''),
   );
   const image =
-    cover ??
+    (cover && category.id === 'compressors'
+      ? { src: '/images/products/bnb-72-e-open-yard-cover.webp', dimensions: { width: 960, height: 720 } }
+      : cover) ??
     publishedMachines
       .filter((machine) => machine.categoryId === category.id)
       .flatMap((machine) => machine.images)
       .find((image) => !image.placeholder);
-  const note =
-    !image || image.illustrative
-      ? l(locale, 'Temsili görsel', 'Illustration')
-      : image.rightsStatus === 'pending'
-        ? l(locale, 'Referans görsel', 'Reference image')
-        : undefined;
-  return { category, image, note };
+  const imageSrc = image?.src;
+  const textOnly = category.id === fuelCategoryId && !imageSrc;
+  return { category, imageSrc, dimensions: image?.dimensions, textOnly };
 });
+const familyImageSizes =
+  '(max-width: 300px) 90vw, (max-width: 520px) calc(45vw - 7px), ' +
+  '(max-width: 760px) calc(45vw - 10px), (max-width: 1280px) calc(30vw - 13px), ' +
+  (families.length > 5 ? 'min(calc(15vw - 16px), 205px)' : 'min(calc(18vw - 15px), 249px)');
 const copy = labels(locale);
 ---
 
 <Layout
   locale={locale}
   appearance="theatre"
+  desktopIntroOnly
   title={l(locale, 'Endüstriyel Ekipman Kataloğu', 'Industrial Equipment Catalogue')}
   description={l(
     locale,
     'TECHNICSAN: çimento silobası, LPG kataloğu, kompresörler, mikserler ve silolar. Ürün gruplarını keşfedin ve ihtiyaçlarınızı paylaşın.',
-    'TECHNICSAN: Cement bulker, LPG catalog, Compressors, Mixers and Silos. Explore our five product types and discuss your requirements.',
+    'Explore TECHNICSAN equipment for bulk transport, fuel storage, mixing, compressed air and cement storage.',
   )}
-  alternate={url(otherLocale(locale))}
 >
+  <Fragment slot="head">
+    <link rel="preload" as="image" media="(520px < width <= 760px)" imagesrcset={mobilePressureArtwork} imagesizes={pressureArtworkSizes} fetchpriority="high" />
+    <link rel="preload" as="image" media="(width > 760px)" imagesrcset={desktopPressureArtwork} imagesizes={pressureArtworkSizes} fetchpriority="high" />
+  </Fragment>
   <div class="home-refined">
     <section class="pressure-hero" aria-labelledby="pressure-title">
       <div class="container pressure-hero-inner">
@@ -62,24 +82,24 @@ const copy = labels(locale);
           <PressureWordmark />
         </div>
         <div class="pressure-hero-copy">
-          <h1 id="pressure-title" class="pressure-signature" lang="en">
+          <p class="pressure-signature" lang="en">
             <span class="brand-slogan-part">{brand.sloganLines[0]}</span>{' '}
             <span class="brand-slogan-part">{brand.sloganLines[1]}</span>
-          </h1>
-          <p class="pressure-hero-description">
+          </p>
+          <h1 id="pressure-title" class="pressure-hero-description">
             {l(
               locale,
               'Dökme malzeme taşımacılığı, depolama, karıştırma ve basınçlı hava ekipmanları.',
-              'Equipment for bulk transport, storage, mixing and compressed air.',
+              'Industrial equipment for bulk transport, storage, concrete mixing and pneumatic unloading',
             )}
-          </p>
+          </h1>
           <div class="pressure-actions">
             <a class="button button-accent" href="#product-types-heading">
               {copy.explore}
               <span aria-hidden="true">↓</span>
             </a>
             <a class="text-link" href={url(locale, 'contact')}>
-              {l(locale, 'Projenizi görüşelim', 'Discuss your project')}
+              {l(locale, 'Projenizi görüşelim', 'Request a quote')}
             </a>
           </div>
         </div>
@@ -96,39 +116,33 @@ const copy = labels(locale);
           {l(locale, 'Tüm ürünleri inceleyin', 'View all products')}
         </a>
       </div>
-      <div class="pressure-family-grid">
-        {families.map(({ category, image, note, textOnly }) => (
+      <div class:list={['pressure-family-grid', { 'pressure-family-grid-expanded': families.length > 5 }]}>
+        {families.map(({ category, imageSrc, dimensions, textOnly }) => (
           <a
-            class:list={['pressure-family', { 'home-family-text': textOnly }]}
+            class:list={['pressure-family', { 'pressure-family-text-only': textOnly }]}
             data-family={category.id}
             href={url(locale, 'categories', category.slug[locale])}
-            aria-labelledby={`home-family-${category.id}`}
-            aria-describedby={note ? `home-family-${category.id}-note` : undefined}
+            aria-labelledby={textOnly ? undefined : `home-family-${category.id}`}
           >
-            {!textOnly && (
-              <div class:list={['home-family-visual', { 'home-family-visual-drawing': !image }]}>
-                {image ? (
-                  <ProductVisual
-                    sizes="(max-width: 760px) 45vw, (max-width: 1120px) 30vw, (max-width: 1467px) 18vw, 255px"
-                    src={image.src}
-                    alt=""
-                    locale={locale}
-                  />
-                ) : (
-                  <FamilyIllustration family={category.id} />
-                )}
-                {note && (
-                  <span class="home-visual-caption" id={`home-family-${category.id}-note`}>
-                    {note}
-                  </span>
-                )}
-              </div>
-            )}
+            {!textOnly && <div class:list={['home-family-visual', { 'home-family-visual-drawing': !imageSrc }]}>
+              {imageSrc ? (
+                <ProductVisual
+                  fetchPriority="low"
+                  sizes={familyImageSizes}
+                  src={imageSrc}
+                  dimensions={dimensions}
+                  alt=""
+                  locale={locale}
+                />
+              ) : (
+                <FamilyIllustration family={category.id} />
+              )}
+            </div>}
             <div class="home-family-title">
               <h3 id={`home-family-${category.id}`}>{category.name[locale]}</h3>
               <span aria-hidden="true">→</span>
-              {textOnly && <p>{category.description[locale]}</p>}
             </div>
+            {textOnly && <p class="home-family-description">{l(locale, 'Akaryakıt tankerleri ve sabit depolama tankları', 'Tanker trailers and stationary storage tanks')}</p>}
           </a>
         ))}
       </div>
@@ -161,12 +175,12 @@ const copy = labels(locale);
     <section class="pressure-contact-band">
       <div class="container">
         <div>
-          <h2>{l(locale, 'Teklif için ne paylaşmalı?', 'What to include in a quote request')}</h2>
+          <h2>{l(locale, 'Teklif için ne paylaşmalı?', 'Tell us what your operation needs')}</h2>
           <p>
             {l(
               locale,
               'Kullanım amacını, hedef kapasiteyi ve ekipmanın kullanılacağı ülkeyi belirtin.',
-              'Include what the equipment will be used for, your target capacity, and the destination country.',
+              'Share your application, target capacity and delivery destination. If you have a chassis or site drawing, mention it in your enquiry.',
             )}
           </p>
         </div>

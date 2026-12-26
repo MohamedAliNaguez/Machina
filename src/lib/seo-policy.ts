@@ -1,8 +1,36 @@
 import { sectionComplete } from './guides';
-import type { Article, Category, Content, Locale, Machine, SeoFields } from './types';
+import type {
+  Article,
+  Category,
+  Content,
+  EnquiryLocale,
+  Locale,
+  Machine,
+  SeoFields,
+} from './types';
 const text = (value: unknown): value is string => typeof value === 'string' && !!value.trim();
 const date = (value: unknown) =>
   text(value) && Number.isFinite(Date.parse(value)) && Date.parse(value) <= Date.now();
+
+export function isSupplierProductCandidate(id: string): boolean {
+  return id === 'v-type-silobas' || id === 'bnb-72-e';
+}
+
+export function isBrandGuideCandidate(id: string): boolean {
+  return id === 'guide-cement-bulker-unloading';
+}
+
+export function hasReviewedSupplierProduct(product: Machine): boolean {
+  return isSupplierProductCandidate(product.id) && !product.sample &&
+    product.modelVerified === true && product.technicalReview === 'approved';
+}
+
+export function supplierProductSearchIssues(product: Machine): string[] {
+  return [
+    product.supplierSearchApproved !== true && 'Record the owner’s approval for this supplier product in English search',
+    product.modelVerified !== true && 'Verify the exact model or configuration offered by TECHNICSAN',
+  ].filter(Boolean) as string[];
+}
 /** A factual brand/contact presence does not certify legal identity or manufacturing claims. */
 export function brandSearchIssues(content: Content): string[] {
   const s = content.settings;
@@ -27,12 +55,20 @@ export function companySearchIssues(content: Content): string[] {
     !s.privacyReviewed && 'Complete the company privacy review',
   ].filter(Boolean) as string[];
 }
-export function seoIssues(seo: SeoFields | undefined, locale: Locale): string[] {
+export function seoIssues(seo: SeoFields | undefined, locale: EnquiryLocale): string[] {
   return [
     seo?.seoApproval?.[locale] !== 'approved' && `Approve SEO for ${locale}`,
     !text(seo?.seoTitle?.[locale]) && `Add the ${locale} SEO title`,
     !text(seo?.seoDescription?.[locale]) && `Add the ${locale} SEO description`,
   ].filter(Boolean) as string[];
+}
+export function frenchReleaseIssues(settings: Content['settings']): string[] {
+  return [
+    ...(settings.frenchReleaseReviewed ? [] : ['Review French Home, Contact and the enquiry flow']),
+    ...(['home', 'contact'] as const).flatMap((page) =>
+      seoIssues(settings.pageSeo?.[page], 'fr').map((issue) => `${page}: ${issue}`),
+    ),
+  ];
 }
 export function productSearchIssues(machine: Machine, locale: Locale): string[] {
   return [

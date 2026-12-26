@@ -4,6 +4,21 @@ import { readFileSync } from 'node:fs';
 export function createLocalDatabase(path = ':memory:') {
   const sqlite = new DatabaseSync(path);
   sqlite.exec(readFileSync(new URL('../migrations/0001_enquiries.sql', import.meta.url), 'utf8'));
+  sqlite.exec('BEGIN IMMEDIATE');
+  try {
+    const version = sqlite.prepare('PRAGMA user_version').get()?.user_version;
+    if (version === 0) {
+      sqlite.exec(
+        readFileSync(new URL('../migrations/0002_french_enquiries.sql', import.meta.url), 'utf8'),
+      );
+      sqlite.exec('PRAGMA user_version = 1');
+    }
+    sqlite.exec('COMMIT');
+  } catch (error) {
+    sqlite.exec('ROLLBACK');
+    sqlite.close();
+    throw error;
+  }
   const prepare = (query: string) => {
     let values: unknown[] = [];
     const statement = {

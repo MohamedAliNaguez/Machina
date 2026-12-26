@@ -51,7 +51,7 @@ const wTypeIllustration: PreviewModel = {
       photo: 'w-type-chassis-and-hoses.webp',
       title: { en: 'Pipework and valves', tr: 'Boru hattı ve vanalar' },
       description: {
-        en: 'The side assembly illustrates the pipework, hoses and shut-off handles visible in the gallery.',
+        en: 'The side assembly shows the pipework, hoses and shut-off handles visible in the gallery.',
         tr: 'Yan grupta galeride görülen boru hattı, hortumlar ve vana kolları gösterilir.',
       },
     },

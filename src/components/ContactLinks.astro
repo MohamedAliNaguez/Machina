@@ -1,10 +1,10 @@
 ---
 import { directContactLinks, type ContactProduct } from '../lib/contact';
 import { l } from '../lib/i18n';
-import type { Locale, Settings } from '../lib/types';
+import type { EnquiryLocale, Settings } from '../lib/types';
 
 interface Props {
-  locale: Locale;
+  locale: EnquiryLocale;
   settings: Settings;
   product?: ContactProduct;
   layout?: 'inline' | 'stacked';
@@ -19,7 +19,7 @@ const links = directContactLinks(settings, locale, product);
     class="direct-contact"
     data-layout={layout}
     data-theme={theme}
-    aria-label={l(locale, 'Doğrudan iletişim', 'Direct contact')}
+    aria-label={l(locale, 'Doğrudan iletişim', 'Direct contact', 'Contact direct')}
   >
     {links.map((link) => (
       <div class="direct-contact-channel">
@@ -32,7 +32,9 @@ const links = directContactLinks(settings, locale, product);
         >
           {link.value}
           {link.channel === 'whatsapp' && (
-            <span class="sr-only">{l(locale, ' (yeni sekme)', ' (new tab)')}</span>
+            <span class="sr-only">
+              {l(locale, ' (yeni sekme)', ' (new tab)', ' (nouvel onglet)')}
+            </span>
           )}
         </a>
       </div>

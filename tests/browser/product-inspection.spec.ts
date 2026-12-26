@@ -10,12 +10,14 @@ test('photo-first product page opens the honest inspection fallback and restores
     if (/\.glb(?:\?|$)|model-viewer/.test(request.url())) modelRequests.push(request.url());
   });
   await page.goto('/en/products/v-type-silobas/');
-  await expect(page.locator('.pressure-product-gallery button')).toHaveCount(15);
+  await expect(page.getByRole('group', { name: 'Product photographs' })).toBeVisible();
   const secondPhoto = page.getByRole('button', { name: 'Side profile', exact: true });
-  const secondPhotoUrl = await secondPhoto.getAttribute('data-product-photo');
+  const secondPhotoUrl = (await secondPhoto.getAttribute('data-product-photo'))!;
+  const secondPhotoAlt = (await secondPhoto.getAttribute('data-photo-alt'))!;
   await secondPhoto.click();
-  await expect(page.locator('#product-main-image')).toHaveAttribute('src', secondPhotoUrl!);
-  await expect(page.locator('[data-product-caption]')).toContainText('side profile');
+  await expect(page.locator('#product-main-image')).toHaveAttribute('alt', secondPhotoAlt);
+  await expect(page.locator('[data-gallery-open]')).toHaveAttribute('href', secondPhotoUrl);
+  await expect(page.locator('[data-product-caption]')).toHaveText('Side profile');
   await expect(page.locator('[data-inspection-open]')).toHaveCount(0);
   await page.goto('/design/inspection/');
   const open = page.getByRole('button', { name: 'Explore in 3D', exact: true });
@@ -35,16 +37,16 @@ test('photo-first product page opens the honest inspection fallback and restores
   expect(modelRequests).toEqual([]);
 });
 
-test('mobile Turkish inspection and horizontal family filters remain accessible', async ({
-  page,
-}) => {
+test('mobile inspection and horizontal family filters remain accessible', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/tr/urunler/');
-  await page.getByRole('checkbox', { name: 'Kompresörler', exact: true }).check();
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(2);
-  await page.getByRole('button', { name: 'Tüm ürünler', exact: true }).click();
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(15);
+  await page.goto('/en/products/');
+  const initialCount = await page.locator('[data-machine-card]').count();
+  await page.getByText('Filter by family', { exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Compressors', exact: true }).check();
+  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Reset filters', exact: true }).click();
+  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(initialCount);
   await page.goto('/design/inspection-tr/');
   await page.getByRole('button', { name: '3D olarak inceleyin', exact: true }).click();
   await expect(page.locator('[data-product-inspection]')).toBeVisible();

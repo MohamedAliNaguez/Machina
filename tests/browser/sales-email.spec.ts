@@ -1,8 +1,8 @@
 import { test, expect, type Page } from '@playwright/test';
 
 // Exercise the hosted delivery mode without contacting the real sales inbox in CI.
-async function hostedForm(page: Page, language: 'en' | 'tr') {
-  const section = language === 'en' ? 'contact' : 'iletisim';
+async function hostedForm(page: Page, language: 'en' | 'fr') {
+  const section = 'contact';
   await page.route(`**/${language}/${section}/**`, async (route) => {
     const response = await route.fetch();
     const body = (await response.text())
@@ -44,7 +44,7 @@ test('hosted sales enquiries validate and submit product details without a local
   await expect(page.getByLabel('Name *')).toHaveValue('');
 });
 
-test('hosted failures preserve a Turkish phone-only enquiry and its retry reference', async ({
+test('hosted failures preserve a French phone-only enquiry and its retry reference', async ({
   page,
 }) => {
   const requests: Record<string, string>[] = [];
@@ -55,27 +55,29 @@ test('hosted failures preserve a Turkish phone-only enquiry and its retry refere
       json: requests.length === 1 ? { error: 'limit' } : { ok: true },
     });
   });
-  await hostedForm(page, 'tr');
-  await page.getByLabel('Adınız *').fill('Örnek alıcı');
-  await page.getByLabel('Ülke telefon kodu').selectOption('GB');
-  await page.getByLabel('Telefon', { exact: true }).fill('020 7946 0958');
-  await page.getByLabel('Mesajınız *').fill('Ürün seçenekleri hakkında bilgi almak istiyorum.');
-  await page.getByRole('button', { name: 'Talep gönder' }).click();
-  await expect(page.getByRole('status')).toContainText('Çok fazla deneme');
-  await expect(page.getByLabel('Adınız *')).toHaveValue('Örnek alıcı');
-  await expect(page.getByLabel('Ülke telefon kodu')).toHaveValue('GB');
-  await expect(page.getByLabel('Telefon', { exact: true })).toHaveValue('020 7946 0958');
-  await expect(page.getByLabel('Mesajınız *')).toHaveValue(
-    'Ürün seçenekleri hakkında bilgi almak istiyorum.',
+  await hostedForm(page, 'fr');
+  await page.getByLabel('Nom *').fill('Acheteur de test');
+  await page.getByLabel('Indicatif téléphonique').selectOption('GB');
+  await page.getByLabel('Téléphone', { exact: true }).fill('020 7946 0958');
+  await page
+    .getByLabel('Message *')
+    .fill('Je souhaite obtenir des renseignements sur votre catalogue.');
+  await page.getByRole('button', { name: 'Envoyer la demande' }).click();
+  await expect(page.getByRole('status')).toContainText('Trop de tentatives');
+  await expect(page.getByLabel('Nom *')).toHaveValue('Acheteur de test');
+  await expect(page.getByLabel('Indicatif téléphonique')).toHaveValue('GB');
+  await expect(page.getByLabel('Téléphone', { exact: true })).toHaveValue('020 7946 0958');
+  await expect(page.getByLabel('Message *')).toHaveValue(
+    'Je souhaite obtenir des renseignements sur votre catalogue.',
   );
-  await page.getByRole('button', { name: 'Talep gönder' }).click();
-  await expect(page.getByRole('status')).toContainText('Talebiniz kaydedildi');
+  await page.getByRole('button', { name: 'Envoyer la demande' }).click();
+  await expect(page.getByRole('status')).toContainText('Votre demande a bien été reçue');
   expect(requests).toHaveLength(2);
   expect(requests[0]).not.toHaveProperty('email');
   expect(requests[1].reference).toBe(requests[0].reference);
-  expect(requests[1].language).toBe('tr');
+  expect(requests[1].language).toBe('fr');
   expect(requests[1].phone).toBe('+442079460958');
-  await expect(page.getByLabel('Ülke telefon kodu')).toHaveValue('TR');
+  await expect(page.getByLabel('Indicatif téléphonique')).toHaveValue('FR');
 });
 
 test('pasted international numbers update the country selector without doubling the prefix on mobile', async ({

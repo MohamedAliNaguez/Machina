@@ -1,9 +1,9 @@
 ---
-import type { Locale } from '../lib/types';
+import type { EnquiryLocale } from '../lib/types';
 import { getContent } from '../lib/content';
 import { l } from '../lib/i18n';
 interface Props {
-  locale: Locale;
+  locale: EnquiryLocale;
   family?: string;
   enabled: boolean;
 }
@@ -30,7 +30,12 @@ const { machines, articles } = await getContent();
       Object.fromEntries(articles.filter((a) => !a.sample).map((a) => [a.id, a.categoryId])),
     )}
     data-products={JSON.stringify(Object.fromEntries(machines.map((m) => [m.id, m.categoryId])))}
-    aria-label={l(locale, 'İstatistik tercihleri', 'Analytics preferences')}
+    aria-label={l(
+      locale,
+      'İstatistik tercihleri',
+      'Analytics preferences',
+      'Préférences de mesure d’audience',
+    )}
   >
     <div data-consent-notice hidden>
       <p>
@@ -38,19 +43,25 @@ const { machines, articles } = await getContent();
           locale,
           'Ziyaret ve iletişim etkileşimlerini ölçmek için isteğe bağlı Google Analytics kullanımına izin verir misiniz? Form içeriğiniz istatistiklere gönderilmez.',
           'Allow optional Google Analytics to measure visits and contact interactions? Your form contents are never sent to analytics.',
+          'Autorisez-vous Google Analytics à mesurer les visites et les interactions de contact ? Le contenu du formulaire n’est jamais transmis à cet outil.',
         )}
       </p>
       <div>
         <button type="button" data-consent-accept>
-          {l(locale, 'İzin ver', 'Allow analytics')}
+          {l(locale, 'İzin ver', 'Allow analytics', 'Autoriser la mesure')}
         </button>
         <button type="button" data-consent-decline>
-          {l(locale, 'Reddet', 'Decline')}
+          {l(locale, 'Reddet', 'Decline', 'Refuser')}
         </button>
       </div>
     </div>
     <button class="measurement-settings" type="button" data-consent-settings hidden>
-      {l(locale, 'İstatistik tercihleri', 'Analytics preferences')}
+      {l(
+        locale,
+        'İstatistik tercihleri',
+        'Analytics preferences',
+        'Préférences de mesure d’audience',
+      )}
     </button>
   </aside>
 )}

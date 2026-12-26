@@ -1,0 +1,14 @@
+---
+import { l, url } from '../lib/i18n';
+import type { Category, Locale } from '../lib/types';
+interface Props { categories: Category[]; locale: Locale; current?: string }
+const { categories, locale, current } = Astro.props;
+---
+  <div class="container" style="padding-block-start: 24px">
+    <nav class="showroom-families" aria-label={l(locale, 'Ürün grupları', 'Product families')}>
+      <a class="family-chip" href={url(locale, 'machines')} aria-current={current ? undefined : 'page'}>{l(locale, 'Tüm ürünler', 'All products')}</a>
+      {categories.map((c) => (
+        <a class="family-chip" href={url(locale, 'categories', c.slug[locale])} aria-current={c.id === current ? 'page' : undefined}>{c.name[locale]}</a>
+      ))}
+    </nav>
+  </div>

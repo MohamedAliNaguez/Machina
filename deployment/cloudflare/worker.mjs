@@ -6,7 +6,7 @@ export const securityHeaders = {
   'X-Frame-Options': 'DENY',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.sanity.io; font-src 'self'; connect-src 'self' https://formspree.io https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'none'",
+    "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.sanity.io; font-src 'self'; connect-src 'self' https://formspree.io https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'none'",
 };
 
 export function createSecurityHeaders(scriptHashes = []) {
@@ -26,6 +26,7 @@ export function createSiteWorker(
   aliases = {},
   scriptHashes = [],
   availability = {},
+  retiredRoutes = {},
 ) {
   const responseHeaders = createSecurityHeaders(scriptHashes);
   const readStatus =
@@ -59,10 +60,28 @@ export function createSiteWorker(
         if (readStatus && (await readStatus()) === 'maintenance')
           return headersFor(maintenanceResponse(request));
         url.pathname = '/en/';
-        return headersFor(Response.redirect(url.href, 302));
+        return headersFor(Response.redirect(url.href, 301));
       }
       if (readStatus && (await readStatus()) === 'maintenance')
         return headersFor(maintenanceResponse(request));
+      const retiredPath = url.pathname.endsWith('/') ? url.pathname : url.pathname + '/';
+      if (Object.hasOwn(retiredRoutes, retiredPath)) {
+        const destination = retiredRoutes[retiredPath];
+        if (destination) {
+          const target = new URL(destination, url.origin);
+          target.search = url.search;
+          return headersFor(Response.redirect(target.href, 301));
+        }
+        return headersFor(
+          new Response(request.method === 'HEAD' ? null : 'This page has been retired.', {
+            status: 410,
+            headers: {
+              'Content-Type': 'text/plain; charset=utf-8',
+              'X-Robots-Tag': 'noindex, follow',
+            },
+          }),
+        );
+      }
       const target =
         aliases[url.pathname] ||
         aliases[url.pathname.endsWith('/') ? url.pathname : url.pathname + '/'];
@@ -81,4 +100,5 @@ export default createSiteWorker(
   /*__TECHNICSAN_ALIASES__*/ {},
   /*__TECHNICSAN_SCRIPT_HASHES__*/ [],
   /*__TECHNICSAN_AVAILABILITY__*/ {},
+  /*__TECHNICSAN_TURKISH_RETIREMENT__*/ {},
 );

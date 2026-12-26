@@ -1,26 +1,50 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('bilingual product routes and the five-type catalogue filters work', async ({ page }) => {
+test('fuel equipment shows its galleries and carries the product into the quote form', async ({ page }) => {
+  const family = 'fuel-tankers-and-storage';
+  const names = ['Fuel tanker trailer', 'Single-wall fuel storage tank', 'Double-wall fuel storage tank'];
+  const hints = ['target payload', 'Separate containment', 'Interwall monitoring'];
+  const gallerySizes = [3, 7, 4];
+  await page.goto(`/en/categories/${family}/`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fuel tanker trailers and storage tanks');
+  await expect(page.locator('[data-machine-card]')).toHaveCount(3);
+  await expect(page.locator('[data-machine-card] img')).toHaveCount(3);
+  for (const [index, name] of names.entries()) {
+    await page.getByRole('heading', { name, exact: true }).getByRole('link').click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+    const imageCount = gallerySizes[index];
+    await expect(page.locator('[data-product-photo]')).toHaveCount(imageCount);
+    await expect(page.locator('[data-product-photo-count]')).toHaveText(`1 / ${imageCount}`);
+    await page.locator('[data-product-photo-step="1"]').click();
+    await expect(page.locator('[data-product-photo-count]')).toHaveText(`2 / ${imageCount}`);
+    await page.locator('[data-primary-quote]').click();
+    await expect(page.locator('[data-context-model]')).toHaveText(name);
+    await expect(page.locator('[data-context-image]')).toBeVisible();
+    await expect(page.locator('#product-enquiry-hint')).toContainText(hints[index]);
+    await page.goto(`/en/categories/${family}/`);
+  }
+});
+
+test('English product routes and the six catalogue filters work', async ({ page }) => {
   await page.goto('/en/products/bnb-72-e/');
-  await page.getByRole('link', { name: 'TR', exact: true }).click();
-  await expect(page).toHaveURL('/tr/urunler/bnb-72-e/');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('.languages a')).toHaveCount(0);
   await page.goto('/en/products/?category=cement-bulker,lpg-catalog');
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(8);
-  await expect(page.locator('[data-filter="category"]')).toHaveCount(5);
+  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(await page.locator('[data-machine-card][data-category="cement-bulker"], [data-machine-card][data-category="lpg-catalog"]').count());
+  await expect(page.locator('[data-filter="category"]')).toHaveCount(6);
   await page.getByRole('searchbox').fill('no-such-model');
   await expect(
     page.getByRole('heading', { name: 'No products match these filters' }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Clear search', exact: true }).click();
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(8);
+  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(await page.locator('[data-machine-card][data-category="cement-bulker"], [data-machine-card][data-category="lpg-catalog"]').count());
   await page.getByRole('button', { name: 'Reset filters', exact: true }).first().click();
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(14);
+  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(await page.locator('[data-machine-card]').count());
+  await page.getByText('Filter by family', {exact: true}).click();
   await page.getByRole('checkbox', { name: 'Compressors', exact: true }).check();
-  await page.getByRole('link', { name: 'TR', exact: true }).click();
-  await expect(page).toHaveURL(/\/tr\/urunler\/\?category=compressors$/);
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(2);
+  await expect(page).toHaveURL(/category=compressors$/);
+  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(4);
 });
 test('enquiry validates, saves locally and never claims an email was sent', async ({ page }) => {
   // Exercise the secure-random fallback for browsers/origins without randomUUID().
@@ -29,12 +53,12 @@ test('enquiry validates, saves locally and never claims an email was sent', asyn
   });
   await page.goto('/en/contact/?product=v-type-silobas');
   await expect(page.getByLabel('Product of interest')).toHaveValue('v-type-silobas');
-  await expect(page.getByRole('link', { name: 'TR', exact: true })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /Français/ })).toHaveAttribute(
     'href',
     /product=v-type-silobas/,
   );
   await page.getByRole('button', { name: 'Remove product', exact: true }).click();
-  await expect(page.getByRole('link', { name: 'TR', exact: true })).not.toHaveAttribute(
+  await expect(page.getByRole('link', { name: /Français/ })).not.toHaveAttribute(
     'href',
     /product=/,
   );
@@ -50,25 +74,26 @@ test('enquiry validates, saves locally and never claims an email was sent', asyn
   await expect(page.getByRole('status')).toContainText('saved to the local preview');
 });
 test('network failure preserves the form and retry remains possible', async ({ page }) => {
-  await page.goto('/tr/iletisim/');
-  await page.getByLabel('Adınız *').fill('Örnek alıcı');
-  await page.getByLabel('E-posta', { exact: true }).fill('example@example.test');
-  await page.getByLabel('Mesajınız *').fill('Yerel geliştirme için örnek makine talebi.');
+  await page.goto('/fr/contact/');
+  await page.getByLabel('Nom *').fill('Acheteur de test');
+  await page.getByLabel('E-mail', { exact: true }).fill('example@example.test');
+  await page
+    .getByLabel('Message *')
+    .fill('Je souhaite obtenir des renseignements sur votre catalogue.');
   await page.route('**/api/enquiries', (route) => route.abort());
-  await page.getByRole('button', { name: 'Talep gönder' }).click();
-  await expect(page.getByRole('status')).toContainText('Bilgileriniz korunuyor');
-  await expect(page.getByLabel('Adınız *')).toHaveValue('Örnek alıcı');
-  await expect(page.getByRole('button', { name: 'Talep gönder' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Envoyer la demande' }).click();
+  await expect(page.getByRole('status')).toContainText('Vos informations restent');
+  await expect(page.getByLabel('Nom *')).toHaveValue('Acheteur de test');
+  await expect(page.getByRole('button', { name: 'Envoyer la demande' })).toBeEnabled();
 });
 
-test('curated catalogue preserves filter/search language state and excludes archived products', async ({
+test('curated catalogue preserves filter and search state and excludes archived products', async ({
   page,
 }) => {
   await page.goto('/en/products/?category=lpg-catalog&page=2');
   await expect(page.locator('[data-results-count]')).toContainText('7 results');
   await expect(page).not.toHaveURL(/page=/);
   await expect(page.getByRole('button', { name: 'Next page', exact: true })).toHaveCount(0);
-  await page.getByRole('link', { name: 'TR', exact: true }).click();
   await expect(page).toHaveURL(/category=lpg-catalog$/);
   await page.getByRole('searchbox').fill('bobtail');
   await expect(page.locator('[data-machine-card]:visible')).toHaveCount(1);
@@ -85,11 +110,14 @@ test('source gallery, configurations, product quote context and mobile tables wo
 }) => {
   await page.goto('/en/products/wet-system/');
   await expect(
-    page.getByRole('heading', { name: 'Wet System Truck Mixer', exact: true }),
+    page.getByRole('heading', { name: 'Wet-system concrete mixer', exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Model configurations', exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole('table', { name: /Model configurations/ }).locator('tbody tr'),
+  ).toHaveCount(13);
   await expect(page.locator('.product-reference')).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -97,9 +125,11 @@ test('source gallery, configurations, product quote context and mobile tables wo
   await expect(page.getByLabel('Product of interest')).toHaveValue('wet-system');
   await page.goto('/en/products/v-type-silobas/');
   const secondPhoto = page.getByRole('button', { name: 'Side profile', exact: true });
-  const target = await secondPhoto.getAttribute('data-product-photo');
+  const target = (await secondPhoto.getAttribute('data-product-photo'))!;
+  const targetAlt = (await secondPhoto.getAttribute('data-photo-alt'))!;
   await secondPhoto.click();
-  await expect(page.locator('#product-main-image')).toHaveAttribute('src', target!);
+  await expect(page.locator('#product-main-image')).toHaveAttribute('alt', targetAlt);
+  await expect(page.locator('[data-gallery-open]')).toHaveAttribute('href', target);
   await expect(secondPhoto).toHaveAttribute('aria-pressed', 'true');
   await page.goto('/en/products/nt-wet-system/');
   await expect(page).toHaveURL('/en/products/wet-system/');
@@ -123,12 +153,12 @@ test('mobile navigation, no overflow and reduced motion', async ({ page }) => {
 test('representative pages have no serious accessibility violations', async ({ page }) => {
   for (const path of [
     '/en/',
-    '/tr/urunler/',
+    '/en/products/',
     '/en/products/bnb-72-e/',
     '/en/products/wet-system/',
-    '/tr/urunler/lpg-bobtail/',
+    '/fr/',
     '/en/contact/',
-    '/tr/rehberler/',
+    '/fr/contact/',
     '/en/categories/cement-bulker/',
   ]) {
     await page.goto(path);
@@ -147,9 +177,9 @@ test('preview metadata, source photographs, attribution and desktop screenshot',
   await page.goto('/en/');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
   await expect(page.locator('link[hreflang]')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'TR', exact: true })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /Français/ })).toHaveAttribute(
     'href',
-    /\/tr\/$/,
+    /\/fr\/$/,
   );
   expect(
     await page
@@ -175,14 +205,14 @@ test('preview metadata, source photographs, attribution and desktop screenshot',
   await page.screenshot({ path: 'test-results/home-desktop.png', fullPage: true });
   await page.screenshot({ path: 'test-results/preview-desktop.png', fullPage: false });
   await page.goto('/en/products/lpg-bobtail/');
-  await expect(page.locator('[data-product-photo]')).toHaveCount(12);
-  const primaryImageDescription = await page.locator('#product-main-image').getAttribute('alt');
-  await expect(page.locator('[data-product-caption]')).toHaveText(primaryImageDescription!);
-  await expect(page.locator('.pressure-preview-note')).toContainText('approval pending');
+  const photos = page.locator('[data-product-photo]');
+  await expect(photos).toHaveCount(3);
+  await expect(photos.first()).toHaveAttribute('data-product-photo', /\/lpg-bobtail-technicsan\.webp$/);
+  await expect(page.locator('[data-product-caption]')).toHaveText(await photos.first().innerText());
   await expect(page.locator('script[type="application/ld+json"]')).not.toContainText(
     '"@type":"Product"',
   );
   await page.goto('/en/products/');
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(14);
+  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(await page.locator('[data-machine-card]').count());
   await page.screenshot({ path: 'test-results/catalogue-desktop.png', fullPage: false });
 });

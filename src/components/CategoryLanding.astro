@@ -1,10 +1,21 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import FamilyNavigation from './FamilyNavigation.astro';
+import CatalogueHeading from './CatalogueHeading.astro';
+import '../styles/catalogue-showroom.css';
 import MachineCard from './MachineCard.astro';
+import ProductImagePreload from './ProductImagePreload.astro';
+import { catalogueCardImageSizes } from '../lib/image-delivery';
 import { getContent } from '../lib/content';
-import { l, labels, url, otherLocale } from '../lib/i18n';
+import { cataloguePhotoDescription } from '../lib/catalogue-copy';
+import { l, labels, url } from '../lib/i18n';
 import type { Category, Locale } from '../lib/types';
-import { siloCapacityGroups } from '../data/silo-capacity-groups';
+import { familyProducts } from '../lib/family-products';
+import { lpgGroups, lpgStorageQuoteLabels } from '../data/lpg-buying';
+import { categorySearchCopy } from '../data/english-search-copy';
+import { englishCategoryIntroductions } from '../data/seo-editorial';
+import { unloadingSelection } from '../data/product-buying';
+import { fuelCategoryId } from '../data/fuel-products';
 import '../styles/category-editorial.css';
 interface Props {
   category: Category;
@@ -15,84 +26,114 @@ const { categories: allCategories, machines, articles } = await getContent();
 const categories = allCategories.filter((c) => (c.published ?? ['en', 'tr']).includes(locale));
 const editorial = category.editorial;
 const isSilos = category.id === 'silos';
-const products = machines.filter(
-  (p) => p.categoryId === category.id && p.published.includes(locale),
-);
-const guides = articles.filter((a) => a.categoryId === category.id && a.published.includes(locale));
+const isLpg = category.id === 'lpg-catalog';
+const showBulkerComparison = locale === 'en' && category.id === 'cement-bulker';
+const categoryTaglines: Record<string, string> = {
+  compressors: 'Power for Powder.',
+  'cement-bulker': 'Haul the Cement. Bring the Storm.',
+  mixers: 'As Steady as the Earth Turns.',
+  silos: 'Raise Your Capacity. Reach for the Sky.',
+  'lpg-catalog': 'Under Pressure, From Tank to Fill.',
+  [fuelCategoryId]: 'Fuel in Motion. Fuel in Reserve.',
+};
+const orderedProducts = familyProducts(machines, category.id, locale);
+const metadata = locale === 'en' ? categorySearchCopy[category.id] : undefined;
+const heading = locale === 'en' && category.id === 'compressors'
+  ? 'Cement bulker air compressors'
+  : editorial?.heading[locale] || category.name[locale];
+const selection = locale === 'en' ? unloadingSelection[category.id] : undefined;
+const linkedFamily = selection && categories.find((item) => item.id === selection.linkedFamily);
+const introduction = (locale === 'en' ? englishCategoryIntroductions[category.id] : undefined)
+  ?? (isSilos ? l(locale, 'Çimento depolama siloları için 25 t ile 3.000 t arasında kapasite seçenekleri.', 'Cement storage options from 25 to 3,000 tonnes.') : editorial?.overview[locale] || category.description[locale]);
+const featuredPhoto = orderedProducts.flatMap((product) => product.images).find((image) => !image.placeholder);
+const leadingPhotoFamilies = ['cement-bulker', 'silos', 'mixers', fuelCategoryId];
+const leadPhoto = leadingPhotoFamilies.includes(category.id) ? orderedProducts[0]?.images[0] : undefined;
+const origin = import.meta.env.PUBLIC_SITE_URL || 'http://localhost:4321';
+const categoryUrl = new URL(url(locale, 'categories', category.slug[locale]), origin).href;
+const applicationGroups = isLpg
+  ? lpgGroups
+      .map((group) => ({
+        ...group,
+        heading: locale === 'en' && group.id === 'storage'
+          ? 'Commercial LPG storage tanks'
+          : group.title[locale],
+        machines: orderedProducts.filter((product) => group.products.includes(product.id)),
+      }))
+      .filter((group) => group.machines.length)
+      .sort((a, b) => Number(b.id === 'storage') - Number(a.id === 'storage'))
+  : [];
+const otherLpgProducts = isLpg
+  ? orderedProducts.filter((product) => !lpgGroups.some((group) => group.products.includes(product.id)))
+  : [];
+if (applicationGroups.length && otherLpgProducts.length) {
+  applicationGroups.push({
+    id: 'other',
+    title: { en: 'Other LPG equipment', tr: 'Diğer LPG ekipmanları' },
+    heading: l(locale, 'Diğer LPG ekipmanları', 'Other LPG equipment'),
+    products: otherLpgProducts.map((product) => product.id),
+    machines: otherLpgProducts,
+  });
+}
+const listedProducts = applicationGroups.length
+  ? applicationGroups.flatMap((group) => group.machines)
+  : orderedProducts;
+const schema = listedProducts.length
+  ? [{
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      '@id': categoryUrl + '#equipment-list',
+      name: heading,
+      numberOfItems: listedProducts.length,
+      itemListElement: listedProducts.map((product, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: product.name[locale],
+        url: new URL(url(locale, 'machines', product.slug[locale]), origin).href,
+      })),
+    }]
+  : [];
+const publishedGuides = articles.filter((guide) => guide.published.includes(locale));
+const guides = publishedGuides.filter((guide) => guide.categoryId === category.id);
 const sizingGuide = guides.find((guide) => guide.id === 'guide-cement-silo-capacity');
-const capacityOrder = new Map(siloCapacityGroups.map(({ id }, index) => [`silos-${id}`, index]));
-const orderedProducts = isSilos
-  ? products.toSorted(
-      (a, b) =>
-        (capacityOrder.get(a.id) ?? capacityOrder.size) -
-        (capacityOrder.get(b.id) ?? capacityOrder.size),
+const selectionGuides = selection
+  ? publishedGuides.filter((guide) =>
+      guide.id === 'guide-cement-bulker-unloading' ||
+      (showBulkerComparison && guide.id === 'guide-cement-bulker-enquiry'),
     )
-  : products;
+  : [];
 ---
 
 <Layout
   locale={locale}
-  title={editorial?.heading[locale] || category.name[locale]}
-  description={category.description[locale]}
+  desktopIntroOnly
+  title={metadata?.title || editorial?.heading[locale] || category.name[locale]}
+  description={metadata?.description || category.description[locale]}
   section="machines"
-  alternate={
-    (category.published ?? ['en', 'tr']).includes(otherLocale(locale))
-      ? url(otherLocale(locale), 'categories', category.slug[otherLocale(locale)])
-      : undefined
-  }
+  schema={schema}
+  socialImage={featuredPhoto?.src}
+  socialImageAlt={featuredPhoto && cataloguePhotoDescription(featuredPhoto.alt[locale])}
   breadcrumbs={[
     { name: labels(locale).machines, href: url(locale, 'machines') },
     { name: category.name[locale] },
   ]}
 >
-  <section class:list={['family-introduction', { 'silo-introduction': isSilos }]}>
-    <div class="container">
-      <h1>
-        {isSilos
-          ? l(locale, 'Çimento siloları', 'Cement silos')
-          : editorial?.heading[locale] || category.name[locale]}
-      </h1>
-      <p>
-        {isSilos
-          ? l(
-              locale,
-              'Çimento depolama siloları için 25 t ile 3.000 t arasında referans kapasite grupları.',
-              'Reference capacity groups from 25 to 3,000 tonnes for cement storage silos.',
-            )
-          : editorial?.overview[locale] || category.description[locale]}
-      </p>
-      <div class="family-actions">
-        <a class="button" href={isSilos ? '#silo-capacity-groups' : '#family-products'}>
-          {isSilos
-            ? l(locale, 'Kapasiteleri inceleyin', 'View capacity groups')
-            : l(locale, 'Ürünleri inceleyin', 'View products')}
-        </a>
-        {!isSilos && (
-          <a
-            class="text-link"
-            href={url(locale, 'contact') + '?family=' + category.id + '#sales-enquiry'}
-          >
-            {l(locale, 'Gereksinimlerinizi görüşün', 'Discuss your requirements')}
-          </a>
-        )}
-      </div>
-    </div>
-  </section>
-  {!isSilos && (
-    <nav
-      class="container family-navigation"
-      aria-label={l(locale, 'Ürün grupları', 'Product families')}
-    >
-      {categories.map((c) => (
-        <a
-          href={url(locale, 'categories', c.slug[locale])}
-          aria-current={c.id === category.id ? 'page' : undefined}
-        >
-          {c.name[locale]}
-        </a>
-      ))}
-    </nav>
+  {leadPhoto && !leadPhoto.placeholder && (
+    <ProductImagePreload slot="head" src={leadPhoto.src} width={leadPhoto.dimensions?.width} sizes={catalogueCardImageSizes} />
   )}
+  <CatalogueHeading
+    locale={locale}
+    items={[{name: labels(locale).machines, href: url(locale, 'machines')}, {name: category.name[locale]}]}
+    title={isSilos ? l(locale, 'Çimento siloları', 'Cement silos') : heading}
+    tagline={locale === 'en' ? categoryTaglines[category.id] : undefined}
+    description={introduction}
+  >
+    {showBulkerComparison && (
+      <div class="family-actions">
+        <a class="text-link" href="#compare-cement-bulkers">Compare V-type and W-type bulkers</a>
+      </div>
+    )}
+  </CatalogueHeading>
+  <FamilyNavigation {categories} {locale} current={category.id} />
   <section
     id="family-products"
     class:list={['container family-products', { 'silo-capacity-section': isSilos }]}
@@ -104,18 +145,16 @@ const orderedProducts = isSilos
       </h2>
       <span>
         {isSilos
-          ? `${products.length} ${l(locale, 'grup', 'groups')}`
-          : `${products.length} ${l(locale, 'ürün', 'products')}`}
+          ? `${orderedProducts.length} ${l(locale, 'grup', 'groups')}`
+          : `${orderedProducts.length} ${l(locale, 'ürün', 'products')}`}
       </span>
     </div>
-    {!isSilos && (
-      <a
+    <a
         class="text-link family-browse-link"
         href={url(locale, 'machines') + '?category=' + category.id}
       >
         {l(locale, 'Katalogda arayın ve filtreleyin', 'Search and filter the catalogue')}
       </a>
-    )}
     {isSilos && (
       <div class="silo-capacity-help">
         <details id="silo-sizing-help">
@@ -151,47 +190,90 @@ const orderedProducts = isSilos
             class="text-link silo-sizing-link"
             href={url(locale, 'guides', sizingGuide.slug[locale])}
           >
-            {l(locale, 'Kapasite seçim rehberi', 'Silo sizing guide')}
+            {l(locale, 'Kapasite seçim rehberi', 'Cement silo capacity selection guide')}
           </a>
         )}
       </div>
     )}
-    <div
-      class="machine-grid"
-      id={isSilos ? 'silo-capacity-groups' : undefined}
-      tabindex={isSilos ? -1 : undefined}
-    >
-      {orderedProducts.map((p) => (
-        <MachineCard machine={p} locale={locale} />
-      ))}
-    </div>
-    {isSilos && (
-      <a class="text-link silo-catalogue-link" href={url(locale, 'machines') + '?category=silos'}>
-        {l(locale, 'Katalogda arayın ve filtreleyin', 'Search and filter the catalogue')}
-      </a>
+    {applicationGroups.length ? (
+      <>
+        <nav class="lpg-application-links" aria-label={l(locale, 'LPG uygulamaları', 'LPG applications')}>
+          {applicationGroups.map((group) => (
+            <a class="text-link" href={`#lpg-${group.id}`}>{group.heading}</a>
+          ))}
+        </nav>
+        {applicationGroups.map((group) => (
+          <section class="lpg-application" id={`lpg-${group.id}`} aria-labelledby={`lpg-${group.id}-title`}>
+            <h3 id={`lpg-${group.id}-title`}>{group.heading}</h3>
+            {locale === 'en' && group.id === 'storage' && (
+              <p class="lpg-storage-summary">
+                Compare bulk tanks for depots and commercial sites that receive bulk deliveries with
+                domestic tanks for homes and smaller commercial sites. For a quote, share your expected
+                LPG use, refill interval, installation country and available space.
+              </p>
+            )}
+            <div class="machine-grid">
+              {group.machines.map((p) => <MachineCard machine={p} locale={locale} grouped />)}
+            </div>
+            {locale === 'en' && group.id === 'storage' && (
+              <div class="family-actions">
+                {group.machines.map((product) => (
+                  <a
+                    class="button"
+                    href={url(locale, 'contact') + '?product=' + encodeURIComponent(product.id) + '#sales-enquiry'}
+                  >
+                    {lpgStorageQuoteLabels[product.id]}
+                  </a>
+                ))}
+              </div>
+            )}
+          </section>
+        ))}
+      </>
+    ) : (
+      <div
+        class="machine-grid"
+        id={isSilos ? 'silo-capacity-groups' : undefined}
+        tabindex={isSilos ? -1 : undefined}
+      >
+        {orderedProducts.map((p, index) => <MachineCard machine={p} locale={locale} priority={index === 0 && !!leadPhoto && !leadPhoto.placeholder} />)}
+      </div>
     )}
-    {products.some((p) => p.sample || p.technicalReview !== 'approved') && (
-      <p class="section-note">
-        {l(
-          locale,
-          'Bazı ürün kayıtlarının teknik incelemesi sürüyor. Konfigürasyonu satış ekibiyle teyit edin.',
-          'Some product records are under technical review. Confirm the configuration with sales.',
-        )}
-      </p>
-    )}
+
+
   </section>
-  {editorial && (
+  {(editorial || selection) && (
     <section
       class="container family-editorial"
       aria-label={l(locale, 'Seçim bilgileri', 'Selection information')}
     >
-      {editorial.sections.map((s) => (
+      {selection && (
+        <article id={showBulkerComparison ? 'compare-cement-bulkers' : undefined}>
+          <h2>{showBulkerComparison ? 'Compare V-type and W-type cement bulkers' : selection.heading}</h2>
+          <p>{selection.explanation}</p>
+          {linkedFamily && (
+            <a class="text-link" href={url(locale, 'categories', linkedFamily.slug[locale])}>
+              {selection.linkText}
+            </a>
+          )}
+          {selectionGuides.map((guide) => (
+            <p>
+              <a class="text-link" href={url(locale, 'guides', guide.slug[locale])}>
+                {guide.id === 'guide-cement-bulker-unloading'
+                  ? 'Guide to cement bulker unloading and compressor selection'
+                  : 'Cement bulker quotation checklist'}
+              </a>
+            </p>
+          ))}
+        </article>
+      )}
+      {editorial?.sections.map((s) => (
         <article>
           <h2>{s.heading[locale]}</h2>
           <p>{s.text[locale]}</p>
         </article>
       ))}
-      {editorial.evidence?.[locale] && (
+      {editorial?.evidence?.[locale] && (
         <article class="family-evidence">
           <span class="eyebrow">{l(locale, 'ÜRETİM BİLGİLERİ', 'PRODUCTION INFORMATION')}</span>
           <h2>
@@ -226,7 +308,7 @@ const orderedProducts = isSilos
         </div>
       )}
       {guides
-        .filter((g) => !isSilos || g !== sizingGuide)
+        .filter((g) => g !== sizingGuide && !selectionGuides.includes(g))
         .map((g) => (
           <p>
             <a class="text-link" href={url(locale, 'guides', g.slug[locale])}>

@@ -5,6 +5,7 @@ import articles from './repository-articles.json';
 import contact from './contact.json';
 import { productTypes } from './product-types';
 import { categoryEditorialDrafts } from './seo-editorial';
+import { fuelProducts } from './fuel-products';
 
 export const repositoryContent: Content = {
   settings: { ...settings, ...contact } as Settings,
@@ -15,7 +16,7 @@ export const repositoryContent: Content = {
     seoDescription: category.description,
     seoApproval: { en: 'pending', tr: 'pending' },
   })),
-  machines: products as Machine[],
+  machines: [...(products as Machine[]), ...fuelProducts],
   articles: articles as Article[],
   brands: [],
 };

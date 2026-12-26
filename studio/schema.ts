@@ -2,12 +2,15 @@ import { sectionComplete } from '../src/lib/guides';
 import { toolSupportsCategory } from '../src/lib/procurement';
 import { defineType, defineField, defineArrayMember } from 'sanity';
 import { productTypes } from '../src/data/product-types';
+import { localeNames, siteLocales } from '../src/lib/site-locales';
+import { isSupplierProductCandidate } from '../src/lib/seo-policy';
 const required = (rule: any) => rule.required();
 const localeFields = (type: string) =>
   ['tr', 'en'].map((code) =>
     defineField({
       name: code,
-      title: code === 'tr' ? 'Türkçe' : 'English',
+      title: localeNames[code as 'en' | 'tr'],
+      readOnly: code === 'tr',
       type,
     }),
   );
@@ -27,8 +30,8 @@ const companyCopy = defineType({
   name: 'companyCopy',
   title: 'Company copy awaiting approval',
   type: 'object',
-  fields: ['tr', 'en'].map((name) =>
-    defineField({ name, title: name === 'tr' ? 'Türkçe' : 'English', type: 'text' }),
+  fields: [...siteLocales, 'tr' as const].map((name) =>
+    defineField({ name, title: localeNames[name], type: 'text', readOnly: name === 'tr' }),
   ),
 });
 const localeSlug = defineType({
@@ -39,9 +42,11 @@ const localeSlug = defineType({
     defineField({
       name,
       type: 'string',
-      title: name.toUpperCase(),
+      title: localeNames[name as 'en' | 'tr'],
+      readOnly: name === 'tr',
       description: 'Lowercase ASCII letters, digits and hyphens. Keep stable after publishing.',
-      validation: (rule) => rule.required().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+      validation: (rule) =>
+        (name === 'en' ? rule.required() : rule).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
     }),
   ),
 });
@@ -50,7 +55,13 @@ const localizedList = defineType({
   title: 'Bilingual list',
   type: 'object',
   fields: ['tr', 'en'].map((name) =>
-    defineField({ name, type: 'array', of: [{ type: 'string' }], validation: required }),
+    defineField({
+      name,
+      type: 'array',
+      of: [{ type: 'string' }],
+      readOnly: name === 'tr',
+      validation: name === 'en' ? required : undefined,
+    }),
   ),
 });
 const id = () =>
@@ -66,16 +77,18 @@ const slug = () => defineField({ name: 'slug', type: 'localeSlug', validation: r
 const published = () =>
   defineField({
     name: 'published',
-    title: 'Publish these languages',
+    title: 'Catalogue and guide publication',
+    description:
+      'English controls publication. Keep the existing Turkish option for archived URL history.',
     type: 'array',
     of: [{ type: 'string' }],
     options: {
       list: [
-        { title: 'Türkçe', value: 'tr' },
+        { title: 'Türkçe (archive)', value: 'tr' },
         { title: 'English', value: 'en' },
       ],
     },
-    initialValue: ['tr', 'en'],
+    initialValue: ['en'],
     validation: (rule) => rule.required().min(1).unique(),
   });
 const sample = () =>
@@ -142,11 +155,12 @@ const seoApproval = defineType({
   name: 'seoApproval',
   title: 'Search approval by language',
   type: 'object',
-  fields: ['en', 'tr'].map((name) =>
+  fields: [...siteLocales, 'tr' as const].map((name) =>
     defineField({
       name,
       title: name.toUpperCase(),
       type: 'string',
+      readOnly: name === 'tr',
       options: { list: ['pending', 'approved'] },
       initialValue: 'pending',
     }),
@@ -162,9 +176,9 @@ const seoFields = () => [
   defineField({
     name: 'seoApproval',
     type: 'seoApproval',
-    initialValue: { en: 'pending', tr: 'pending' },
+    initialValue: { en: 'pending', fr: 'pending' },
     description:
-      'Publishing is separate from search approval. Use the Search readiness tab. Missing evidence always keeps a page noindex.',
+      'Publishing is separate from search approval. The Search readiness tab shows which checks apply to the current release.',
   }),
 ];
 const pageSeo = defineType({
@@ -259,7 +273,7 @@ const machineFields = (used: boolean) => [
     name: 'images',
     type: 'array',
     of: [{ type: 'machineImage' }],
-    validation: (rule) => rule.required().min(1),
+    validation: (rule) => rule.required(),
   }),
   defineField({
     name: 'brochure',
@@ -375,6 +389,14 @@ const machineFields = (used: boolean) => [
   }),
   sample(),
   defineField({
+    name: 'supplierSearchApproved',
+    title: 'Owner approved this supplier product for English search',
+    description: 'Enable after documenting the owner’s approval and confirming TECHNICSAN offers this exact configuration as a supplier. Keep the evidence in the private product file.',
+    type: 'boolean',
+    hidden: ({ document }) => document?._type !== 'newModel' ||
+      !isSupplierProductCandidate(typeof document.id === 'string' ? document.id : ''),
+  }),
+  defineField({
     name: 'technicalReview',
     title: 'Technical review',
     type: 'string',
@@ -386,7 +408,7 @@ const machineFields = (used: boolean) => [
 const translatedDocument = (rule: any) =>
   rule.custom((doc: any) => {
     if (!doc) return true;
-    for (const locale of doc.published || ['en', 'tr']) {
+    for (const locale of (doc.published || ['en']).filter((code: string) => code !== 'tr')) {
       const required =
         doc._type === 'article'
           ? ['title', 'excerpt', 'tag']
@@ -794,6 +816,14 @@ const siteSettings = defineType({
       title: 'Featured guide',
       type: 'reference',
       to: [{ type: 'article' }],
+    }),
+    defineField({
+      name: 'frenchReleaseReviewed',
+      title: 'French Home, Contact and enquiry flow reviewed',
+      type: 'boolean',
+      initialValue: false,
+      description:
+        'Enable after reviewing both French pages and the enquiry flow. Complete the French SEO fields and approvals for both pages before rebuilding.',
     }),
     defineField({
       name: 'pageSeo',

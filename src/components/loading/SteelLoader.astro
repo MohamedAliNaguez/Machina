@@ -2,14 +2,20 @@
 import SteelRevealArt from './SteelRevealArt.astro';
 import Brand from '../Brand.astro';
 import { l } from '../../lib/i18n';
-import type { Locale } from '../../lib/types';
+import type { EnquiryLocale } from '../../lib/types';
 import '../../styles/steel-loader.css';
 interface Props {
-  locale: Locale;
+  locale: EnquiryLocale;
   brand?: string;
-  automatic?: boolean;
+  automatic?: boolean | 'desktop';
 }
 const { locale, brand = 'TECHNICSAN', automatic = true } = Astro.props;
+const introText = l(
+  locale,
+  'Beş ürün grubu · Tek TECHNICSAN',
+  'TECHNICSAN equipment portfolio',
+  'Cinq familles d’équipements · Un seul TECHNICSAN',
+);
 ---
 
 <div
@@ -18,32 +24,40 @@ const { locale, brand = 'TECHNICSAN', automatic = true } = Astro.props;
   data-site-loader
   data-automatic={String(automatic)}
   data-state="idle"
-  data-intro-text={l(
+  data-intro-text={introText}
+  data-preview-text={l(
     locale,
-    'Beş ürün grubu · Tek TECHNICSAN',
-    'Five product types · One TECHNICSAN',
+    'Çelik açılış önizlemesi',
+    'Steel reveal preview',
+    'Aperçu de l’animation',
   )}
-  data-preview-text={l(locale, 'Çelik açılış önizlemesi', 'Steel reveal preview')}
   hidden
 >
   <SteelRevealArt brand={brand} deferred />
   <div class="steel-loader-brand" aria-hidden="true">
-    <Brand variant="light" decorative />
+    <Brand variant="light" decorative deferred />
   </div>
   <span class="steel-loader-corner" aria-hidden="true">
-    TECHNICSAN / {l(locale, 'BASINÇ ODAĞIMIZDA', 'PRESSURE AT THE CORE')}
+    TECHNICSAN / {l(locale, 'BASINÇ ODAĞIMIZDA', 'PRESSURE AT THE CORE', 'LA PRESSION AU CŒUR')}
   </span>
   <div class="steel-loader-status">
     <span data-loader-status>
-      {l(locale, 'Beş ürün grubu · Tek TECHNICSAN', 'Five product types · One TECHNICSAN')}
+      {introText}
     </span>
     <div class="steel-loader-rule" aria-hidden="true">
       <i />
     </div>
   </div>
-  <span class="steel-loader-note">Cement bulker / LPG / Compressors / Mixers / Silos</span>
+  <span class="steel-loader-note">
+    {l(
+      locale,
+      'Cement bulker / LPG / Compressors / Mixers / Silos',
+      'Bulk transport / Storage / Mixing / Compressed air',
+      'Citernes à ciment / GPL / Compresseurs / Mélangeurs / Silos',
+    )}
+  </span>
   <button class="steel-loader-skip" type="button" data-loader-dismiss>
-    {l(locale, 'Web sitesine devam et', 'Continue to website')}
+    {l(locale, 'Web sitesine devam et', 'Continue to website', 'Accéder au site')}
   </button>
 </div>
 <script src="../../scripts/steel-loader.ts"></script>

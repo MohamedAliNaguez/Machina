@@ -65,7 +65,7 @@
 .pressure-site .machine-card.pressure-product-card .machine-card-body > * {
   order: 0;
 }
-.pressure-site .machine-card.pressure-product-card h3 {
+.pressure-site .machine-card.pressure-product-card :is(h3, h4) {
   font: 600 clamp(25px, 2.15vw, 30px)/1.12 var(--display);
   letter-spacing: -0.015em;
   margin: 0 0 8px;

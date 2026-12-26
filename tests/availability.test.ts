@@ -44,10 +44,11 @@ function fixture() {
   };
 }
 
-test('website status changes without rebuilding, refreshes within 30 seconds and deduplicates reads', async () => {
+test('website status changes without rebuilding and reuses each completed check for 30 seconds', async () => {
   const f = fixture(),
     read = createAvailabilityReader(config, f);
-  assert.deepEqual(await Promise.all([read(), read(), read()]), ['online', 'online', 'online']);
+  assert.equal(await read(), 'online');
+  assert.deepEqual(await Promise.all([read(), read()]), ['online', 'online']);
   assert.equal(f.requests(), 1);
   f.change('maintenance');
   assert.equal(await read(), 'online');
@@ -59,6 +60,25 @@ test('website status changes without rebuilding, refreshes within 30 seconds and
   f.change('online');
   f.advance();
   assert.equal(await read(), 'online');
+});
+
+test('a request can refresh status while a previous request is still waiting', async () => {
+  const stalled = Promise.withResolvers<Response>();
+  let requests = 0;
+  let time = 100000;
+  const read = createAvailabilityReader(config, {
+    now: () => time,
+    fetch: async () =>
+      ++requests === 1 ? stalled.promise : Response.json({ result: { status: 'maintenance' } }),
+  });
+  const first = read();
+  time++;
+  const second = read();
+  assert.equal(requests, 2);
+  assert.equal(await second, 'maintenance');
+  stalled.resolve(Response.json({ result: { status: 'online' } }));
+  assert.equal(await first, 'maintenance');
+  assert.equal(await read(), 'maintenance');
 });
 
 test('status source and cache failures retain known maintenance state and do not invent outages on cold edges', async () => {
@@ -125,9 +145,9 @@ test('maintenance serves a bilingual temporary 503 across pages, search files an
     assert.match(await response.text(), /A short pause/);
   }
   assert.equal(assetReads, 0);
-  const tr = await worker.fetch(new Request('https://technicsan.com/tr/iletisim/'), env);
-  assert.equal(tr.headers.get('content-language'), 'tr');
-  assert.match(await tr.text(), /Web sitemizi/);
+  const tr = await worker.fetch(new Request('https://technicsan.com/fr/contact/'), env);
+  assert.equal(tr.headers.get('content-language'), 'fr');
+  assert.match(await tr.text(), /Nous mettons notre site à jour/);
   const head = await worker.fetch(
     new Request('https://technicsan.com/en/', { method: 'HEAD' }),
     env,

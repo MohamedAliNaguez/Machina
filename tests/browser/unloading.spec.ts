@@ -39,7 +39,7 @@ test('unloading and fleet calculators reproduce the article and handle invalid s
 }) => {
   await page.goto(path);
   const time = page.locator('[data-buyer-tool="unloading"]');
-  await time.getByRole('button', { name: 'Load illustrative example' }).click();
+  await time.getByRole('button', { name: 'Load calculation inputs' }).click();
   await expect(time.locator('[data-result]')).toHaveText('Assumed total time: 52.5 min');
   const fleet = page.locator('[data-buyer-tool="fleet"]');
   await fleet.getByRole('button', { name: 'Load the article example' }).click();

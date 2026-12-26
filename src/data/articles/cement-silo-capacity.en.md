@@ -449,7 +449,7 @@ Unusual pressure alarms, unexpected powder releases and repeated protection-syst
 
 Never bypass safety systems or attempt to compensate for poor unloading performance by increasing delivery pressure beyond approved limits.
 
-Industry guidance from the Mineral Products Association and Resources Safety & Health Queensland provides additional information on the prevention of silo over-pressurisation.
+Include silo over-pressurisation prevention in the filling and commissioning plan.
 
 ## 13. Foundation, site preparation and installation requirements
 

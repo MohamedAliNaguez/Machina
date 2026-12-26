@@ -58,4 +58,4 @@ The approved steel interior screen family is implemented across the public templ
 
 ## SEO release workflow
 
-See [SEO release and measurement](docs/SEO-RELEASE.md) for the Search readiness editor checklist, five category landing pages, guide drafts, free search-account setup, consent-aware analytics, performance baselines and manual phased deployment. `npm run seo:audit` reports missing approvals without changing them. The manual deployment workflow defaults to review mode; its optional `search_release` must pass the production preflight.
+See [SEO release and measurement](docs/SEO-RELEASE.md) for the export-language rollout, Search readiness checklist and deployment checks. `npm run seo:audit` reports missing approvals. The manual Cloudflare deployment workflow defaults to releasing approved pages to search and runs production preflight. Turn off `search_release` to create a fully excluded review deployment.

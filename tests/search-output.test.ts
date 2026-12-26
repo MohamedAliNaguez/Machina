@@ -17,13 +17,13 @@ test('released output lists only approved pages; preview and design routes remai
     writeFileSync(file, html);
   };
   const render = (live: boolean) => {
-    for (const locale of ['en', 'tr'])
+    for (const locale of ['en', 'fr'])
       for (const page of pages) {
         const canonical = `${site}/${locale}/${page}`;
-        const other = `${site}/${locale === 'en' ? 'tr' : 'en'}/${page}`;
+        const other = `${site}/${locale === 'en' ? 'fr' : 'en'}/${page}`;
         write(
           `${locale}/${page}`,
-          `<html><head><link rel="canonical" href="${canonical}"><meta name="robots" content="${live ? 'index' : 'noindex'},follow">${live ? `<link rel="alternate" hreflang="${locale}" href="${canonical}"><link rel="alternate" hreflang="${locale === 'en' ? 'tr' : 'en'}" href="${other}"><link rel="alternate" hreflang="x-default" href="${site}/en/${page}">` : ''}</head></html>`,
+          `<html><head><link rel="canonical" href="${canonical}"><meta name="robots" content="${live ? 'index' : 'noindex'},follow">${live ? `<link rel="alternate" hreflang="${locale}" href="${canonical}"><link rel="alternate" hreflang="${locale === 'en' ? 'fr' : 'en'}" href="${other}"><link rel="alternate" hreflang="x-default" href="${site}/en/${page}">` : ''}</head></html>`,
         );
       }
     write(

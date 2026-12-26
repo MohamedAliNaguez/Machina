@@ -331,7 +331,7 @@ Depending on the installation and applicable requirements, these may include:
 - Pressure relief devices.
 - Automatic delivery interruption or other protective arrangements.
 
-The Mineral Products Association and government safety authorities have documented the risks associated with silo over-pressurisation during powder deliveries.
+Silo over-pressurisation is a risk during powder deliveries.
 
 A pressure relief device is not a substitute for correctly designed ventilation, operating controls, maintenance or competent personnel.
 

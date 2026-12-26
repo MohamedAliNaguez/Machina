@@ -5,17 +5,20 @@ interface Props {
   variant?: 'default' | 'light';
   class?: string;
   decorative?: boolean;
+  deferred?: boolean;
 }
-const { variant = 'default', class: className, decorative = false } = Astro.props;
+const { variant = 'default', class: className, decorative = false, deferred = false } = Astro.props;
+const src = withBase(
+  variant === 'light' ? '/brand/technicsan-light.svg' : '/brand/technicsan-white-4k.png',
+);
 ---
 
 <img
   class:list={['brand-logo', className]}
-  src={withBase(
-    variant === 'light' ? '/brand/technicsan-light.svg' : '/brand/technicsan-white-4k.png',
-  )}
+  src={deferred ? undefined : src}
+  data-loader-src={deferred ? src : undefined}
   srcset={
-    variant === 'default'
+    variant === 'default' && !deferred
       ? [480, 960, 1440]
           .map((w) => `${withBase('/brand/technicsan-white-' + w + '.webp')} ${w}w`)
           .join(', ')
@@ -26,5 +29,5 @@ const { variant = 'default', class: className, decorative = false } = Astro.prop
   width={variant === 'light' ? 1382 : 4096}
   height={variant === 'light' ? 231 : 800}
   decoding="async"
-  fetchpriority="high"
+  fetchpriority={decorative ? 'low' : 'auto'}
 />

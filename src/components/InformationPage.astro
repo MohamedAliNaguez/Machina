@@ -5,7 +5,7 @@ import SteelIntro from './SteelIntro.astro';
 import ContactPressure from './ContactPressure.astro';
 import { hostedEnquiryEndpoint } from '../lib/sales-email';
 import { getContent } from '../lib/content';
-import { labels, l, otherLocale, url, type Section } from '../lib/i18n';
+import { labels, l, url, type Section } from '../lib/i18n';
 import type { Locale } from '../lib/types';
 interface Props {
   locale: Locale;
@@ -32,7 +32,7 @@ const descriptions: Record<Section, string> = {
     'Ürün ihtiyaçlarınız için görüşme notları',
     'Conversation notes for your product requirements',
   ),
-  about: l(locale, 'Beş ürün grubu · Tek TECHNICSAN', 'Five product types · One TECHNICSAN'),
+  about: l(locale, 'Beş ürün grubu · Tek TECHNICSAN', 'Industrial equipment from TECHNICSAN'),
   contact: l(
     locale,
     'Uygulamanız ve ürün ihtiyacınız hakkında konuşalım',
@@ -44,6 +44,13 @@ const descriptions: Record<Section, string> = {
   categories: '',
 };
 const title = titles[section];
+const englishMetadata: Partial<Record<Section, [string, string]>> = {
+  about: ['TECHNICSAN History and Equipment Catalogue', 'Explore the TECHNICSAN timeline, from compressors and cement bulk transport equipment to its LPG, concrete mixer and silo catalogue.'],
+  contact: ['Contact Sales for Industrial Equipment', 'Contact TECHNICSAN sales in Ankara about cement bulkers, LPG tanks, air compressors, concrete mixers and cement silos.'],
+  privacy: ['Privacy Notice', 'See what information TECHNICSAN collects from equipment enquiries, how it is used and whom to contact about privacy requests.'],
+  brands: ['Equipment Brands', 'See the equipment brand information currently available in the TECHNICSAN catalogue.'],
+};
+const metadata = locale === 'en' ? englishMetadata[section] : undefined;
 const privacySections = [
   {
     id: 'controller',
@@ -77,10 +84,10 @@ const privacySections = [
     text: l(
       locale,
       hostedEnquiryEndpoint
-        ? 'Talepler, yanıt verilmek üzere Formspree üzerinden iletilir; Formspree hesabında ve satış e-posta kutusunda saklanır. Saklama ve silme ile ilgili sorularınızı satış iletişim adresine iletebilirsiniz.'
+        ? 'Talepler, yanıt verilmek üzere çevrimiçi talep hizmeti üzerinden iletilir; hizmet sağlayıcının hesabında ve satış e-posta kutusunda saklanır. Saklama ve silme ile ilgili sorularınızı satış iletişim adresine iletebilirsiniz.'
         : 'Onaylanmış işleme amaçları, hizmet sağlayıcıları ve saklama bilgileri onaylı metinde yer alacaktır.',
       hostedEnquiryEndpoint
-        ? 'Enquiries are sent through Formspree so sales can respond, and are stored in the Formspree account and sales mailbox. Contact sales with questions about retention or deletion.'
+        ? 'Enquiries are sent through our online enquiry service so sales can respond, and are stored in our enquiry provider’s account and sales mailbox. Contact sales with questions about retention or deletion.'
         : 'Confirmed processing purposes, service providers and retention information will appear in the approved notice.',
     ),
   },
@@ -102,11 +109,10 @@ const privacySections = [
 
 <Layout
   locale={locale}
-  title={title.replace('\n', ' ')}
-  description={descriptions[section]}
+  title={metadata?.[0] ?? title.replace('\n', ' ')}
+  description={metadata?.[1] ?? descriptions[section]}
   section={section}
   noindex={section === 'brands' && !brands.some((b) => b.verified)}
-  alternate={url(otherLocale(locale), section)}
   breadcrumbs={[
     {
       name:
@@ -134,23 +140,17 @@ const privacySections = [
       <HistoryCanopy locale={locale} />
       <section class="container steel-about">
         <div class="about-copy">
-          <h2>{l(locale, 'Ürün grupları', 'Product families')}</h2>
+          <h2>{l(locale, 'Ürün grupları', 'The TECHNICSAN equipment portfolio')}</h2>
           <p>
             {settings.about?.[locale] ||
               l(
                 locale,
                 'Ankara merkezli TECHNICSAN’ın ekipman gruplarını inceleyin.',
-                'Browse the equipment catalogue from TECHNICSAN in Ankara.',
+                'TECHNICSAN is based in Ankara, Türkiye. Our portfolio covers cement bulkers, compressors, cement silos, concrete mixers, LPG equipment and fuel tankers and storage tanks.',
               )}
           </p>
-          {!settings.identityVerified && (
-            <p class="about-pending">
-              {l(
-                locale,
-                'Şirket bilgileri inceleme aşamasındadır.',
-                'Company details are under review.',
-              )}
-            </p>
+          {locale === 'tr' && !settings.identityVerified && (
+            <p class="about-pending">Şirket bilgileri inceleme aşamasındadır.</p>
           )}
         </div>
         <div class="pressure-about-types">
@@ -164,7 +164,7 @@ const privacySections = [
       <section class="photo-callout about-callout">
         <div class="container">
           <div>
-            <h2>{l(locale, 'Ekipman ve satış iletişimi', 'Equipment and sales enquiries')}</h2>
+            <h2>{l(locale, 'Ekipman ve satış iletişimi', 'Discuss your equipment requirements')}</h2>
             <div class="callout-actions">
               <a class="button" href={url(locale, 'machines')}>
                 {l(locale, 'Ürünleri inceleyin', 'Browse products')}
@@ -220,8 +220,8 @@ const privacySections = [
                 <p>
                   {l(
                     locale,
-                    'Formdaki ad, e-posta veya telefon, mesaj, seçilen ürün ve dil bilgileri, TECHNICSAN satış ekibinin talebinize yanıt verebilmesi için Formspree’ye gönderilir. Talepler Formspree hesabında ve satış e-posta kutusunda saklanır.',
-                    'The form sends your name, email or phone, message, selected product and language to Formspree so the TECHNICSAN sales team can respond. Enquiries are stored in the Formspree account and the sales mailbox.',
+                    'Formdaki ad, e-posta veya telefon, mesaj, seçilen ürün ve dil bilgileri, TECHNICSAN satış ekibinin talebinize yanıt verebilmesi için çevrimiçi talep hizmeti sağlayıcısına gönderilir. Talepler talep hizmeti sağlayıcısının hesabında ve satış e-posta kutusunda saklanır.',
+                    'The form sends your name, email or phone, message, selected product and language to our online enquiry provider so the TECHNICSAN sales team can respond. Enquiries are stored in our enquiry provider’s account and the sales mailbox.',
                   )}
                 </p>
                 <p>
@@ -230,7 +230,7 @@ const privacySections = [
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {l(locale, 'Formspree gizlilik politikası', 'Formspree privacy policy')}
+                    {l(locale, 'Talep hizmeti gizlilik politikası', 'Enquiry provider privacy policy')}
                   </a>
                 </p>
                 <p>

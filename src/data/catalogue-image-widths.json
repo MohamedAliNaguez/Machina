@@ -1,0 +1,460 @@
+{
+  "/images/products/bnb-72-e-open-yard-cover.webp": [
+    320,
+    480,
+    640,
+    960
+  ],
+  "/images/products/bnb-72-e-workshop.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-102-d-cover.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-102-d-curved-guard-front.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-102-d-engine-angle.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-102-d-engine-detail.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-102-d-rear.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-102-d-side.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-102-d-square-frame-angle.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-102-d-square-frame-front.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-102-e-cover.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-102-e-frame-angle.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-102-e-front-detail.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-102-e-front.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-102-e-motor-angle.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-102-e-rear.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-102-e-side.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-72-d-cover.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-72-d-engine-side.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-72-d-front-detail.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-72-d-front.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-72-d-rear.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-72-d-side.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-72-e-front.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-72-e-motor-angle.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-72-e-rear.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/catalogue/bnb-72-e-side.webp": [
+    320,
+    640,
+    800,
+    960,
+    1448
+  ],
+  "/images/products/lpg/catalogue/lpg-bobtail-11.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-bobtail-12-clean.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-bobtail-2.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-bobtail-3.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-bobtail-4.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-bobtail-5.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-bobtail-7-clean.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-bobtail-technicsan.webp": [
+    320,
+    640,
+    800,
+    960,
+    1536
+  ],
+  "/images/products/lpg/catalogue/lpg-bulk-storage-tank-transport.webp": [
+    320,
+    640,
+    800,
+    960,
+    1536
+  ],
+  "/images/products/lpg/catalogue/lpg-bulk-storage-tank-workshop.webp": [
+    320,
+    640,
+    800,
+    960,
+    1447
+  ],
+  "/images/products/lpg/catalogue/lpg-cylinder-filling-skid-illustration.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-dispenser-skid-illustration.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-domestic-tank-1.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-domestic-tank-11.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-domestic-tank-12.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-domestic-tank-13.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-domestic-tank-2.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-domestic-tank-3.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-domestic-tank-4.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-domestic-tank-5.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-domestic-tank-6.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-domestic-tank-7.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-domestic-tank-8-clean.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-semi-trailer-2-clean.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-semi-trailer-3-clean.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-semi-trailer-4-clean.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-semi-trailer-8-clean.webp": [
+    320,
+    640,
+    800,
+    960,
+    1200
+  ],
+  "/images/products/lpg/catalogue/lpg-semi-trailer-technicsan.webp": [
+    320,
+    480,
+    640,
+    800,
+    960,
+    1536
+  ],
+  "/images/products/lpg/lpg-vaporiser-gallery-level-indicator.webp": [
+    320,
+    640,
+    800,
+    960,
+    1536
+  ],
+  "/images/products/lpg/lpg-vaporiser-gallery-vessel-detail.webp": [
+    320,
+    640,
+    800,
+    960,
+    1536
+  ],
+  "/images/products/lpg/lpg-vaporiser-gallery-workshop-row.webp": [
+    320,
+    640,
+    800,
+    960,
+    1536
+  ],
+  "/images/products/mixers/wet-system-chute-extension.webp": [
+    320,
+    815
+  ],
+  "/images/products/mixers/wet-system-cooling-fan.webp": [
+    320,
+    1000
+  ],
+  "/images/products/mixers/wet-system-discharge-chute.webp": [
+    320,
+    730
+  ],
+  "/images/products/mixers/wet-system-drive-housing.webp": [
+    320,
+    1535
+  ],
+  "/images/products/mixers/wet-system-drum-access-cover.webp": [
+    320,
+    1075
+  ],
+  "/images/products/mixers/wet-system-fluid-canister.webp": [
+    320,
+    555
+  ],
+  "/images/products/mixers/wet-system-front-equipment.webp": [
+    320,
+    1155
+  ],
+  "/images/products/mixers/wet-system-gauge-and-reservoir.webp": [
+    320,
+    1125
+  ],
+  "/images/products/mixers/wet-system-hydraulic-drive.webp": [
+    320,
+    1535
+  ],
+  "/images/products/mixers/wet-system-hydraulic-valve-block.webp": [
+    320,
+    1485
+  ],
+  "/images/products/mixers/wet-system-mounting-bracket.webp": [
+    320,
+    1080
+  ],
+  "/images/products/mixers/wet-system-push-button-controls.webp": [
+    320,
+    850
+  ],
+  "/images/products/mixers/wet-system-rear-view.webp": [
+    320,
+    1535
+  ]
+}

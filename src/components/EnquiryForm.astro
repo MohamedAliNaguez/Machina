@@ -2,19 +2,24 @@
 import { guideContext } from '../lib/guides';
 import { withBase } from '../lib/paths';
 import { getContent } from '../lib/content';
-import { l, url, labels } from '../lib/i18n';
-import type { Locale } from '../lib/types';
+import { l, url } from '../lib/i18n';
+import type { EnquiryLocale } from '../lib/types';
 import { hostedEnquiryEndpoint, enquiryProvider } from '../lib/sales-email';
+import { getProductBuying } from '../data/product-buying';
 import { getCountries, getCountryCallingCode } from 'libphonenumber-js/min';
 interface Props {
-  locale: Locale;
+  locale: EnquiryLocale;
   machineId?: string;
   heading?: string;
   guideId?: string;
 }
 const { locale, machineId, heading, guideId } = Astro.props;
+const catalogueLocale = locale === 'fr' ? 'en' : locale;
 const { machines, settings, categories, articles } = await getContent();
 const selected = machines.find((machine) => machine.id === machineId);
+const enquiryHint = (id?: string) =>
+  id && locale !== 'fr' ? getProductBuying(id, locale)?.enquiry.join(' · ') : undefined;
+const initialHint = enquiryHint(selected?.id);
 const staticHosting = enquiryProvider === 'formspree';
 const emailDelivery = !!hostedEnquiryEndpoint;
 const disabled = staticHosting && !emailDelivery;
@@ -36,8 +41,8 @@ const phoneCountries = getCountries()
   data-default-guide={guideId}
   data-guide-options={JSON.stringify(
     articles
-      .filter((a) => !a.sample && a.published.includes(locale))
-      .map((a) => guideContext(articles, a.id, locale)),
+      .filter((a) => !a.sample && a.published.includes(catalogueLocale))
+      .map((a) => guideContext(articles, a.id, catalogueLocale)),
   )}
   data-preview={!settings.identityVerified}
   data-static-hosting={staticHosting}
@@ -48,47 +53,54 @@ const phoneCountries = getCountries()
   novalidate
 >
   <h2 tabindex="-1" data-enquiry-heading>
-    {heading || l(locale, 'Teklif isteyin', 'Request a quote')}
+    {heading || l(locale, 'Teklif isteyin', 'Request a quote', 'Demander un devis')}
   </h2>
   <slot name="intro" />
   <p data-guide-context hidden></p>
   <div class="enquiry-machine-context" data-machine-context hidden={!selected}>
     <img
       data-context-image
-      src={withBase((selected || machines[0])?.images[0].src || '')}
+      src={selected?.images[0] ? withBase(selected.images[0].src) : undefined}
+      hidden={!selected?.images[0]}
       alt=""
       width="230"
       height="110"
     />
     <div>
       <strong data-context-model>{selected?.model}</strong>
-      <span data-context-sample>{selected?.sample ? labels(locale).sample : ''}</span>
       <button type="button" data-remove-machine>
-        {l(locale, 'Ürünü kaldır', 'Remove product')}
+        {l(locale, 'Ürünü kaldır', 'Remove product', 'Retirer le produit')}
       </button>
     </div>
   </div>
-  <div class="form-field machine-chooser" data-machine-chooser hidden={!!selected}>
+  <div
+    class="form-field machine-chooser"
+    data-machine-chooser
+    hidden={!!selected || locale === 'fr'}
+  >
     <label for="enquiry-machine">
-      {l(locale, 'İlgilendiğiniz ürün', 'Product of interest')}{' '}
-      <span>{l(locale, '(isteğe bağlı)', '(optional)')}</span>
+      {l(locale, 'İlgilendiğiniz ürün', 'Product of interest', 'Produit recherché')}{' '}
+      <span>{l(locale, '(isteğe bağlı)', '(optional)', '(facultatif)')}</span>
     </label>
     <select id="enquiry-machine" name="machineId">
-      <option value="">{l(locale, 'Genel bilgi talebi', 'General enquiry')}</option>
+      <option value="">
+        {l(locale, 'Genel bilgi talebi', 'General enquiry', 'Demande générale')}
+      </option>
       {categories.map((category) => (
-        <optgroup label={category.name[locale]}>
+        <optgroup label={category.name[catalogueLocale]} lang={catalogueLocale}>
           {machines
-            .filter((m) => m.published.includes(locale) && m.categoryId === category.id)
+            .filter((m) => m.published.includes(catalogueLocale) && m.categoryId === category.id)
             .map((m) => (
               <option
                 value={m.id}
                 selected={m.id === machineId}
                 data-model={m.model}
                 data-family={m.categoryId}
-                data-image={withBase(m.images[0].src)}
+                data-image={m.images[0] ? withBase(m.images[0].src) : undefined}
                 data-sample={m.sample}
+                data-enquiry-hint={enquiryHint(m.id)}
               >
-                {m.name[locale]}
+                {m.name[catalogueLocale]}
               </option>
             ))}
         </optgroup>
@@ -97,13 +109,13 @@ const phoneCountries = getCountries()
   </div>
   <input type="hidden" name="language" value={locale} />
   <div class="form-field">
-    <label for="enquiry-name">{l(locale, 'Adınız', 'Name')} *</label>
+    <label for="enquiry-name">{l(locale, 'Adınız', 'Name', 'Nom')} *</label>
     <input
       id="enquiry-name"
       name="name"
       disabled={disabled}
       autocomplete="name"
-      placeholder={l(locale, 'Adınız ve soyadınız', 'Your full name')}
+      placeholder={l(locale, 'Adınız ve soyadınız', 'Your full name', 'Votre nom complet')}
       required
       maxlength="120"
       aria-describedby="name-error"
@@ -112,24 +124,24 @@ const phoneCountries = getCountries()
   </div>
   <div class="form-row">
     <div class="form-field">
-      <label for="enquiry-email">{l(locale, 'E-posta', 'Email')}</label>
+      <label for="enquiry-email">{l(locale, 'E-posta', 'Email', 'E-mail')}</label>
       <input
         id="enquiry-email"
         name="email"
         disabled={disabled}
         type="email"
         autocomplete="email"
-        placeholder={l(locale, 'E-posta adresiniz', 'Your email address')}
+        placeholder={l(locale, 'E-posta adresiniz', 'Your email address', 'Votre adresse e-mail')}
         maxlength="254"
         aria-describedby="email-error contact-help"
       />
       <span class="field-error" id="email-error"></span>
     </div>
     <div class="form-field">
-      <label for="enquiry-phone">{l(locale, 'Telefon', 'Phone')}</label>
+      <label for="enquiry-phone">{l(locale, 'Telefon', 'Phone', 'Téléphone')}</label>
       <div class="phone-input-group">
         <label class="sr-only" for="enquiry-phone-country">
-          {l(locale, 'Ülke telefon kodu', 'Country calling code')}
+          {l(locale, 'Ülke telefon kodu', 'Country calling code', 'Indicatif téléphonique')}
         </label>
         <select
           id="enquiry-phone-country"
@@ -139,7 +151,11 @@ const phoneCountries = getCountries()
           data-phone-country
         >
           {phoneCountries.map(({ country, name, dialCode }) => (
-            <option value={country} selected={country === 'TR'} data-dial-code={dialCode}>
+            <option
+              value={country}
+              selected={country === (locale === 'fr' ? 'FR' : 'TR')}
+              data-dial-code={dialCode}
+            >
               {dialCode} {name}
             </option>
           ))}
@@ -151,7 +167,12 @@ const phoneCountries = getCountries()
           type="tel"
           inputmode="tel"
           autocomplete="tel"
-          placeholder={l(locale, 'Telefon numaranız', 'Your phone number')}
+          placeholder={l(
+            locale,
+            'Telefon numaranız',
+            'Your phone number',
+            'Votre numéro de téléphone',
+          )}
           maxlength="40"
           aria-describedby="phone-error contact-help"
         />
@@ -160,10 +181,18 @@ const phoneCountries = getCountries()
     </div>
   </div>
   <p class="contact-help" id="contact-help">
-    {l(locale, 'E-posta veya telefon bilgisi girin', 'Provide an email address or a phone number')}
+    {l(
+      locale,
+      'E-posta veya telefon bilgisi girin',
+      'Provide an email address or a phone number',
+      'Indiquez une adresse e-mail ou un numéro de téléphone',
+    )}
   </p>
   <div class="form-field">
-    <label for="enquiry-message">{l(locale, 'Mesajınız', 'Message')} *</label>
+    <label for="enquiry-message">{l(locale, 'Mesajınız', 'Message', 'Message')} *</label>
+    <p class="product-enquiry-hint" id="product-enquiry-hint" hidden={!initialHint}>
+      {initialHint}
+    </p>
     <textarea
       id="enquiry-message"
       name="message"
@@ -172,13 +201,18 @@ const phoneCountries = getCountries()
       required
       minlength="10"
       maxlength="4000"
-      placeholder={l(locale, 'İhtiyacınızı kısaca anlatın', 'Tell us about your requirements')}
-      aria-describedby="message-error"
+      placeholder={l(
+        locale,
+        'İhtiyacınızı kısaca anlatın',
+        'Tell us about your requirements',
+        'Décrivez vos besoins',
+      )}
+      aria-describedby="product-enquiry-hint message-error"
     ></textarea>
     <span class="field-error" id="message-error"></span>
   </div>
   <div class="honeypot" aria-hidden="true">
-    <label for="enquiry-website">Website</label>
+    <label for="enquiry-website">{l(locale, 'Web sitesi', 'Website', 'Site web')}</label>
     <input id="enquiry-website" name="website" tabindex="-1" autocomplete="off" />
   </div>
   {!staticHosting && settings.turnstileSiteKey && <div id="turnstile-widget"></div>}
@@ -187,14 +221,17 @@ const phoneCountries = getCountries()
       <>
         {l(
           locale,
-          'Adınız, iletişim bilgileriniz ve mesajınız, talebinize yanıt verebilmemiz için Formspree üzerinden satış ekibimize iletilir. ',
-          'Your name, contact details and message are sent through Formspree to our sales team so we can respond to your enquiry. ',
+          'Adınız, iletişim bilgileriniz ve mesajınız, talebinize yanıt verebilmemiz için çevrimiçi talep hizmeti üzerinden satış ekibimize iletilir. ',
+          'Your name, contact details and message are sent through our online enquiry service to our sales team so we can respond to your enquiry. ',
+          'Votre nom, vos coordonnées et votre message sont transmis à notre service commercial via notre service de formulaire pour répondre à votre demande. ',
         )}
       </>
     )}
-    {l(locale, 'Göndermeden önce ', 'Read our ')}
-    <a href={url(locale, 'privacy')}>{l(locale, 'gizlilik bildirimini', 'privacy notice')}</a>
-    {l(locale, ' okuyun', ' before submitting')}
+    {l(locale, 'Göndermeden önce ', 'Read our ', 'Consultez notre ')}
+    <a href={locale === 'fr' ? '#confidentialite' : url(locale, 'privacy')}>
+      {l(locale, 'gizlilik bildirimini', 'privacy notice', 'notice de confidentialité')}
+    </a>
+    {l(locale, ' okuyun', ' before submitting', ' avant l’envoi')}
   </p>
   <button
     class="button"
@@ -204,8 +241,8 @@ const phoneCountries = getCountries()
   >
     <span data-submit-label>
       {disabled
-        ? l(locale, 'Yalnızca önizleme', 'Preview only')
-        : l(locale, 'Talep gönder', 'Send enquiry')}
+        ? l(locale, 'Gönderim kapalı', 'Form unavailable', 'Formulaire indisponible')
+        : l(locale, 'Talep gönder', 'Send enquiry', 'Envoyer la demande')}
     </span>
   </button>
   {!emailDelivery && (staticHosting || !settings.identityVerified) && (
@@ -213,13 +250,15 @@ const phoneCountries = getCountries()
       {staticHosting
         ? l(
             locale,
-            'Tasarım önizlemesi · Bu formdan talep gönderimi etkin değil. Talepleriniz için doğrudan telefon, e-posta veya WhatsApp bağlantılarını kullanın.',
-            'Design preview · Sending through this form is not enabled. Use the direct phone, email or WhatsApp links for enquiries.',
+            'Talepleriniz için telefon, e-posta veya mesaj bağlantılarını kullanın.',
+            'For enquiries, use the phone, email or messaging links.',
+            'Pour toute demande, utilisez le téléphone, l’e-mail ou la messagerie.',
           )
         : l(
             locale,
-            'Önizleme · Örnek talepler yerel ortamda saklanır; satış e-postası gönderilmez.',
-            'Preview · Sample enquiries are saved locally; no sales email is sent.',
+            'Bu form talebinizi bu cihazda saklar. E-posta göndermez.',
+            'This form saves your enquiry on this device. It sends no email.',
+            'Ce formulaire enregistre votre demande sur cet appareil. Aucun e-mail n’est envoyé.',
           )}
     </p>
   )}
@@ -229,16 +268,46 @@ const phoneCountries = getCountries()
       {l(
         locale,
         emailDelivery
-          ? 'Formspree güvenli gönderim sayfasında devam edebilirsiniz.'
+          ? 'güvenli gönderim sayfasında devam edebilirsiniz.'
           : 'Bu form için JavaScript gereklidir. Doğrudan iletişim kanallarını kullanabilirsiniz.',
         emailDelivery
-          ? 'You can continue on Formspree’s secure submission page.'
+          ? 'You can continue on the secure submission page.'
           : 'This form requires JavaScript. Use the direct contact channels.',
+        emailDelivery
+          ? 'Vous pouvez continuer sur la page d’envoi sécurisée.'
+          : 'Ce formulaire nécessite JavaScript. Utilisez les liens de contact direct.',
       )}
     </p>
   </noscript>
 </form>
+{locale === 'fr' && (
+  <section id="confidentialite" class="privacy-help">
+    <h3>Confidentialité de votre demande</h3>
+    <p>Vos coordonnées et votre message servent à traiter votre demande commerciale.</p>
+    {emailDelivery && (
+      <p>
+        Les demandes sont conservées par notre prestataire de formulaire et dans la boîte de réception du service
+        commercial. Consultez la{' '}
+        <a href="https://formspree.io/legal/privacy-policy/">
+          politique de confidentialité du prestataire
+        </a>{' '}
+        (en anglais).
+      </p>
+    )}
+    {settings.email && (
+      <p>
+        Pour toute question sur vos données, écrivez à{' '}
+        <a href={'mailto:' + settings.email}>{settings.email}</a>.
+      </p>
+    )}
+  </section>
+)}
 <style>
+  .product-enquiry-hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
   .phone-input-group {
     display: grid;
     grid-template-columns: 7.75rem minmax(0, 1fr);
@@ -259,19 +328,22 @@ const phoneCountries = getCountries()
     const select = form.elements.namedItem('machineId') as HTMLSelectElement;
     const context = form.querySelector<HTMLElement>('[data-machine-context]')!;
     const chooser = form.querySelector<HTMLElement>('[data-machine-chooser]')!;
-    const tr = form.dataset.locale === 'tr';
+    const hint = form.querySelector<HTMLElement>('#product-enquiry-hint')!;
     const update = () => {
       const option = select.selectedOptions[0],
         has = !!select.value;
       context.hidden = !has;
-      chooser.hidden = has;
+      chooser.hidden = has || form.dataset.locale === 'fr';
+      const hintText = option?.dataset.enquiryHint || '';
+      hint.textContent = hintText;
+      hint.hidden = !hintText;
       if (has) {
-        form.querySelector<HTMLImageElement>('[data-context-image]')!.src =
-          option.dataset.image || '';
+        const image = form.querySelector<HTMLImageElement>('[data-context-image]')!;
+        image.hidden = !option.dataset.image;
+        if (option.dataset.image) image.src = option.dataset.image;
+        else image.removeAttribute('src');
         form.querySelector('[data-context-model]')!.textContent =
           option.dataset.model || option.textContent;
-        form.querySelector('[data-context-sample]')!.textContent =
-          option.dataset.sample === 'true' ? (tr ? 'İçerik önizlemesi' : 'Content preview') : '';
       }
     };
     select.addEventListener('change', update);

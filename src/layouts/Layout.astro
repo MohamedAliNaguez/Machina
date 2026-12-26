@@ -21,39 +21,45 @@ import '@fontsource/anton/latin-400.css';
 import '@fontsource/anton/latin-ext-400.css';
 import { getContent, launchReady, isDraftPreview } from '../lib/content';
 import { seoHeadState } from '../lib/seo-head';
+import { frenchEnglishEquivalent } from '../lib/french-release';
+import { localeNames } from '../lib/site-locales';
 import SearchMeasurement from '../components/SearchMeasurement.astro';
 import headingFont from '@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2?url';
-import { labels, l, otherLocale, url, type Section } from '../lib/i18n';
-import type { Locale } from '../lib/types';
+import { labels, l, url, type Section } from '../lib/i18n';
+import type { EnquiryLocale } from '../lib/types';
 interface Props {
-  locale: Locale;
+  locale: EnquiryLocale;
   title: string;
   description: string;
   section?: Section;
-  alternate?: string;
   breadcrumbs?: { name: string; href?: string }[];
   schema?: unknown[];
   noindex?: boolean;
   appearance?: 'default' | 'theatre' | 'steel';
+  desktopIntroOnly?: boolean;
   socialImage?: string;
+  socialImageAlt?: string;
 }
 const {
   locale,
   title,
   description,
   section,
-  alternate,
   breadcrumbs = [],
   schema = [],
   noindex = false,
   appearance = 'steel',
+  desktopIntroOnly = false,
   socialImage,
+  socialImageAlt,
 } = Astro.props;
 const content = await getContent();
 const { settings, brands } = content;
 const copy = labels(locale);
 const origin = new URL(import.meta.env.PUBLIC_SITE_URL || 'http://localhost:4321');
 const canonical = new URL(Astro.url.pathname, origin).href;
+const alternate = frenchEnglishEquivalent(content, Astro.url.pathname, locale, launchReady);
+const alternateLocale = locale === 'fr' ? 'en' : 'fr';
 const {
   page,
   indexing,
@@ -70,14 +76,24 @@ const pageTitle =
 const pageDescription =
   (page.seo?.seoApproval?.[locale] === 'approved' && page.seo?.seoDescription?.[locale]?.trim()) ||
   description;
-const fullTitle = `${pageTitle} | ${settings.name}`;
-const nav: ('machines' | 'brands' | 'guides' | 'about' | 'contact')[] = [
-  'machines',
-  ...(brands.some((b) => b.verified) ? ['brands' as const] : []),
-  'guides',
-  'about',
-  'contact',
-];
+const brandSuffix = ` | ${settings.name}`;
+const fullTitle =
+  pageTitle.toLowerCase() === settings.name.toLowerCase() ||
+  pageTitle.toLowerCase().endsWith(brandSuffix.toLowerCase())
+    ? pageTitle
+    : `${pageTitle}${brandSuffix}`;
+const socialImageUrl = new URL(withBase(socialImage || '/brand/technicsan-social.png'), origin).href;
+const socialAlt = socialImage ? socialImageAlt || pageTitle : settings.name;
+const nav: ('machines' | 'brands' | 'guides' | 'about' | 'contact')[] =
+  locale === 'fr'
+    ? ['contact']
+    : [
+        'machines',
+        ...(brands.some((b) => b.verified) ? ['brands' as const] : []),
+        'guides',
+        'about',
+        'contact',
+      ];
 const baseSchema = indexing
   ? [
       {
@@ -85,7 +101,7 @@ const baseSchema = indexing
         '@type': 'Organization',
         '@id': new URL('/#organization', origin).href,
         name: settings.legalName || settings.name,
-        alternateName: settings.legalName !== settings.name ? settings.name : undefined,
+        alternateName: settings.legalName && settings.legalName !== settings.name ? settings.name : undefined,
         url: origin.href,
         logo: new URL(withBase('/brand/technicsan-white-4k.png'), origin).href,
         email: settings.email,
@@ -127,12 +143,16 @@ const pageSchema = indexing
         description: pageDescription,
         inLanguage: locale,
         isPartOf: { '@id': new URL('/#website', origin).href },
-        about: { '@id': new URL('/#organization', origin).href },
+        about: ['home', 'about', 'contact'].includes(page.kind)
+          ? { '@id': new URL('/#organization', origin).href }
+          : undefined,
         breadcrumb: breadcrumbs.length ? { '@id': canonical + '#breadcrumbs' } : undefined,
         mainEntity:
           page.kind === 'product' || page.kind === 'article'
             ? { '@id': canonical + '#' + page.kind }
-            : undefined,
+            : page.kind === 'category' && schema.length
+              ? { '@id': canonical + '#equipment-list' }
+              : undefined,
       },
     ]
   : [];
@@ -162,6 +182,7 @@ const crumbSchema = breadcrumbs.length
     <meta name="description" content={pageDescription} />
     <meta name="robots" content={indexing ? 'index,follow' : 'noindex,follow'} />
     <meta name="theme-color" content="#003B27" />
+    <slot name="head" />
     {page.kind === 'about' && (
       <>
         <link
@@ -180,7 +201,7 @@ const crumbSchema = breadcrumbs.length
     {approvedAlternate && (
       <link
         rel="alternate"
-        hreflang={otherLocale(locale)}
+        hreflang={alternateLocale}
         href={new URL(approvedAlternate, origin).href}
       />
     )}
@@ -199,11 +220,12 @@ const crumbSchema = breadcrumbs.length
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={pageDescription} />
     <meta property="og:url" content={canonical} />
-    <meta
-      property="og:image"
-      content={new URL(withBase(socialImage || '/brand/technicsan-social.png'), origin).href}
-    />
-    <meta property="og:locale" content={locale === 'tr' ? 'tr_TR' : 'en_GB'} />
+    <meta property="og:image" content={socialImageUrl} />
+    <meta property="og:image:alt" content={socialAlt} />
+    <meta property="og:locale" content={l(locale, 'tr_TR', 'en_GB', 'fr_FR')} />
+    {approvedAlternate && <meta property="og:locale:alternate" content={locale === 'fr' ? 'en_GB' : 'fr_FR'} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image:alt" content={socialAlt} />
     {[...baseSchema, ...pageSchema, ...crumbSchema, ...(indexing ? schema : [])].map((item) => (
       <script type="application/ld+json" set:html={JSON.stringify(item).replace(/</g, '\\u003c')} />
     ))}
@@ -212,24 +234,30 @@ const crumbSchema = breadcrumbs.length
     class:list={{
       'steel-page': true,
       'pressure-site': true,
+      'mobile-catalogue-fonts': page.kind === 'category' || page.kind === 'product',
       'theatre-page': appearance === 'theatre',
     }}
   >
-    <SteelLoader locale={locale} brand={settings.name} />
+    <SteelLoader locale={locale} brand={settings.name} automatic={desktopIntroOnly ? 'desktop' : true} />
     <SearchMeasurement
       locale={locale}
       family={page.family}
       enabled={launchReady && !isDraftPreview}
     />
     <a class="skip-link" href="#main">
-      {l(locale, 'İçeriğe geç', 'Skip to content')}
+      {l(locale, 'İçeriğe geç', 'Skip to content', 'Aller au contenu')}
     </a>
     <header class="site-header">
       <div class="container header-inner">
         <a
           class="wordmark"
           href={url(locale)}
-          aria-label={l(locale, 'TECHNICSAN ana sayfa', 'TECHNICSAN homepage')}
+          aria-label={l(
+            locale,
+            'TECHNICSAN ana sayfa',
+            'TECHNICSAN homepage',
+            'Accueil de TECHNICSAN',
+          )}
         >
           <Brand />
         </a>
@@ -242,7 +270,10 @@ const crumbSchema = breadcrumbs.length
         >
           {l(locale, 'Menü', 'Menu')}
         </button>
-        <nav id="primary-nav" aria-label={l(locale, 'Ana gezinme', 'Main navigation')}>
+        <nav
+          id="primary-nav"
+          aria-label={l(locale, 'Ana gezinme', 'Main navigation', 'Navigation principale')}
+        >
           {nav.map((item) => (
             <a href={url(locale, item)} aria-current={section === item ? 'page' : undefined}>
               {copy[item]}
@@ -250,19 +281,20 @@ const crumbSchema = breadcrumbs.length
           ))}
         </nav>
         <div class="header-actions">
-          <div class="languages" aria-label={l(locale, 'Dil seçimi', 'Language selection')}>
-            <span aria-current="true">{locale.toUpperCase()}</span>
-            <span class="language-divider">/</span>
-            {alternate ? (
-              <a href={alternate} lang={otherLocale(locale)} hreflang={otherLocale(locale)}>
-                {otherLocale(locale).toUpperCase()}
+          {alternate && (
+            <div
+              class="languages"
+              aria-label={l(locale, 'Dil seçimi', 'Language selection', 'Choix de la langue')}
+            >
+              <span aria-current="true" title={localeNames[locale]}>
+                {locale.toUpperCase()}
+              </span>
+              <span class="language-divider">/</span>
+              <a href={alternate} lang={alternateLocale} aria-label={`${alternateLocale.toUpperCase()} – ${localeNames[alternateLocale]}`}>
+                {alternateLocale.toUpperCase()}
               </a>
-            ) : (
-              <a href={url(otherLocale(locale))} lang={otherLocale(locale)}>
-                {otherLocale(locale).toUpperCase()}
-              </a>
-            )}
-          </div>
+            </div>
+          )}
           <a class="button button-small header-quote" href={url(locale, 'contact')}>
             {copy.quote}
           </a>

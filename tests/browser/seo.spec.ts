@@ -26,6 +26,18 @@ test('review HTML excludes search indexing while editorial categories stay separ
   expect(axe.violations).toEqual([]);
 });
 
+test('cement bulker introduction leads into the comparison', async ({ page }) => {
+  await page.goto('/en/categories/cement-bulker/');
+  const introduction = page.locator('.catalogue-heading');
+  await expect(introduction).toContainText('A cement bulker is a tanker trailer');
+  await expect(introduction).toContainText('compressed air');
+  await introduction.getByRole('link', { name: 'Compare V-type and W-type bulkers' }).click();
+  await expect(page).toHaveURL(/#compare-cement-bulkers$/);
+  await expect(page.locator('#compare-cement-bulkers')).toContainText(
+    'Compare V-type and W-type cement bulkers',
+  );
+});
+
 test('analytics waits for consent, ignores failures/previews and excludes private enquiry data', async ({
   page,
 }) => {

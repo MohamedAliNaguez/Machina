@@ -1,9 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { productImageUrl } from '../lib/image-delivery';
-import Breadcrumbs from './Breadcrumbs.astro';
+import CatalogueHeading from './CatalogueHeading.astro';
 import MachineCard from './MachineCard.astro';
 import ProductVisual from './ProductVisual.astro';
+import ProductImagePreload from './ProductImagePreload.astro';
 import ProductLightbox from './ProductLightbox.astro';
 import ContactLinks from './ContactLinks.astro';
 import ProductInspection from './ProductInspection.astro';
@@ -15,45 +16,123 @@ import '../styles/catalogue-showroom.css';
 import { directContactLinks } from '../lib/contact';
 import { withBase } from '../lib/paths';
 import { getContent } from '../lib/content';
-import { l, labels, otherLocale, url } from '../lib/i18n';
+import { l, labels, url } from '../lib/i18n';
 import type { Locale, Machine } from '../lib/types';
 import { getSourceReview } from '../lib/source-review';
 import { relatedEquipment } from '../lib/related-equipment';
+import { mixerConstructionSpecs } from '../data/mixer-reference-specs';
+import { getProductTechnicalDetails } from '../data/product-technical-details';
+import { productSearchCopy, guideSearchTitles } from '../data/english-search-copy';
+import { getProductBuying, unloadingSelection } from '../data/product-buying';
+import { hasReviewedSupplierProduct, isSupplierProductCandidate } from '../lib/seo-policy';
+import { familyProducts } from '../lib/family-products';
+import { cataloguePhotoDescription, catalogueSummary, photoCaption, specificationLabel } from '../lib/catalogue-copy';
+import { repositoryContent } from '../data/repository';
 interface Props {
   locale: Locale;
   machine: Machine;
 }
 const { locale, machine: product } = Astro.props;
 const isSilo = product.categoryId === 'silos';
+const isMixer = product.categoryId === 'mixers';
 const isVType = product.id === 'v-type-silobas';
 const isWType = product.id === 'w-type-silobas';
-const reference = isVType ? vTypeReferenceGroups : isWType ? wTypeReferenceGroups : undefined;
+const isBnb72E = product.id === 'bnb-72-e';
+const buying = getProductBuying(product.id, locale);
+const reviewedSupplierProduct = locale === 'en' && hasReviewedSupplierProduct(product);
+const technicalDetails = locale === 'en' && !reviewedSupplierProduct ? getProductTechnicalDetails(product) : undefined;
+const metadata = locale === 'en' ? productSearchCopy[product.id] : undefined;
+const summary = reviewedSupplierProduct || (isVType && locale === 'en')
+  ? product.summary[locale]
+  : buying?.summary ?? catalogueSummary(product.summary[locale], locale);
+const introduction = technicalDetails?.intro ?? summary;
+const reference = isVType && !reviewedSupplierProduct
+  ? vTypeReferenceGroups
+  : isWType ? wTypeReferenceGroups : undefined;
 const displayedSpecs = isVType && product.technicalReview !== 'approved' ? [] : product.specs;
+const featuredLabels: Partial<Record<string, string[]>> = {
+  'bnb-72-e': ['Motor power', 'Operating pressure', 'Listed flow rate'],
+  'lpg-dispenser-skid-system': ['Application', 'Tank volume'],
+  'lpg-scale-skid-system': ['Application', 'Tank volume'],
+  'lpg-vaporiser': ['Orientation', 'Listed vessel volume'],
+};
+const labelsForProduct = featuredLabels[product.id] ?? [];
+const keySpecs = [
+  ...labelsForProduct.flatMap((label) => displayedSpecs.filter((spec) => spec.label.en === label)),
+  ...displayedSpecs.filter((spec) => !labelsForProduct.includes(spec.label.en)),
+].slice(0, isBnb72E ? 3 : 2);
 const sourceReview = await getSourceReview(product.id);
-const { categories, machines, settings } = await getContent();
+const { articles, categories, machines, settings } = await getContent();
+const unloading = locale === 'en' ? unloadingSelection[product.categoryId] : undefined;
+const linkedFamily = unloading && categories.find(
+  (item) => item.id === unloading.linkedFamily && (item.published ?? ['en', 'tr']).includes(locale),
+);
+const technicalGuideIds: Partial<Record<string, string>> = {
+  'cement-bulker': 'guide-cement-bulker-enquiry',
+  compressors: 'guide-cement-bulker-unloading',
+  silos: 'guide-cement-silo-capacity',
+};
+const technicalGuide = articles.find((article) =>
+  article.id === technicalGuideIds[product.categoryId] && article.published.includes(locale),
+);
 const otherBulker =
-  reference &&
+  (isVType || isWType) &&
   machines.find(
     (item) =>
       item.id === (isVType ? 'w-type-silobas' : 'v-type-silobas') &&
       item.published.includes(locale),
   );
 const images = product.images.filter((image) => !image.placeholder);
+if (product.id === 'wet-system') {
+  const localImages = repositoryContent.machines.find((item) => item.id === product.id)?.images ?? [];
+  for (const image of localImages) {
+    if (!image.src.includes('/wet-system-')) continue;
+    if (!images.some((existing) => existing.alt.en === image.alt.en || existing.src === image.src)) {
+      if (image.src.endsWith('/wet-system-rear-view.webp')) images.splice(1, 0, image);
+      else images.push(image);
+    }
+  }
+}
 const galleryProduct = {
   ...product,
-  images: images.map((image) => ({
-    ...image,
-    label: { ...image.alt, ...(reference ? bulkerPhotoLabel(image) : undefined), ...image.label },
-  })),
+  images: images.map((image) => {
+    const label = { ...image.alt, ...(reference ? bulkerPhotoLabel(image) : undefined), ...image.label };
+    return {
+      ...image,
+      alt: { en: cataloguePhotoDescription(image.alt.en), tr: cataloguePhotoDescription(image.alt.tr) },
+      label: {
+        en: photoCaption(label.en, image.alt.en),
+        tr: photoCaption(label.tr, image.alt.tr),
+      },
+    };
+  }),
 };
 const category = categories.find((item) => item.id === product.categoryId)!;
+const siblings = familyProducts(machines, category.id, locale);
+const alternative = siblings.find((item) => item.id === buying?.alternative?.id);
+const currentPosition = siblings.findIndex((item) => item.id === product.id);
+const previous = siblings[currentPosition - 1];
+const next = siblings[currentPosition + 1];
+const familyUrl = url(locale, 'categories', category.slug[locale]);
+const familyNames: Record<string, string> = {
+  'cement-bulker': 'cement bulkers',
+  'lpg-catalog': 'LPG equipment',
+  mixers: 'mixers',
+  compressors: 'compressors',
+  silos: 'silos',
+};
+const browseFamily = l(locale, category.name[locale], 'Browse ' + (familyNames[category.id] ?? category.name[locale]));
 const copy = labels(locale);
-const inspectionModel = getProductModel(product.id);
+const inspectionModel = reviewedSupplierProduct ? undefined : getProductModel(product.id);
 const related = relatedEquipment(product, machines, locale);
 const photo = galleryProduct.images[0] || product.images[0];
 const hasGallery = images.length > 0;
-const referenceImages = images.some((image) => image.illustrative);
-const portraitSilo = isSilo && (photo.dimensions?.height ?? 0) > (photo.dimensions?.width ?? 0);
+const showIllustrativeGalleryNote =
+  locale === 'en' && (isVType || isBnb72E) && images.some((image) => image.illustrative);
+const photoSizes =
+  '(max-width: 700px) calc(90vw - 10px), (max-width: 900px) calc(90vw - 326px), ' +
+  '(max-width: 1250px) calc(59vw - 50px), min(calc(63vw - 60px), 880px)';
+const portraitSilo = isSilo && (photo?.dimensions?.height ?? 0) > (photo?.dimensions?.width ?? 0);
 const whatsapp = directContactLinks(settings, locale, {
   name: product.name[locale],
   url: new URL(
@@ -67,7 +146,7 @@ const contact =
   url(locale, 'contact') + '?product=' + encodeURIComponent(product.id) + '#sales-enquiry';
 const crumbs = [
   { name: copy.machines, href: url(locale, 'machines') },
-  { name: category.name[locale], href: url(locale, 'categories', category.slug[locale]) },
+  { name: category.name[locale], href: familyUrl },
   { name: product.name[locale] },
 ];
 const origin = import.meta.env.DEV
@@ -81,7 +160,9 @@ const schema = product.sample
         '@type': 'Product',
         '@id': new URL(url(locale, 'machines', product.slug[locale]), origin).href + '#product',
         url: new URL(url(locale, 'machines', product.slug[locale]), origin).href,
-        manufacturer: { '@id': new URL('/#organization', origin).href },
+        manufacturer: settings.manufacturerVerified && !isSupplierProductCandidate(product.id)
+          ? { '@id': new URL('/#organization', origin).href }
+          : undefined,
         mainEntityOfPage: {
           '@id': new URL(url(locale, 'machines', product.slug[locale]), origin).href + '#webpage',
         },
@@ -106,24 +187,80 @@ const schema = product.sample
 
 <Layout
   locale={locale}
-  title={product.name[locale]}
-  description={product.summary[locale]}
+  desktopIntroOnly
+  title={metadata?.title ?? product.name[locale]}
+  description={metadata?.description ?? summary}
   section="machines"
-  alternate={
-    product.published.includes(otherLocale(locale))
-      ? url(otherLocale(locale), 'machines', product.slug[otherLocale(locale)])
-      : undefined
-  }
   breadcrumbs={crumbs}
   schema={schema}
-  socialImage={photo.placeholder ? undefined : photo.src}
+  socialImage={photo?.placeholder ? undefined : photo?.src}
+  socialImageAlt={photo?.placeholder ? undefined : photo?.alt[locale]}
 >
+  {hasGallery && photo && (
+    <ProductImagePreload slot="head" src={photo.src} width={photo.dimensions?.width} sizes={photoSizes} />
+  )}
   <div class:list={['showroom-product', { 'showroom-silo-portrait': portraitSilo }]}>
+    <CatalogueHeading
+      locale={locale}
+      items={crumbs}
+      title={product.name[locale]}
+      description={introduction}
+    >
+      {alternative && buying?.alternative && (
+        <a class="text-link product-alternative" href={url(locale, 'machines', alternative.slug[locale])}>
+          {buying.alternative.text}
+        </a>
+      )}
+    </CatalogueHeading>
     <section class="pressure-product-hero">
       <div class="container">
-        <Breadcrumbs locale={locale} items={crumbs} />
-        <div class="pressure-product-overview">
-          <div class="pressure-product-media">
+
+        {currentPosition >= 0 && (
+          <nav
+            class="product-family-nav"
+            aria-label={l(locale, 'Ürün grubu gezintisi', 'Browse products in this family')}
+          >
+            {previous ? (
+              <a class="product-family-previous" href={url(locale, 'machines', previous.slug[locale])}>
+                <span>{l(locale, 'Önceki', 'Previous')}</span><strong>{previous.name[locale]}</strong>
+              </a>
+            ) : (
+              <span class="product-family-previous product-family-boundary" aria-disabled="true">
+                <span aria-hidden="true">←</span> {l(locale, 'Önceki', 'Previous')}
+              </span>
+            )}
+            <details class="product-family-picker">
+              <summary>{browseFamily}</summary>
+              <div class="product-family-menu">
+                <ul>
+                  {siblings.map((item) => (
+                    <li>
+                      {item.id === product.id ? (
+                        <span aria-current="page">{item.name[locale]}</span>
+                      ) : (
+                        <a href={url(locale, 'machines', item.slug[locale])}>{item.name[locale]}</a>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                <a class="product-family-all" href={familyUrl}>
+                  {l(locale, 'Ürün grubunu görüntüleyin', 'View family catalogue')}
+                </a>
+              </div>
+            </details>
+            {next ? (
+              <a class="product-family-next" href={url(locale, 'machines', next.slug[locale])}>
+                <span>{l(locale, 'Sonraki', 'Next')}</span><strong>{next.name[locale]}</strong>
+              </a>
+            ) : (
+              <span class="product-family-next product-family-boundary" aria-disabled="true">
+                {l(locale, 'Sonraki', 'Next')} <span aria-hidden="true">→</span>
+              </span>
+            )}
+          </nav>
+        )}
+        <div class:list={['pressure-product-overview', { 'product-overview-text-only': !photo }]}>
+          {photo && <div class="pressure-product-media">
             {(hasGallery || inspectionModel) && (
               <div
                 class="product-media-controls"
@@ -131,9 +268,7 @@ const schema = product.sample
               >
                 {hasGallery && (
                   <span class="product-photo-tab">
-                    {referenceImages
-                      ? l(locale, 'Referans görseller', 'Reference images')
-                      : l(locale, 'Fotoğraflar', 'Photographs')}
+                    {l(locale, 'Galeri', 'Gallery')}
                   </span>
                 )}
                 {inspectionModel && (
@@ -171,7 +306,9 @@ const schema = product.sample
                   <ProductVisual
                     id="product-main-image"
                     src={photo.src}
+                    sizes={photoSizes}
                     alt={photo.alt[locale]}
+                    dimensions={photo.dimensions}
                     locale={locale}
                     placeholder={photo.placeholder}
                     priority
@@ -205,6 +342,13 @@ const schema = product.sample
                 </span>
               )}
             </div>
+            {showIllustrativeGalleryNote && (
+              <p class="product-gallery-note">
+                {isVType
+                  ? 'The views show the trailer layout and discharge area. Use the quote drawing to check the outlet, chassis and fittings for your build.'
+                  : 'Use the motor nameplate and mounting drawing for the quoted unit to check its electrical and installation requirements.'}
+              </p>
+            )}
             {images.length > 1 && (
               <>
                 <div class="product-gallery-navigation">
@@ -282,22 +426,36 @@ const schema = product.sample
               </>
             )}
             {hasGallery && <ProductLightbox product={galleryProduct} locale={locale} />}
-          </div>
+          </div>}
           <div class="pressure-product-summary">
-            <span class="pressure-product-type">{category.name[locale]}</span>
-            <h1>{product.name[locale]}</h1>
-            <p class="pressure-product-lead">{product.summary[locale]}</p>
+
+            <div class="product-sales-actions">
+              <a class="button button-accent" href={contact} data-primary-quote>
+                {copy.quote}
+              </a>
+              {whatsapp && (
+                <a
+                  class="product-whatsapp"
+                  href={whatsapp.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {l(locale, 'Mesaj gönderin', 'Message the sales team')}
+                  <span class="sr-only">{l(locale, ' (yeni sekme)', ' (new tab)')}</span>
+                </a>
+              )}
+            </div>
             {reference ? (
               <div class="bulker-reference-summary">
                 <a class="text-link" href="#specifications">
-                  {l(locale, 'Referans teknik özellikler', 'Reference specifications')}
+                  {l(locale, 'Teknik özellikler', 'Specifications')}
                 </a>
                 <p>
                   {isVType
                     ? l(
                         locale,
-                        '30, 34 ve 37 m³ · Tek sevk hunisi · Karbon çeliği',
-                        '30, 34 and 37 m³ · One discharge hopper · Carbon steel',
+                        'Hacim, taşıma kapasitesi ve boşaltma bağlantısını teklif aşamasında belirleyin.',
+                        'Specify vessel volume, payload and discharge connection for your quote.',
                       )
                     : l(
                         locale,
@@ -316,31 +474,15 @@ const schema = product.sample
             ) : (
               displayedSpecs.length > 0 && (
                 <dl class="product-key-facts">
-                  {displayedSpecs.slice(0, 2).map((spec) => (
+                  {keySpecs.map((spec) => (
                     <div>
-                      <dt>{spec.label[locale]}</dt>
+                      <dt>{specificationLabel(spec.label[locale])}</dt>
                       <dd>{spec.value}</dd>
                     </div>
                   ))}
                 </dl>
               )
             )}
-            <div class="product-sales-actions">
-              <a class="button button-accent" href={contact} data-primary-quote>
-                {copy.quote}
-              </a>
-              {whatsapp && (
-                <a
-                  class="product-whatsapp"
-                  href={whatsapp.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {l(locale, 'WhatsApp ile görüşün', 'Discuss on WhatsApp')}
-                  <span class="sr-only">{l(locale, ' (yeni sekme)', ' (new tab)')}</span>
-                </a>
-              )}
-            </div>
             <div class="product-direct-contact">
               <ContactLinks
                 locale={locale}
@@ -357,15 +499,7 @@ const schema = product.sample
                 {l(locale, 'Satış ekibi tarafından teyit edilir', 'Subject to sales confirmation')}
               </p>
             )}
-            {product.sample && (
-              <p class="pressure-preview-note">
-                {l(
-                  locale,
-                  'Teknik özellikleri ve tedarik durumunu satış ekibiyle teyit edin.',
-                  'Confirm specifications and availability with sales.',
-                )}
-              </p>
-            )}
+
             {sourceReview && (
               <aside
                 class="source-review"
@@ -400,7 +534,9 @@ const schema = product.sample
     >
       <a href="#overview">{l(locale, 'Genel bakış', 'Overview')}</a>
       <a href="#specifications">{l(locale, 'Teknik özellikler', 'Specifications')}</a>
-      <a href="#applications">{l(locale, 'Uygulamalar', 'Applications')}</a>
+      <a href="#applications">
+        {buying ? l(locale, 'Teklif bilgileri', 'Quote details') : l(locale, 'Uygulamalar', 'Applications')}
+      </a>
       {product.brochure && <a href="#documents">{l(locale, 'Belgeler', 'Documents')}</a>}
     </nav>
     <section class="product-editorial-overview" id="overview">
@@ -408,14 +544,19 @@ const schema = product.sample
         <div>
           <h2>{l(locale, 'Ürün hakkında', 'Product overview')}</h2>
         </div>
-        <p>{product.description[locale]}</p>
+        <p>{technicalDetails?.overview ?? (reviewedSupplierProduct || (isVType && locale === 'en')
+          ? product.description[locale]
+          : product.description[locale].replace("The reference range illustrates", "Listed configurations include").replace("The reference table lists", "The table lists"))}</p>
       </div>
     </section>
     <div class="container pressure-product-information">
       <section id="applications">
         <h2>{l(locale, 'Teklif için gereken bilgiler', 'What to include in your enquiry')}</h2>
         <ul class="pressure-requirements">
-          {(category.requirements?.[locale] || product.applications[locale]).map((requirement) => (
+          {(buying?.enquiry ?? (isMixer
+            ? product.applications[locale]
+            : category.requirements?.[locale] || product.applications[locale]
+          )).map((requirement) => (
             <li>{requirement}</li>
           ))}
         </ul>
@@ -431,30 +572,52 @@ const schema = product.sample
           >
             <table>
               <caption>
-                {l(
-                  locale,
-                  'Nihai konfigürasyonu satış ekibiyle teyit edin',
-                  'Confirm the final configuration with sales',
-                )}
+                {isBnb72E && locale === 'en' && !reviewedSupplierProduct
+                  ? 'BNB 72 electric configuration figures. Confirm motor and mounting details on the quote drawing. See the airflow note below for sizing.'
+                  : product.categoryId === 'fuel-tankers-and-storage' && product.technicalReview !== 'approved'
+                  ? l(locale, 'Katalog verileri. Teklif edilen konfigürasyonun özelliklerini ve belgelerini teyit edin.', 'Catalogue specifications. Use the quoted drawing and documents for the selected build.')
+                  : product.id === 'lpg-vaporiser'
+                  ? l(
+                      locale,
+                      'Buharlaştırma debisini ve nihai konfigürasyonu satış ekibiyle teyit edin.',
+                      'Vessel size and orientation. Use the continuous vapour output in kg/h when selecting a unit.',
+                    )
+                  : l(
+                      locale,
+                      isMixer
+                        ? 'Konfigürasyonlar'
+                        : 'Nihai konfigürasyonu satış ekibiyle teyit edin',
+                      isMixer
+                        ? 'Configurations'
+                        : 'Specifications for comparing configurations',
+                    )}
               </caption>
               <tbody>
                 {displayedSpecs.map((spec) => (
                   <tr>
-                    <th scope="row">{spec.label[locale]}</th>
+                    <th scope="row">{specificationLabel(spec.label[locale])}</th>
                     <td>{spec.value}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+        ) : isMixer ? (
+          <p class="section-note">
+            {l(
+              locale,
+              'Kapasite, toplam ağırlık ve montaj ölçüleri proje için belirlenir.',
+              'Capacity, total weight and mounting dimensions are specified for each project.',
+            )}
+          </p>
         ) : (
           !reference && (
             <div class="pressure-data-pending">
               <strong>
                 {l(
                   locale,
-                  'Doğrulanmış ürün bilgileri bekleniyor',
-                  'Verified product data pending',
+                  'Teknik bilgiler talep üzerine paylaşılır',
+                  'Specifications available on request',
                 )}
               </strong>
               <p>
@@ -467,14 +630,79 @@ const schema = product.sample
             </div>
           )
         )}
+        {technicalDetails && (
+          <div class="product-configuration-details">
+            <h3>Configuration details</h3>
+            <dl>
+              {technicalDetails.details.map(([topic, explanation]) => (
+                <div>
+                  <dt>{topic}</dt>
+                  <dd>{explanation}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+        {(technicalGuide || linkedFamily || (reviewedSupplierProduct && otherBulker)) && (
+          <div class="product-configuration-links">
+            {technicalGuide && (
+              <a class="text-link" href={url(locale, 'guides', technicalGuide.slug[locale])}>
+                {guideSearchTitles[technicalGuide.id] || technicalGuide.title[locale]}
+              </a>
+            )}
+            {linkedFamily && unloading && (
+              <a class="text-link" href={url(locale, 'categories', linkedFamily.slug[locale])}>
+                {unloading.linkText}
+              </a>
+            )}
+            {reviewedSupplierProduct && otherBulker && (
+              <a class="text-link" href={url(locale, 'machines', otherBulker.slug[locale])}>
+                Compare with the W-type
+              </a>
+            )}
+          </div>
+        )}
+        {isMixer && (
+          <div class="bulker-reference-specs">
+            <h3>
+              {l(locale, 'Bileşen özellikleri', 'Example component specifications')}
+            </h3>
+            <p class="section-note">
+              {l(
+                locale,
+                'Malzeme, bileşen ve montaj seçenekleri konfigürasyona göre değişir. Teklif edilen donanımı teyit edin.',
+                'These construction examples describe components from a published mixer range. Confirm the materials and mounting details for the quoted build.',
+              )}
+            </p>
+            <div
+              class="table-scroll"
+              tabindex="0"
+              role="region"
+              aria-label={l(locale, 'Bileşen özellikleri', 'Example component specifications')}
+            >
+              <table>
+                <tbody>
+                  {mixerConstructionSpecs.map(([en, tr, value, translated]) => (
+                    <tr>
+                      <th scope="row">{l(locale, tr, en)}</th>
+                      <td>{l(locale, translated ?? value, value)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
         {reference && (
           <div class="bulker-reference-specs">
-            <h3>{l(locale, 'Referans konfigürasyonları', 'Reference configurations')}</h3>
+            <h3>{l(locale, 'Konfigürasyonları', isVType ? 'Configuration comparison' : 'Configurations')}</h3>
             <p class="section-note">
               {l(
                 locale,
                 'Değerler referans konfigürasyonlara aittir. Fotoğraflardaki aracın kapasitesini, basınç sınırlarını, donanımını ve uygunluk belgelerini teklif aşamasında teyit edin.',
-                'Figures are for reference configurations. Confirm the pictured trailer’s capacity, pressure limits, equipment and conformity documents when requesting a quotation.',
+                isVType
+                  ? 'These figures are for configuration comparison. Use your quote to confirm the selected volume, tare, permitted payload, outlet layout and applicable documents.'
+                  : 'When requesting a quote, confirm capacity, pressure limits and included equipment, and ask for the conformity documents.',
               )}
             </p>
             {reference.map(({ title, rows }) => (
@@ -513,6 +741,15 @@ const schema = product.sample
         <section class="product-configuration-table">
           <span class="eyebrow">{product.model}</span>
           <h2>{l(locale, 'Model konfigürasyonları', 'Model configurations')}</h2>
+          {isMixer && (
+            <p class="section-note">
+              {l(
+                locale,
+                'Tablo 6, 8, 9 ve 10 m³ referans konfigürasyonlarını kapsar. 12 m³ seçeneğinin ayrıntılarını ve güç değerinin birimini satış ekibiyle teyit edin.',
+                'The table covers the 6, 8, 9 and 10 m³ configurations. Confirm the 12 m³ specifications and the power unit with sales.',
+              )}
+            </p>
+          )}
           <div
             class="table-scroll"
             tabindex="0"
@@ -584,6 +821,11 @@ const schema = product.sample
 <script src="../scripts/product-navigation.ts"></script>
 
 <style>
+  .product-gallery-note {
+    margin: 8px 0 12px;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
   .product-direct-contact {
     margin-top: 16px;
   }

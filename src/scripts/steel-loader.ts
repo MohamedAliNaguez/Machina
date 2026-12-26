@@ -142,7 +142,8 @@ if (loader) {
     if (document.hidden && !preview) hide('background', true);
   });
 
-  if (root.dataset.automatic === 'true') {
+  const automatic = root.dataset.automatic;
+  if (automatic === 'true' || automatic === 'desktop') {
     let visited = false;
     try {
       visited = sessionStorage.getItem(sessionKey) === 'seen';
@@ -153,7 +154,9 @@ if (loader) {
     }
     const navigation = performance.getEntriesByType('navigation')[0] as
       PerformanceNavigationTiming | undefined;
-    if (visited || reducedMotion.matches || navigation?.type === 'back_forward') {
+    if (automatic === 'desktop' && matchMedia('(max-width: 760px)').matches) {
+      hide('mobile-home', true);
+    } else if (visited || reducedMotion.matches || navigation?.type === 'back_forward') {
       hide(visited ? 'session-skipped' : 'motion-or-history-skipped', true);
     } else {
       show();

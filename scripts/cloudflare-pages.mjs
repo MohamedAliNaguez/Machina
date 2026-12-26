@@ -22,18 +22,26 @@ const env = {
   SANITY_PREVIEW: 'false',
   PUBLIC_LAUNCH_READY: String(release),
 };
-const run = (args) => {
-  const result = spawnSync(process.execPath, args, { env, stdio: 'inherit', windowsHide: true });
+const run = (args, capture = false) => {
+  const result = spawnSync(process.execPath, args, {
+    env,
+    stdio: capture ? ['inherit', 'pipe', 'inherit'] : 'inherit',
+    encoding: 'utf8',
+    windowsHide: true,
+  });
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status || 1);
+  return result.stdout;
 };
-if (release) run(['scripts/verify-launch.mjs']);
+const approvedPaths = release
+  ? JSON.parse(run(['scripts/verify-launch.mjs', '--approved-paths'], true))
+  : [];
 if (!process.argv.includes('--skip-build')) {
   run(['scripts/astro.mjs', 'check']);
   run(['scripts/astro.mjs', 'build']);
   run(['scripts/postbuild.mjs']);
 }
-run(['scripts/verify-build.mjs']);
+run(['scripts/verify-build.mjs', '--approved-paths', JSON.stringify(approvedPaths)]);
 const html = await readFile('dist/en/contact/index.html', 'utf8');
 if (!html.includes('data-delivery="formspree"') || !html.includes('https://formspree.io/f/'))
   throw new Error('Cloudflare deployment requires the working sales enquiry endpoint.');

@@ -39,6 +39,33 @@ async function walk(dir) {
 }
 // Development experiments must never be shipped, even in review-mode deployments.
 await rm('dist/design', { recursive: true, force: true });
+// Keep the retired supplier-branded LPG originals out of published builds.
+const retiredLpgPhotos = {
+  'semi-trailer': [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+  bobtail: [6, 7, 8, 9, 10, 12],
+  'domestic-tank': [8, 9, 10],
+};
+await Promise.all(
+  Object.entries(retiredLpgPhotos).flatMap(([product, photos]) =>
+    photos.flatMap((photo) =>
+      ['.webp', '-320.webp'].map((suffix) =>
+        rm(`dist/images/products/lpg/catalogue/lpg-${product}-${photo}${suffix}`, { force: true }),
+      ),
+    ),
+  ),
+);
+const retiredSkidPhotos = /\/lpg-(?:dispenser-skid-system-[12]|scale-skid-(?:system-[1-5]|technicsan-[1-3]))(?:-320)?\.webp$/;
+for (const directory of ['dist/images/products/lpg', 'dist/images/products/lpg/catalogue']) {
+  const photos = await readdir(directory).catch((error) => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  await Promise.all(
+    photos.map((photo) => `${directory}/${photo}`)
+      .filter((path) => retiredSkidPhotos.test(path))
+      .map((path) => rm(path, { force: true })),
+  );
+}
 const files = await walk('dist');
 const xml = (value) =>
   value
@@ -48,9 +75,31 @@ const xml = (value) =>
     .replaceAll('"', '&quot;');
 const urls = [];
 const redirects = [];
+const retiredManifest = 'dist/retired-turkish-routes.json';
+const retired = JSON.parse(
+  await readFile(retiredManifest, 'utf8').catch((error) => {
+    if (error.code !== 'ENOENT') throw error;
+    return '{}';
+  }),
+);
+await rm(retiredManifest, { force: true });
 const inlineScriptHashes = new Set();
 for (const file of files.filter((f) => f.endsWith('.html'))) {
   let html = await readFile(file, 'utf8');
+  const hasRemotePhotoPreload =
+    /^dist\/en\/(?:categories|products)\//.test(file) &&
+    /<link rel="preload" as="image" imagesrcset="https:\/\/cdn\.sanity\.io\/images\//.test(html);
+  if (file === 'dist/en/index.html' || hasRemotePhotoPreload) {
+    // Parallelize the remote lead photo with the rest of the initial render.
+    // Astro emits base-prefixed asset URLs, so these styles retain their font and image paths.
+    for (const [tag, filename] of html.matchAll(
+      /<link rel="stylesheet" href="\/(?!\/)[^"<>]*_astro\/([\w.-]+\.css)">/g,
+    )) {
+      const css = await readFile(`dist/_astro/${filename}`, 'utf8');
+      html = html.replace(tag, () => `<style>${css.replace(/<\/style/gi, '\\3c /style')}</style>`);
+    }
+    await writeFile(file, html);
+  }
   // Astro inlines small modules. Authorize their exact contents without unsafe-inline.
   for (const [, attributes, source] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
     if (!source.trim() || /\bsrc\s*=|application\/ld\+json/.test(attributes)) continue;
@@ -109,6 +158,7 @@ if (
     source
       .replace('/*__TECHNICSAN_SEARCH_RELEASE__*/ false', String(live))
       .replace('/*__TECHNICSAN_ALIASES__*/ {}', JSON.stringify(aliases))
+      .replace('/*__TECHNICSAN_TURKISH_RETIREMENT__*/ {}', JSON.stringify(retired))
       .replace('/*__TECHNICSAN_AVAILABILITY__*/ {}', JSON.stringify(sanity))
       .replace('/*__TECHNICSAN_SCRIPT_HASHES__*/ []', JSON.stringify([...inlineScriptHashes])),
   );
@@ -130,7 +180,7 @@ if (
 }
 await writeFile(
   'dist/_redirects',
-  '/ ' + (base === '/' ? '' : base) + '/en/ 302\n' + redirects.join('\n') + '\n',
+  '/ ' + (base === '/' ? '' : base) + '/en/ 301\n' + redirects.join('\n') + '\n',
 );
 if (hostedOnGitHub) {
   await writeFile('dist/.nojekyll', '');

@@ -157,7 +157,7 @@ export function cementUnloadingGuide(): Article {
     ],
     seoTitle: en('Cement Bulker Unloading & Compressor Selection | TECHNICSAN'),
     seoDescription: en(
-      'Compare compressor configurations, evaluate cement unloading performance and calculate illustrative turnaround time and annual fleet time value.',
+      'Compare compressor configurations, evaluate cement unloading performance and calculate estimated turnaround time and annual fleet time value.',
     ),
     seoApproval: { en: 'pending', tr: 'pending' },
     sample: true,

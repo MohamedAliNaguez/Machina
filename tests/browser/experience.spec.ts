@@ -26,7 +26,7 @@ test('family pages put the product grid first and share the catalogue card treat
         ),
     ).toBeTruthy();
     expect(await first.evaluate((e) => getComputedStyle(e).borderRadius)).toBe('8px');
-    expect(await first.locator('h3').evaluate((e) => getComputedStyle(e).fontFamily)).toContain(
+    expect(await first.getByRole('heading').evaluate((e) => getComputedStyle(e).fontFamily)).toContain(
       'Barlow',
     );
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -68,7 +68,7 @@ test('mobile product enquiry opens the selected form directly and section highli
   const header = (await page.locator('.site-header').boundingBox())!.height;
   expect(top).toBeGreaterThanOrEqual(header);
   expect(top).toBeLessThan(header + 100);
-  await page.getByRole('link', { name: 'TR', exact: true }).click();
+  await page.getByRole('link', { name: /Français/ }).click();
   await expect(page.locator('[name="machineId"]')).toHaveValue('lpg-bulk-storage-tank');
   await expect(page.locator('[data-enquiry-heading]')).toBeFocused();
 });
@@ -111,11 +111,11 @@ test('silo capacity groups use the shared cards and keep capacity-specific quote
   await expect(page.locator('[name="message"]')).toHaveValue(/25 \/ 30 \/ 50 t/);
 });
 
-test('gallery paints its preview immediately and retains it if the detailed source fails', async ({
+test('gallery keeps the visible photo and caption if the next image fails, then retries', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/en/products/lpg-bulk-storage-tank/');
+  await page.goto('/en/products/lpg-vaporiser/');
   await expect
     .poll(() =>
       page
@@ -126,21 +126,30 @@ test('gallery paints its preview immediately and retains it if the detailed sour
   const photos = JSON.parse(
     (await page.locator('[data-product-gallery]').getAttribute('data-photos'))!,
   );
-  await page.route(photos[0].src, async (route) => {
+  expect(photos.length).toBeGreaterThan(1);
+  const nextPhoto = new URL(photos[1].src, page.url()).href;
+  await page.route(nextPhoto, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 700));
     await route.abort();
   });
   await page.locator('[data-gallery-open]').click();
   const view = page.locator('[data-gallery-view]');
   await expect(view).toBeVisible();
+  await expect(page.locator('[data-gallery-stage]')).not.toHaveAttribute('aria-busy', 'true');
+  await page.locator('[data-gallery-next]').click();
   await expect
     .poll(() => view.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0))
     .toBe(true);
   await expect(page.locator('[data-gallery-retry]')).toBeVisible();
+  await expect(view).toHaveAttribute('src', photos[0].src);
+  await expect(page.locator('[data-gallery-caption]')).toHaveText(photos[0].label || photos[0].alt);
+  await expect(page.locator('[data-gallery-count]')).toHaveText(`1 / ${photos.length}`);
   await expect(page.locator('[data-mobile-quote]')).toBeHidden();
-  await page.unroute(photos[0].src);
+  await page.unroute(nextPhoto);
   await page.locator('[data-gallery-retry]').click();
   await expect(page.locator('[data-gallery-recovery]')).toBeHidden();
+  await expect(view).toHaveAttribute('src', photos[1].src);
+  await expect(page.locator('[data-gallery-count]')).toHaveText(`2 / ${photos.length}`);
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-gallery-open]')).toBeFocused();
 });

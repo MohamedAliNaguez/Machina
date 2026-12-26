@@ -1,5 +1,6 @@
 ---
-import { withBase } from '../lib/paths';
+import { desktopPressureArtwork, mobilePressureArtwork, pressureArtworkSizes, pressureArtworkSrc } from '../lib/pressure-artwork';
+import compactMobileArtwork from '../assets/pressure-lime-framed-mobile.avif?inline';
 import '../styles/pressure-motion.css';
 ---
 
@@ -11,16 +12,21 @@ import '../styles/pressure-motion.css';
   data-motion="static"
 >
   <span class="pressure-machine-stage" data-pressure-stage>
-    <img
-      src={withBase('/images/brand/pressure-lime-1774.webp')}
-      srcset={`${withBase('/images/brand/pressure-lime-800.webp')} 800w, ${withBase('/images/brand/pressure-lime-1400.webp')} 1400w, ${withBase('/images/brand/pressure-lime-1774.webp')} 1774w`}
-      sizes="(max-width: 700px) 100vw, (max-width: 1400px) 92vw, 1320px"
-      width="1774"
-      height="887"
-      alt=""
-      loading="eager"
-      fetchpriority="high"
-    />
+    <picture>
+      {/* The compact source travels with the HTML to eliminate a separate image request on phones. */}
+      <source media="(max-width: 520px)" type="image/avif" srcset={compactMobileArtwork} width="800" height="248" />
+      <source media="(max-width: 760px)" srcset={mobilePressureArtwork} sizes={pressureArtworkSizes} width="1774" height="550" />
+      <img
+        src={pressureArtworkSrc}
+        srcset={desktopPressureArtwork}
+        sizes={pressureArtworkSizes}
+        width="1774"
+        height="887"
+        alt=""
+        loading="eager"
+        fetchpriority="high"
+      />
+    </picture>
     <svg class="pressure-motion-rig" viewBox="0 155 1774 550" fill="none" focusable="false">
       <defs>
         <!-- Every raster patch shares the already-decoded responsive image. -->

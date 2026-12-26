@@ -31,13 +31,13 @@ test('procurement tools calculate screening examples, reject invalid values and 
 }) => {
   await page.goto(path);
   const payload = page.locator('[data-buyer-tool="payload"]');
-  await payload.getByRole('button', { name: 'Load illustrative example' }).click();
+  await payload.getByRole('button', { name: 'Load calculation inputs' }).click();
   await expect(payload.locator('[data-result] strong')).toHaveText('25.5 t');
   await payload.locator('input[name="fill"]').fill('101');
   await expect(payload.locator('[data-result]')).toContainText('Check the values');
   await payload.locator('input[name="fill"]').fill('90');
   const unloading = page.locator('[data-buyer-tool="unloading"]');
-  await unloading.getByRole('button', { name: 'Load illustrative example' }).click();
+  await unloading.getByRole('button', { name: 'Load calculation inputs' }).click();
   await expect(unloading.locator('[data-result]')).toHaveText('Assumed total time: 61 min');
   const diagram = page.locator('[data-buyer-tool="components"]');
   await diagram.locator('[data-part="3"]').click();

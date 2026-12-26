@@ -24,6 +24,17 @@
   transform-box: fill-box;
   transform-origin: center;
 }
+@media (max-width: 760px) {
+  .pressure-heading .pressure-heading-art {
+    mask-image: none;
+  }
+  .pressure-heading-art .pressure-machine-stage img {
+    top: 0;
+  }
+  .pressure-motion-rig {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
   .pressure-motion-rig {
     display: none !important;

@@ -9,14 +9,24 @@ export function seoHeadState(
 ) {
   const page = resolveSeoPage(content, pathname);
   const indexing = flags.releaseReady && !flags.preview && !flags.noindex && !page.issues.length;
+  const alternatePage = alternate ? resolveSeoPage(content, alternate) : undefined;
   const approvedAlternate =
-    indexing && alternate && !resolveSeoPage(content, alternate).issues.length
+    indexing &&
+    alternatePage &&
+    alternatePage.locale !== page.locale &&
+    !alternatePage.issues.length
       ? alternate
       : undefined;
   return {
     page,
     indexing,
     approvedAlternate,
-    englishDefault: indexing ? (page.locale === 'en' ? pathname : approvedAlternate) : undefined,
+    englishDefault: indexing
+      ? page.locale === 'en'
+        ? pathname
+        : alternatePage?.locale === 'en'
+          ? approvedAlternate
+          : undefined
+      : undefined,
   };
 }

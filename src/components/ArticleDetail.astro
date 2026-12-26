@@ -4,12 +4,13 @@ import GuideBlocks from './GuideBlocks.astro';
 import GuideTool from './GuideTool.astro';
 import { readingMinutes } from '../lib/guides';
 import { guidePresentation } from '../lib/guide-presentation';
+import { guideSearchTitles } from '../data/english-search-copy';
 import '../styles/guides.css';
 import Layout from '../layouts/Layout.astro';
 
 import MachineCard from './MachineCard.astro';
 import { getContent } from '../lib/content';
-import { labels, l, url, otherLocale } from '../lib/i18n';
+import { labels, l, url } from '../lib/i18n';
 import type { Article, Locale } from '../lib/types';
 interface Props {
   locale: Locale;
@@ -17,7 +18,7 @@ interface Props {
 }
 const { locale, article } = Astro.props;
 const cover = guidePresentation(article, locale);
-const { categories, machines, articles } = await getContent();
+const { categories, machines, articles, settings } = await getContent();
 const relatedGuides = articles.filter(
   (a) =>
     a.id !== article.id &&
@@ -51,14 +52,22 @@ const schema = article.sample
         headline: article.title[locale],
         description: article.excerpt[locale],
         image: new URL(withBase(cover.image), origin).href,
-        author: article.author ? { '@type': 'Person', name: article.author } : undefined,
+        author: article.author
+          ? article.author === settings.name
+            ? { '@type': 'Organization', name: article.author, url: new URL(url('en'), origin).href }
+            : { '@type': 'Person', name: article.author }
+          : undefined,
         dateModified:
           article.publishedAt && article.reviewedAt
             ? Date.parse(article.reviewedAt) >= Date.parse(article.publishedAt)
               ? article.reviewedAt
               : article.publishedAt
             : undefined,
-        contributor: article.reviewer ? { '@type': 'Person', name: article.reviewer } : undefined,
+        contributor: article.reviewer
+          ? article.reviewer === settings.name
+            ? { '@type': 'Organization', name: article.reviewer, url: new URL(url('en'), origin).href }
+            : { '@type': 'Person', name: article.reviewer }
+          : undefined,
         inLanguage: locale,
         publisher: { '@id': new URL('/#organization', origin).href },
       },
@@ -81,20 +90,16 @@ const shortcuts = article.sections.flatMap((section, index) => {
 
 <Layout
   locale={locale}
-  title={article.title[locale]}
+  title={(locale === 'en' && guideSearchTitles[article.id]) || article.title[locale]}
   description={article.excerpt[locale]}
   section="guides"
-  alternate={
-    article.published.includes(otherLocale(locale))
-      ? url(otherLocale(locale), 'guides', article.slug[otherLocale(locale)])
-      : undefined
-  }
   breadcrumbs={[
     { name: labels(locale).guides, href: url(locale, 'guides') },
     { name: article.title[locale] },
   ]}
   schema={schema}
   socialImage={cover.image}
+  socialImageAlt={cover.alt}
 >
   <div class="guide-reading-progress" aria-hidden="true">
     <span data-reading-progress></span>
@@ -112,11 +117,7 @@ const shortcuts = article.sections.flatMap((section, index) => {
           <span class="guide-reading-time">
             {readingMinutes(article, locale)} {l(locale, 'dk', 'min read')}
           </span>
-          {article.sample && (
-            <span class="guide-review-label">
-              {l(locale, 'Teknik inceleme bekleniyor', 'Technical review pending')}
-            </span>
-          )}
+
         </div>
         <h1>{article.title[locale]}</h1>
         <p class="guide-hero-deck">{answer}</p>
@@ -225,20 +226,6 @@ const shortcuts = article.sections.flatMap((section, index) => {
           )}
         </section>
       ))}
-      {article.sources.length > 0 && (
-        <section>
-          <h2>{l(locale, 'Kaynaklar', 'Sources')}</h2>
-          <ul>
-            {article.sources.map((source) => (
-              <li>
-                <a href={source.url} target="_blank" rel="noopener noreferrer">
-                  {source.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
       {relatedGuides.length > 0 && (
         <section class="guide-related-reading">
           <h2>{l(locale, 'Okumaya devam edin', 'Continue reading')}</h2>

@@ -1,12 +1,16 @@
 import { l } from './i18n';
-import type { Locale, Settings } from './types';
+import type { EnquiryLocale, Settings } from './types';
 
 export interface ContactProduct {
   name: string;
   url: string;
 }
 
-export function directContactLinks(settings: Settings, locale: Locale, product?: ContactProduct) {
+export function directContactLinks(
+  settings: Settings,
+  locale: EnquiryLocale,
+  product?: ContactProduct,
+) {
   const message = product
     ? l(
         locale,
@@ -23,7 +27,7 @@ export function directContactLinks(settings: Settings, locale: Locale, product?:
       ? [
           {
             channel: 'phone',
-            label: l(locale, 'Telefon', 'Phone'),
+            label: l(locale, 'Telefon', 'Phone', 'Téléphone'),
             value: settings.phone,
             href: `tel:${settings.phone.replace(/[^+\d]/g, '')}`,
           },
@@ -33,7 +37,7 @@ export function directContactLinks(settings: Settings, locale: Locale, product?:
       ? [
           {
             channel: 'email',
-            label: l(locale, 'E-posta', 'Email'),
+            label: l(locale, 'E-posta', 'Email', 'E-mail'),
             value: settings.email,
             href: `mailto:${settings.email}${emailQuery}`,
           },
@@ -43,8 +47,8 @@ export function directContactLinks(settings: Settings, locale: Locale, product?:
       ? [
           {
             channel: 'whatsapp',
-            label: 'WhatsApp',
-            value: l(locale, 'WhatsApp ile görüşün', 'Chat on WhatsApp'),
+            label: l(locale, 'Mesaj', 'Messaging', 'Messagerie'),
+            value: l(locale, 'Mesaj gönderin', 'Send a message', 'Envoyer un message'),
             href:
               `https://wa.me/${settings.whatsapp.replace(/\D/g, '')}` +
               (message ? `?text=${encodeURIComponent(message)}` : ''),
