@@ -14,7 +14,7 @@ Nothing deploys automatically. Pushing to GitHub runs the **Verify website** che
 4. Run `npm run cloudflare:deploy -- --skip-build` to publish that verified build.
 5. Run `npm run seo:audit -- --live`, then check redirects, representative pages and the enquiry form with delivery stubbed.
 
-The manual GitHub workflow **Deploy TECHNICSAN to Cloudflare** runs the same build and deployment. It uses the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets. The migration record gives the token an expiry date of 23 February 2027, so renew it before then. Local deployment uses the signed-in Wrangler account. Check it with `npx wrangler whoami`.
+The manual GitHub workflow **Deploy TECHNICSAN to Cloudflare** runs the same build and deployment. It first runs the website checks, including the browser tests, and publishes only if they pass. Local deployment has no such gate, so run the checks in step 1 yourself. The workflow uses the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets. The migration record gives the token an expiry date of 23 February 2027, so renew it before then. Local deployment uses the signed-in Wrangler account. Check it with `npx wrangler whoami`.
 
 ### Roll back
 
