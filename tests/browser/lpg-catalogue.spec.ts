@@ -27,7 +27,9 @@ test('LPG source products have working bilingual routes, reference photos and qu
     'lpg-vaporiser',
   ]) {
     await page.goto(`/en/products/${slug}/`);
-    await expect(page.locator('.pressure-preview-note')).toContainText('review');
+    await expect(page.locator('.pressure-preview-note')).toHaveText(
+      'Confirm specifications and availability with sales.',
+    );
     if (slug === 'lpg-dispenser-skid-system') {
       await expect(page.locator('#product-main-image')).toBeVisible();
       await expect(page.locator('[data-product-photo]')).toHaveCount(0);
@@ -40,8 +42,9 @@ test('LPG source products have working bilingual routes, reference photos and qu
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/en/products/lpg-bulk-storage-tank/');
-  const secondPhoto = page.getByRole('button', { name: 'Photo 2', exact: true });
+  const secondPhoto = page.locator('[data-product-photo]').nth(1);
   const selectedDescription = await secondPhoto.getAttribute('data-photo-alt');
+  await expect(secondPhoto).toHaveAccessibleName(selectedDescription!);
   await secondPhoto.click();
   await expect(page.locator('[data-product-caption]')).toHaveText(selectedDescription!);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

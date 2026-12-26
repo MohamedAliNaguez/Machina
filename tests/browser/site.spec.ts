@@ -7,16 +7,32 @@ test('bilingual product routes and the five-type catalogue filters work', async 
   await expect(page).toHaveURL('/tr/urunler/bnb-72-e/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
   await page.goto('/en/products/?category=cement-bulker,lpg-catalog');
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(8);
+  // Published CMS content sets the catalogue size; compare against the cards on the page.
+  const cards = page.locator('[data-machine-card]');
+  const visibleCards = page.locator('[data-machine-card]:visible');
+  const total = await cards.count();
+  const selected = await page
+    .locator(
+      '[data-machine-card]:is([data-category="cement-bulker"], [data-category="lpg-catalog"])',
+    )
+    .count();
+  expect(selected).toBeGreaterThan(0);
+  expect(total).toBeGreaterThan(selected);
+  await expect(visibleCards).toHaveCount(selected);
+  expect(
+    await visibleCards.evaluateAll((items) => [
+      ...new Set(items.map((item) => item.getAttribute('data-category'))),
+    ]),
+  ).toEqual(['cement-bulker', 'lpg-catalog']);
   await expect(page.locator('[data-filter="category"]')).toHaveCount(5);
   await page.getByRole('searchbox').fill('no-such-model');
   await expect(
     page.getByRole('heading', { name: 'No products match these filters' }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Clear search', exact: true }).click();
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(8);
+  await expect(visibleCards).toHaveCount(selected);
   await page.getByRole('button', { name: 'Reset filters', exact: true }).first().click();
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(14);
+  await expect(visibleCards).toHaveCount(total);
   await page.getByRole('checkbox', { name: 'Compressors', exact: true }).check();
   await page.getByRole('link', { name: 'TR', exact: true }).click();
   await expect(page).toHaveURL(/\/tr\/urunler\/\?category=compressors$/);
@@ -70,6 +86,8 @@ test('curated catalogue preserves filter/search language state and excludes arch
   await expect(page.getByRole('button', { name: 'Next page', exact: true })).toHaveCount(0);
   await page.getByRole('link', { name: 'TR', exact: true }).click();
   await expect(page).toHaveURL(/category=lpg-catalog$/);
+  // The script replaces the static count once it is ready to receive a search.
+  await expect(page.locator('[data-results-count]')).toHaveText('7 sonuç');
   await page.getByRole('searchbox').fill('bobtail');
   await expect(page.locator('[data-machine-card]:visible')).toHaveCount(1);
   await expect(page.locator('[data-machine-card]:visible')).toHaveAttribute(
@@ -178,11 +196,15 @@ test('preview metadata, source photographs, attribution and desktop screenshot',
   await expect(page.locator('[data-product-photo]')).toHaveCount(12);
   const primaryImageDescription = await page.locator('#product-main-image').getAttribute('alt');
   await expect(page.locator('[data-product-caption]')).toHaveText(primaryImageDescription!);
-  await expect(page.locator('.pressure-preview-note')).toContainText('approval pending');
+  await expect(page.locator('.pressure-preview-note')).toHaveText(
+    'Confirm specifications and availability with sales.',
+  );
   await expect(page.locator('script[type="application/ld+json"]')).not.toContainText(
     '"@type":"Product"',
   );
   await page.goto('/en/products/');
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(14);
+  const total = await page.locator('[data-machine-card]').count();
+  expect(total).toBeGreaterThan(0);
+  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(total);
   await page.screenshot({ path: 'test-results/catalogue-desktop.png', fullPage: false });
 });

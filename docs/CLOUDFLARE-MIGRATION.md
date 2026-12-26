@@ -6,6 +6,8 @@ The custom domain has NOT moved yet. Namecheap sign-in is needed to back up the 
 
 Build with `npm run cloudflare:build`; publish with `npm run cloudflare:deploy`. The dedicated `deployment/cloudflare` configuration excludes the unused native enquiry Functions and D1 backend. Formspree remains the configured sales service. Indexing stays disabled by default. Public draft previews are prohibited.
 
+The manual GitHub workflow runs the full website verification, including browser tests, and publishes only when it passes. A local `npm run cloudflare:deploy` does not run the browser tests; run `npm run test:browser` first.
+
 The manual-only GitHub workflow is prepared for Cloudflare but is not connected yet: it needs company-scoped CLOUDFLARE_API_TOKEN (Account / Cloudflare Pages / Edit) and CLOUDFLARE_ACCOUNT_ID secrets. Do not commit credentials. Previous GitHub deployment workflow is archived at `deployment/github-pages.workflow.yml`, outside active workflows. Local changes have not yet been committed/pushed.
 
 Security headers authorize Astro inline modules through exact build-time SHA-256 hashes. The Pages worker handles canonical domain, root and legacy redirects and preserves 404 responses. Preview hostnames always receive noindex headers, including after a future selective search release.

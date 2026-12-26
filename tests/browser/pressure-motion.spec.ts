@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import brand from '../../src/data/brand.json' with { type: 'json' };
 
 test('hero waits for the intro, runs once and settles without moving controls', async ({
   page,
@@ -37,7 +38,7 @@ test('reduced motion preserves the Turkish artwork and high contrast exposes the
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'Çimento silobası, LPG ekipmanları, kompresörler, mikserler ve silolar',
+      name: brand.sloganLines.join(' '),
       exact: true,
     }),
   ).toHaveCount(1);

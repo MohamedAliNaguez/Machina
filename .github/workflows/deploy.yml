@@ -12,6 +12,10 @@ concurrency:
   group: cloudflare-pages
   cancel-in-progress: false
 jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
+    with:
+      skip_studio: true
   build:
     runs-on: ubuntu-latest
     permissions:
@@ -38,7 +42,7 @@ jobs:
           path: dist
           retention-days: 7
   deploy:
-    needs: build
+    needs: [verify, build]
     runs-on: ubuntu-latest
     permissions:
       contents: read

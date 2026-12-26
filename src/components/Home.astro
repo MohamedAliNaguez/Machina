@@ -102,8 +102,6 @@ const copy = labels(locale);
             class:list={['pressure-family', { 'home-family-text': textOnly }]}
             data-family={category.id}
             href={url(locale, 'categories', category.slug[locale])}
-            aria-labelledby={`home-family-${category.id}`}
-            aria-describedby={note ? `home-family-${category.id}-note` : undefined}
           >
             {!textOnly && (
               <div class:list={['home-family-visual', { 'home-family-visual-drawing': !image }]}>
@@ -117,15 +115,11 @@ const copy = labels(locale);
                 ) : (
                   <FamilyIllustration family={category.id} />
                 )}
-                {note && (
-                  <span class="home-visual-caption" id={`home-family-${category.id}-note`}>
-                    {note}
-                  </span>
-                )}
+                {note && <span class="home-visual-caption">{note}</span>}
               </div>
             )}
             <div class="home-family-title">
-              <h3 id={`home-family-${category.id}`}>{category.name[locale]}</h3>
+              <h3>{category.name[locale]}</h3>
               <span aria-hidden="true">→</span>
               {textOnly && <p>{category.description[locale]}</p>}
             </div>

@@ -2,6 +2,15 @@ name: Verify website
 on:
   push:
   pull_request:
+  # The deployment workflow calls this to block a release when website checks fail.
+  workflow_call:
+    inputs:
+      skip_studio:
+        description: 'Check only the website, not the separately hosted Studio'
+        type: boolean
+        default: false
+permissions:
+  contents: read
 jobs:
   website:
     runs-on: ubuntu-latest
@@ -24,6 +33,7 @@ jobs:
           name: browser-results
           path: test-results
   studio:
+    if: ${{ !inputs.skip_studio }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

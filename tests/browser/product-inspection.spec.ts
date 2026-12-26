@@ -15,7 +15,7 @@ test('photo-first product page opens the honest inspection fallback and restores
   const secondPhotoUrl = await secondPhoto.getAttribute('data-product-photo');
   await secondPhoto.click();
   await expect(page.locator('#product-main-image')).toHaveAttribute('src', secondPhotoUrl!);
-  await expect(page.locator('[data-product-caption]')).toContainText('side profile');
+  await expect(page.locator('[data-product-caption]')).toHaveText('Side profile');
   await expect(page.locator('[data-inspection-open]')).toHaveCount(0);
   await page.goto('/design/inspection/');
   const open = page.getByRole('button', { name: 'Explore in 3D', exact: true });
@@ -41,10 +41,13 @@ test('mobile Turkish inspection and horizontal family filters remain accessible'
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/tr/urunler/');
+  // Published CMS content sets the catalogue size; compare against the cards on the page.
+  const total = await page.locator('[data-machine-card]').count();
+  expect(total).toBeGreaterThan(2);
   await page.getByRole('checkbox', { name: 'Kompresörler', exact: true }).check();
   await expect(page.locator('[data-machine-card]:visible')).toHaveCount(2);
   await page.getByRole('button', { name: 'Tüm ürünler', exact: true }).click();
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(15);
+  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(total);
   await page.goto('/design/inspection-tr/');
   await page.getByRole('button', { name: '3D olarak inceleyin', exact: true }).click();
   await expect(page.locator('[data-product-inspection]')).toBeVisible();
