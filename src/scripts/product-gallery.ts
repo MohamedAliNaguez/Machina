@@ -398,4 +398,12 @@ if (gallery) {
       void select(index + step, step);
     });
   });
+  // The page renders these controls disabled so clicks before this point are not lost.
+  document
+    .querySelectorAll<HTMLButtonElement>(
+      '[data-product-photo], [data-product-photo-step], [data-product-show-all]',
+    )
+    .forEach((button) => {
+      button.disabled = false;
+    });
 }

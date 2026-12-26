@@ -108,3 +108,26 @@ test('Mobile gallery supports swiping, thumbnails and closing', async ({ page })
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(dialog).not.toBeVisible();
 });
+
+test('gallery controls wait for their script instead of losing early clicks', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/product-gallery\.ts/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto('/en/products/v-type-silobas/', { waitUntil: 'commit' });
+  const next = page.getByRole('button', { name: 'Next photograph', exact: true });
+  const controls = page.locator(
+    '[data-product-photo], [data-product-photo-step], [data-product-show-all]',
+  );
+  await expect(next).toBeDisabled();
+  const total = await controls.count();
+  await expect(page.locator('[data-product-photo]').last()).toBeDisabled();
+  release();
+  await next.click();
+  await expect(page.locator('[data-product-photo-count]')).toHaveText(/^2 \/ /);
+  expect(await controls.and(page.locator(':enabled')).count()).toBe(total);
+});

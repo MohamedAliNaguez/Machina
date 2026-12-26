@@ -399,6 +399,7 @@ const schema = product.sample
                       class="product-gallery-show-all"
                       type="button"
                       data-product-show-all
+                      disabled
                       data-show={l(
                         locale,
                         `${images.length} görselin tümünü göster`,
@@ -418,6 +419,7 @@ const schema = product.sample
                       <button
                         type="button"
                         data-product-photo-step="-1"
+                        disabled
                         aria-controls="product-photo-strip"
                         aria-label={l(locale, 'Önceki fotoğraf', 'Previous photograph')}
                       >
@@ -426,6 +428,7 @@ const schema = product.sample
                       <button
                         type="button"
                         data-product-photo-step="1"
+                        disabled
                         aria-controls="product-photo-strip"
                         aria-label={l(locale, 'Sonraki fotoğraf', 'Next photograph')}
                       >
@@ -443,6 +446,7 @@ const schema = product.sample
                       <button
                         type="button"
                         data-product-photo={withBase(image.src)}
+                        disabled
                         data-photo-alt={image.alt[locale]}
                         data-photo-placeholder={String(!!image.placeholder)}
                         aria-pressed={index === 0}
