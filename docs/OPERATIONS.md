@@ -2,17 +2,29 @@
 
 ## Current Cloudflare deployment
 
-Cloudflare Pages now serves technicsan.com with valid HTTPS. Namecheap retains registration and Private Email; Formspree retains sales enquiries. See [the current migration runbook](CLOUDFLARE-MIGRATION.md). Use `npm run cloudflare:build` / `npm run cloudflare:deploy`; production keeps indexing disabled. The older GitHub and native D1 instructions below are historical/optional, not the current deployment path.
+The live site is the Cloudflare Pages project `technicsan`, served at https://technicsan.com with managed HTTPS. Namecheap keeps the domain registration and Private Email. Formspree handles sales enquiries. Approved pages are open to search and every other page is `noindex`. See [SEO release](SEO-RELEASE.md) for the search rules and the [migration record](CLOUDFLARE-MIGRATION.md) for the hosting history.
 
-## Free development
+Nothing deploys automatically. Pushing to GitHub runs the **Verify website** checks only, and publishing in Sanity does not rebuild the site. Every deployment needs the owner's approval.
 
-Use `npm run dev`. Local API storage lives in `.local/enquiries.sqlite` and is ignored by Git. Only enter test data. No vendor account, email destination or billing setup is required. Astro telemetry is disabled for project scripts through an environment flag, without changing global machine settings.
+### Deploy
 
-## Previous GitHub-only hosted preview (archived)
+1. Run the checks in [SEO release](SEO-RELEASE.md#verification) and note the current production deployment ID, so you can roll back to it.
+2. Run `npm run cloudflare:build`. It reads published Sanity content, checks the approved search paths and builds `dist`.
+3. Compare the sitemap and pages with the previous release.
+4. Run `npm run cloudflare:deploy -- --skip-build` to publish that verified build.
+5. Run `npm run seo:audit -- --live`, then check redirects, representative pages and the enquiry form with delivery stubbed.
 
-The owner chose free GitHub Pages hosting in the public `MohamedAliNaguez/Machina` repository. `.github/workflows/deploy.yml` builds with Node 24, runs type checks and unit tests, and publishes a Pages artifact. GitHub's own deployment token is used; no provider secrets are required. Deployment is manual-only; pushes run verification without publishing. Pages must use **GitHub Actions** as its source.
+The manual GitHub workflow **Deploy TECHNICSAN to Cloudflare** runs the same build and deployment. It uses the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets. The migration record gives the token an expiry date of 23 February 2027, so renew it before then. Local deployment uses the signed-in Wrangler account. Check it with `npx wrangler whoami`.
 
-The build sets `PUBLIC_HOSTING=github-pages`, `CONTENT_SOURCE=sanity` and `PUBLIC_SITE_URL=https://technicsan.com`. Its manual `search_release` input defaults to false. Enabling it requires the shared company/HTTPS preflight and only indexes individually approved language versions. `PUBLIC_BASE_PATH` remains derived from Pages. `withBase` prefixes native routes and public image paths; Astro prefixes bundled scripts, styles, fonts and CSS artwork. The build verifier rejects root-relative links that escape that repository prefix. The root HTML redirects to the English homepage; the custom 404 also retains the prefix.
+### Roll back
+
+1. In the Cloudflare dashboard, open **Workers & Pages → technicsan → Deployments**.
+2. Find the last good **production** deployment, open its menu and choose **Rollback to this deployment**.
+3. Run `npm run seo:audit -- --live` and check the main pages and quote links.
+
+A rollback restores the website files only. It does not restore Sanity content, DNS, Cloudflare zone settings or anything sent to Search Console. To take the site offline for a short time instead, use the [website status control](WEBSITE-STATUS.md). See [Cloudflare Pages rollbacks](https://developers.cloudflare.com/pages/configuration/rollbacks/).
+
+## Sales enquiries
 
 The hosted sales form uses the company Formspree form **TECHNICSAN Sales Enquiries**. Its workflow sends a notification to the verified **hi@technicsan.com** recipient for each submission. The public form ID lives in `src/data/enquiry-delivery.json`. Keep credentials out of the site and repository. Monitor the Free plan submission allowance in the company Formspree account.
 
@@ -20,19 +32,25 @@ The website validates the form, posts over HTTPS to Formspree with a JSON respon
 
 Keep Formshield enabled in Formspree settings. CAPTCHA is currently disabled by the provider's default; changing to an inline CAPTCHA later requires the corresponding integration and a verified end-to-end check. Do not disable a protection to make a test pass. If the provider quota or network fails, the site must display an error and preserve the form. Direct phone/email/WhatsApp links remain available. Verify the form recipient and test delivery after changing the provider settings.
 
-The local development API remains available for testing with invented data and sends no email. Draft-editor previews cannot use the live endpoint. To disable hosted sending, set `PUBLIC_FORMSPREE_FORM_ID` to an empty value and rebuild; an invalid nonempty ID fails the build. The launch build gate still prevents this catalogue preview from becoming an indexable, verified company launch. Adding live sales enquiries does not approve product facts or complete the company privacy review. The form and privacy page disclose Formspree processing; the full company notice remains under review.
+The local development API remains available for testing with invented data and sends no email. Draft-editor previews cannot use the live endpoint. To disable hosted sending, set `PUBLIC_FORMSPREE_FORM_ID` to an empty value and rebuild; an invalid nonempty ID fails the build. Adding live sales enquiries does not approve product facts or complete the company privacy review. The form and privacy page disclose Formspree processing; the full company notice remains under review.
 
-The phone field pairs a native country-code selector with the number input. Türkiye (+90) is the default; country names are localised in Turkish and English. `libphonenumber-js/min` supplies dialling metadata and converts selected-country national numbers into international format in both browser and local/backend validation. Pasted `+` or `00` international numbers are recognised without duplicating a prefix; email-only enquiries keep the phone empty. Provider errors preserve the chosen country and number, and a successful submission resets the country to Türkiye. Local form submissions store the normalised number. No IP lookup or external country-selection service is used.
+The phone field pairs a native country-code selector with the number input. Türkiye (+90) is the default; country names are localised in the page language. `libphonenumber-js/min` supplies dialling metadata and converts selected-country national numbers into international format in both browser and local/backend validation. Pasted `+` or `00` international numbers are recognised without duplicating a prefix; email-only enquiries keep the phone empty. Provider errors preserve the chosen country and number, and a successful submission resets the country to Türkiye. Local form submissions store the normalised number. No IP lookup or external country-selection service is used.
 
-All preview pages retain `noindex` metadata and sample/draft labels. A repository-scoped robots.txt cannot control the root github.io host; per-page metadata is the indexing control. Neither prevents access: both the website and repository are public by the owner's choice. Private `.env`, `.local`, database, export, generated workspace and credential files are ignored by Git. Build output includes `.nojekyll` and omits Cloudflare-specific `_headers`/`_redirects` files.
+## Free development
 
-For rollback, rerun the successful GitHub Pages workflow for a known revision or revert the offending change on `main`. Keep the successful deployment run and commit reference. The current custom domain is technicsan.com. Valid HTTPS, canonical-host redirects and the page-level release checks are required for indexing. See [SEO release](SEO-RELEASE.md).
+Use `npm run dev`. Local API storage lives in `.local/enquiries.sqlite` and is ignored by Git. Only enter test data. No vendor account, email destination or billing setup is required. Astro telemetry is disabled for project scripts through an environment flag, without changing global machine settings.
 
-Official setup references: [GitHub Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages) and [Astro GitHub Pages guide](https://docs.astro.build/en/guides/deploy/github/).
+## Previous GitHub Pages hosting (retired)
 
-The Cloudflare instructions below are an optional future backend/hosting path, not part of this GitHub-only deployment.
+The site was hosted on GitHub Pages before the move to Cloudflare in November 2026. The old address redirects to technicsan.com, and the old workflow is kept at `deployment/github-pages.workflow.yml` for reference. Do not use it to deploy or roll back.
 
-## Cloudflare runtime rehearsal
+The website and the GitHub repository are both public. `noindex` does not restrict access. Git ignores private `.env`, `.local`, database, export, generated workspace and credential files.
+
+## Optional native backend (not in use)
+
+The repository also contains its own enquiry backend, built with Cloudflare Functions, D1, Resend and a retry Worker. Production does not use it. The sections from here to **Enquiry guarantees and failures** apply only if the company decides to replace Formspree.
+
+### Local rehearsal
 
 ```sh
 npm run build
@@ -42,25 +60,19 @@ npm run local:cloudflare
 
 The local-only zero UUID in `wrangler.toml` is a placeholder. These local commands do not create a cloud database. Set `.dev.vars` from the example and use `SITE_ORIGIN=http://localhost:4322` if that is the exact browser origin. Preview API responses explicitly state that no sales email was sent.
 
-## Deploy later using company accounts
+### Set it up on company accounts
 
 1. Create a Cloudflare Pages project and a free-tier D1 database. Replace the database ID in both Wrangler files with that database's ID. No resources have been created automatically.
 2. Apply the migration to that database with `npx wrangler d1 migrations apply machinery-enquiries --remote`. Confirm the account/database before any remote change.
 3. Bind `DB` to Pages and the notification Worker. Store secrets with Cloudflare's secret mechanism, never in source or build-time public variables.
 4. Pages build command: `npm ci && npm run build`; output: `dist`; Node version: 24. Set public site URL and Sanity variables from `.env.example` in the build environment.
-5. For production enquiries configure `ENVIRONMENT=production`, exact HTTPS `SITE_ORIGIN`, `RESEND_API_KEY`, `SALES_EMAIL=info@technicsan.com`, `FROM_EMAIL`, a randomly generated `RATE_LIMIT_SECRET` of at least 32 characters, and `TURNSTILE_SECRET_KEY`. Add the matching public site key to Sanity site settings. Configure the same notification settings on the retry Worker. Set a verified sender domain at Resend. The published mail/phone/WhatsApp links work independently of this future backend; adding a contact reference does not provision or verify the mailbox or sending domain.
+5. For production enquiries configure `ENVIRONMENT=production`, exact HTTPS `SITE_ORIGIN`, `RESEND_API_KEY`, `SALES_EMAIL=hi@technicsan.com`, `FROM_EMAIL`, a randomly generated `RATE_LIMIT_SECRET` of at least 32 characters, and `TURNSTILE_SECRET_KEY`. Add the matching public site key to Sanity site settings. Configure the same notification settings on the retry Worker. Set a verified sender domain at Resend. The published mail/phone/WhatsApp links work independently of this future backend; adding a contact reference does not provision or verify the mailbox or sending domain.
 6. Deploy the notification Worker with `npx wrangler deploy --config wrangler.notifications.toml`. It checks the durable outbox every five minutes and has no public operation endpoint.
 7. Test storage, notifications and retries with approved test details. Set `PUBLIC_LAUNCH_READY=true` only after `npm run verify:launch`, content review and deployment checks pass. Rebuild to generate the indexable sitemap. Use preview environments with separate data and secret scopes.
 
-The verification workflow checks pushes and pull requests. The active deployment workflow targets GitHub Pages only. If Cloudflare hosting is introduced later, use company-scoped credentials and a separate reviewed deployment workflow. Provider billing remains a separate human decision; never enable paid plans automatically.
+Provider billing remains a separate human decision; never enable paid plans automatically.
 
-## Publishing and authenticated previews
-
-Use Cloudflare's Git integration with a deployment hook. In Sanity create a signed-in administrator-managed webhook for published document create/update/delete, excluding draft IDs, to that private hook URL. Treat the hook URL as a secret; do not put it in the website. Deployments rebuild the public dataset; they never expose a CMS token to the browser. Keep the last successful deployment if a build fails and investigate the build alert. Availability is subject to sales confirmation while a rebuild is pending.
-
-The Studio Bilingual preview reads the authenticated displayed document; it does not publicly fetch drafts. For full-site draft builds use `SANITY_PREVIEW=true`, a least-privilege server/build `SANITY_READ_TOKEN`, and `PUBLIC_LAUNCH_READY=false`. Restrict the preview host with Cloudflare Access before deployment. Never put draft builds on the production domain. Search directives do not provide confidentiality.
-
-## Enquiry guarantees and failures
+### Enquiry guarantees and failures
 
 The endpoint accepts JSON with name, email or phone, message, language and optional stable machine ID. It requires an exact same-origin header and a UUID `Idempotency-Key`. It rejects oversize bodies and invalid fields. It allows five new requests per ten-minute IP-hash bucket, uses a honeypot and verifies production Turnstile tokens/hostname.
 
@@ -70,17 +82,23 @@ Check pending/failed notifications in the company Cloudflare console (operator a
 
 The retry job removes expired rate-limit hashes. Enquiry retention/deletion must follow the company's approved policy; no destructive retention schedule is invented here. The placeholder privacy notice must be replaced before accepting live personal information.
 
+## Publishing and authenticated previews
+
+Sanity content is read when the site is built, so a published change appears on the website only after the next approved deployment. There is no deployment hook or automatic publishing. The site never exposes a CMS token to the browser. If a build fails, the last successful deployment stays live.
+
+The Studio Bilingual preview reads the authenticated displayed document; it does not publicly fetch drafts. For full-site draft builds use `SANITY_PREVIEW=true`, a least-privilege server/build `SANITY_READ_TOKEN`, and `PUBLIC_LAUNCH_READY=false`. Restrict the preview host with Cloudflare Access before deployment. Never put draft builds on the production domain. Search directives do not provide confidentiality.
+
 ## Backups and recovery
 
-Before a release, retain the successful Git revision and Cloudflare deployment ID. Use Cloudflare deployment rollback to restore previous static pages/functions; confirm the database schema remains backward-compatible. Migration 0001 is additive. Rehearse rollback on a separate preview project before launch.
+Before a release, retain the successful Git revision and Cloudflare deployment ID. Follow [Roll back](#roll-back) to restore an earlier website version.
 
 `npm run content:export` downloads authenticated Sanity documents to ignored `exports/`. For a complete archive including assets, use the authenticated Sanity CLI `sanity dataset export` from `studio/`, then restore with `sanity dataset import` into a separate test dataset. Verify machine counts, references, images and both languages before promoting recovered content. Store exports privately outside the repository. Do not import backups into production as a rehearsal.
 
-For D1 use the company's Cloudflare export/recovery tools, keep the export encrypted and access restricted, and test restore into a separate database. This requires a real company account; cloud backup/rollback has not been executed in the unconfigured local preview.
+If the optional native backend is ever used, for D1 use the company's Cloudflare export/recovery tools, keep the export encrypted and access restricted, and test restore into a separate database. This requires a real company account; cloud backup/rollback has not been executed in the unconfigured local preview.
 
 ## Monthly maintenance
 
-Reserve 2–4 technical hours initially: check the enquiry outbox, run a test enquiry, review dependency changes, verify backups/recovery, inspect deployment failures and review performance/indexing. Inventory accuracy, article writing and translation review are separate recurring work.
+Reserve 2–4 technical hours initially: check recent Formspree submissions and the plan allowance, run a test enquiry with the owner’s approval, review dependency changes, verify backups/recovery, inspect deployment failures and review performance/indexing. Inventory accuracy, article writing and translation review are separate recurring work.
 
 ## Excluding internal visits from Cloudflare Web Analytics
 
