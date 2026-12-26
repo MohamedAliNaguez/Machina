@@ -1,12 +1,12 @@
 # TECHNICSAN
 
-A bilingual Astro product catalogue for TECHNICSAN, focused on exactly five types: **Cement bulker, LPG catalog, Compressors, Mixers and Silos**. The active catalogue has fourteen curated products, bilingual pages, galleries, family/search filters and a sales enquiry form. Products and guides are edited in the company's free Sanity project. Content remains a preview until technical facts, photographs and company details are approved. Shared branding is documented in `DESIGN.md`; scalable logo assets live in `public/brand/`.
+An English Astro product catalogue for TECHNICSAN with six equipment families: **Cement bulkers, LPG, Compressors, Mixers, Silos, and Fuel Tankers & Storage Tanks**. Sanity holds 27 published products, and the site builds 29 product pages because the electric and diesel BNB 102 pages come from the repository. The site also has galleries, family and search filters, three published guides and a sales enquiry form. French Home and Contact are in review, and the Turkish site is retired. Products and guides are edited in the company's free Sanity project. Product pages stay out of search until their technical facts and photographs are approved. Shared branding is documented in `DESIGN.md`; scalable logo assets live in `public/brand/`.
 
 ## Cloudflare Pages hosting
 
-The review website is hosted on [Cloudflare Pages](https://technicsan.com/en/). The domain stays registered at Namecheap; Cloudflare manages DNS and valid HTTPS for the apex and www. Email remains on Namecheap Private Email and enquiries remain on Formspree. Search indexing stays disabled pending company/content approval.
+The live website is hosted on [Cloudflare Pages](https://technicsan.com/en/). The domain stays registered at Namecheap; Cloudflare manages DNS and valid HTTPS for the apex and www. Email remains on Namecheap Private Email and enquiries remain on Formspree. Search indexing is on for approved pages only: Home, Contact, the six category pages and the cement bulker unloading guide. Every other page, including all product pages, is `noindex`.
 
-Use `npm run cloudflare:build` to validate and build published Sanity content, and `npm run cloudflare:deploy` to publish using the owner account. The manual-only GitHub workflow is prepared for the same deployment. See [migration status](docs/CLOUDFLARE-MIGRATION.md) for remaining credential verification. Pushes and Sanity edits do not automatically publish.
+Use `npm run cloudflare:build` to validate and build published Sanity content, and `npm run cloudflare:deploy` to publish using the owner account. The manual-only GitHub workflow runs the same deployment. See [migration status](docs/CLOUDFLARE-MIGRATION.md) for the hosting history. Pushes and Sanity edits do not automatically publish.
 
 ## Run locally
 
@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:4321/en/** (the default) or **http://127.0.0.1:4321/tr/**. The development API automatically creates `.local/enquiries.sqlite` using Node's built-in SQLite. It stores example submissions locally and never sends real emails. Use invented contact details while testing.
+Open **http://127.0.0.1:4321/en/** (the default) or the French review pages at **http://127.0.0.1:4321/fr/**. The development API automatically creates `.local/enquiries.sqlite` using Node's built-in SQLite. It stores example submissions locally and never sends real emails. Use invented contact details while testing.
 
 ```sh
 npm run check
@@ -30,7 +30,7 @@ Browser tests require Playwright Chromium (`npx playwright install chromium`). `
 
 ## Content editor
 
-Open **[TECHNICSAN Content Studio](https://technicsan-content.sanity.studio/)** and sign in with the owner account used during setup. Sanity Free is connected, with five families, fourteen products and company settings imported. Five private guide drafts are prepared in Studio; the public guide collection stays empty until reviewed articles are published. See [the editing guide](docs/SANITY-EDITOR.md).
+Open **[TECHNICSAN Content Studio](https://technicsan-content.sanity.studio/)** and sign in with the owner account used during setup. Sanity Free is connected and holds the families, products, guides and company settings. Three guides are published. Four more guide drafts are waiting for review in Studio. See [the editing guide](docs/SANITY-EDITOR.md).
 
 Run `npm --prefix studio ci`, then `npm run studio` for a local editor. `npm run content:check` checks the published content connection. Public project defaults live in `src/data/sanity.json`; never put secrets in `SANITY_STUDIO_*` or `PUBLIC_*` variables. `CONTENT_SOURCE=repository` uses the retained local catalogue for offline recovery. Failed CMS requests stop the build instead of silently substituting sample content.
 
@@ -44,15 +44,15 @@ For full-site draft preview builds, see [operations](docs/OPERATIONS.md). Draft 
 - Cloudflare Pages serves the public site; Formspree handles hosted enquiries.
 - Optional native Functions/D1 enquiry storage remains separate from the deployed site.
 - The optional native backend supports Resend and retries; production continues using the confirmed Formspree inbox.
-- Turkish and English slugs are linked through content IDs. Search/filter state lives in URL parameters.
+- Retired Turkish URLs redirect to their English equivalents through stable content IDs. Search/filter state lives in URL parameters.
 
 See [design rules](DESIGN.md), [content/launch requirements](docs/CONTENT.md), [operations and recovery](docs/OPERATIONS.md), and [asset sources](docs/ASSETS.md).
 
 ## Preview and launch
 
-The default build is **noindex**, excludes URLs from the sitemap and uses sample labels. It is a working preview, not a live company or inventory feed. No sales contact destinations are invented.
+`npm run build` creates a review build that is entirely **noindex**, has an empty sitemap and uses sample labels. `npm run cloudflare:build` creates the production build, which releases approved pages to search. No sales contact destinations are invented.
 
-Production requires genuine company copy, approved machine images/specifications, reviewed translations and privacy copy, actual contact details, and provider configuration. `PUBLIC_LAUNCH_READY=true` requires valid production HTTPS and approved company details. Individual pages additionally need language-specific SEO and evidence approval; pending products can coexist with approved company/category pages. See the launch preflight in the operations guide. All accounts should belong to the company. The public GitHub Pages preview is separate from this verified company launch. No paid provider plan has been enabled.
+Production requires genuine company copy, approved machine images/specifications, reviewed translations and privacy copy, actual contact details, and provider configuration. `PUBLIC_LAUNCH_READY=true` requires valid production HTTPS and approved company details. Individual pages additionally need language-specific SEO and evidence approval; pending products can coexist with approved company/category pages. See the launch preflight in the operations guide. All accounts should belong to the company. The old GitHub Pages address redirects to technicsan.com. No paid provider plan has been enabled.
 
 The approved steel interior screen family is implemented across the public templates. See [visual and functional review](design-qa.md) for comparison evidence, tested journeys and remaining launch inputs.
 

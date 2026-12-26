@@ -2,7 +2,16 @@
 
 **Goal** — Grow qualified equipment enquiries from organic search. Use indexing and impressions to diagnose visibility, and use enquiry and sales data to decide where to invest.
 
+## Status · 26 December 2026
+
+- The live sitemap contains nine canonical English pages: Home, Contact, the six category pages and the cement bulker unloading guide. The live audit passed.
+- The release records show the eight earlier pages indexed by 18 December and the unloading guide indexed after its 23 December release. Confirm them again in Search Console at the next weekly review.
+- All 29 product pages remain `noindex` under the latest owner instruction. French Home, Contact and the enquiry flow are still in review.
+- Fuel Tankers & Storage Tanks was approved on 16 December. Cement silo sizing is published and still needs its author, technical review and search approval.
+
 ## Starting point · 14 December 2026
+
+This section is the original baseline, kept for comparison.
 
 - The [live sitemap](https://technicsan.com/sitemap.xml) contains seven canonical English pages. Home, Contact and the five equipment categories are approved under the brand release. A live check confirmed that all seven load and allow indexing. The five priority product URLs below also load and currently serve `noindex,follow`.
 - Search Console accepted the seven-URL sitemap. URL Inspection confirmed Cement Bulkers, LPG, Compressors and Cement Silos in the index. Mixers passed Google's live test. Its last indexed report still showed the 1 December crawl, when the page carried `noindex`. Check this URL on the next run.
@@ -35,12 +44,12 @@ The product owner or sales team confirms what is offered and how buyers qualify 
 
 ## Weekly SEO automation
 
-The automation runs Mondays at 09:00 Tunis time, continuing until the owner asks to stop. It takes the highest-priority useful task each run and carries forward outstanding dependencies.
+The automation runs in the Claude app on Mondays at about 09:00 Tunis time, continuing until the owner asks to stop. It takes the highest-priority useful task each run and carries forward outstanding dependencies.
 
 1. Run `npm run seo:audit` against published Sanity and check the live sitemap, robots directives, canonicals, internal links and representative retired Turkish responses. Check URL Inspection and Search Performance when the authorised session is available. Record the evidence and dates.
 2. Research current buyer terminology and competing pages. Compare published source documents against the product evidence already on file. Prepare the next page or guide in a local draft and implement reversible fixes locally when verified. Keep unrelated worktree changes intact.
 3. Name the page, facts and approval needed for each blocked item. Validate work with the relevant existing checks. Prepare a focused diff or review draft and open a `noindex` local preview as needed. Apply production changes under the runbook and the owner's explicit approval for that release.
-4. In the project chat, report meaningful changes, completed drafts or fixes, and concrete owner decisions. If authenticated Search Console, analytics or local workspace access fails, label those checks unavailable and continue public and local work that is accessible. Store only aggregate enquiry counts and evidence references.
+4. In the run’s report, list meaningful changes, completed drafts or fixes, and concrete owner decisions. If authenticated Search Console, analytics or local workspace access fails, label those checks unavailable and continue public and local work that is accessible. Store only aggregate enquiry counts and evidence references.
 
 ### Measures
 

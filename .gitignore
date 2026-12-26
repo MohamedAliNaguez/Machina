@@ -20,3 +20,4 @@ exports/
 output/
 meshy_output/
 *.log
+.claude/launch.json
