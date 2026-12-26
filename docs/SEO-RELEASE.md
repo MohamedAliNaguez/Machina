@@ -26,6 +26,8 @@ Run the full browser suite with its default development server. It covers design
 
 Run `npm run seo:audit -- --live` to compare the production sitemap and page directives with published Sanity approvals. The audit covers the 27 products in Sanity. Check `/en/products/bnb-102-electric/` and `/en/products/bnb-102-diesel/` separately, because those two pages come from the repository. The Cloudflare build also compares its sitemap with the approved paths returned by the release preflight, including when reusing an existing build with `--skip-build`.
 
+The sitemap gives each page a `lastmod` date from `src/data/page-dates.json`. A date applies only while the page keeps the title, description and main text it was recorded with; otherwise the build omits the date and names the page. After changing an approved page, run `npm run cloudflare:build`, then `npm run seo:dates` on the day of release, commit the updated file and build again. Do not refresh dates for pages that have not changed.
+
 Submit `https://technicsan.com/sitemap.xml` to the owner-controlled Search Console property after deployment. Use live URL inspection on representative Home/Contact pages. An accepted sitemap or indexing request does not guarantee indexing or rankings. Historical reports can still list URLs crawled before the hosting move.
 
 ## Expanding the release

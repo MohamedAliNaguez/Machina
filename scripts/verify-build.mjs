@@ -165,6 +165,12 @@ const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) =>
 const listed = new Set(sitemapUrls);
 assert.equal(sitemapUrls.length, listed.size, 'Sitemap contains repeated canonical URLs');
 assert.deepEqual(listed, indexed, 'Sitemap must contain exactly the indexable canonical URLs');
+const today = new Date().toISOString().slice(0, 10);
+for (const [, date] of sitemap.matchAll(/<lastmod>([^<]*)<\/lastmod>/g))
+  assert.ok(
+    /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date)) && date <= today,
+    `Sitemap contains an invalid or future date: ${date}`,
+  );
 if (approvedPathsIndex !== -1) {
   const paths = JSON.parse(process.argv[approvedPathsIndex + 1]);
   const approved = new Set(paths.map((path) => new URL(path, origin).href));

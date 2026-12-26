@@ -24,6 +24,7 @@
     "studio:check": "npm --prefix studio run check",
     "studio:build": "npm --prefix studio run build",
     "verify:launch": "node scripts/verify-launch.mjs",
+    "seo:dates": "node scripts/page-dates.mjs",
     "seo:audit": "node scripts/verify-launch.mjs --audit",
     "content:seo-migrate": "npm --prefix studio run seo:migrate",
     "perf:baseline": "node scripts/performance-baseline.mjs",

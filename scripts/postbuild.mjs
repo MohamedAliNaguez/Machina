@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import delivery from '../src/data/enquiry-delivery.json' with { type: 'json' };
 import sanity from '../src/data/sanity.json' with { type: 'json' };
 import { createSecurityHeaders } from '../deployment/cloudflare/worker.mjs';
+import { lastModified, readPageDates } from './page-dates.mjs';
 try {
   process.loadEnvFile();
 } catch {}
@@ -76,6 +77,8 @@ const xml = (value) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 const urls = [];
+const pageDates = await readPageDates();
+const undated = [];
 const redirects = [];
 const retiredManifest = 'dist/retired-turkish-routes.json';
 const retired = JSON.parse(
@@ -125,7 +128,12 @@ for (const file of files.filter((f) => f.endsWith('.html'))) {
       const alternates = [...html.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)]
         .map((m) => `<xhtml:link rel="alternate" hreflang="${xml(m[1])}" href="${xml(m[2])}"/>`)
         .join('');
-      urls.push(`<url><loc>${xml(canonical)}</loc>${alternates}</url>`);
+      const path = new URL(canonical).pathname;
+      const modified = lastModified(pageDates, path, html);
+      if (!modified) undated.push(path);
+      urls.push(
+        `<url><loc>${xml(canonical)}</loc>${modified ? `<lastmod>${modified}</lastmod>` : ''}${alternates}</url>`,
+      );
     }
   }
 }
@@ -137,7 +145,7 @@ await writeFile(
 await writeFile(
   'dist/robots.txt',
   live
-    ? `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${new URL((base === '/' ? '' : base) + '/sitemap.xml', site).href}\n`
+    ? `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /cdn-cgi/l/email-protection\nSitemap: ${new URL((base === '/' ? '' : base) + '/sitemap.xml', site).href}\n`
     : 'User-agent: *\nDisallow: /\n',
 );
 const securityHeaders = createSecurityHeaders([...inlineScriptHashes]);
@@ -189,6 +197,10 @@ if (hostedOnGitHub) {
   const { unlink } = await import('node:fs/promises');
   for (const file of ['dist/_headers', 'dist/_redirects']) await unlink(file);
 }
+if (live && undated.length)
+  console.warn(
+    `Sitemap dates omitted for new or changed pages: ${undated.join(', ')}. Run npm run seo:dates, then rebuild.`,
+  );
 console.log(
   `Postbuild: ${files.filter((f) => f.endsWith('.html')).length} pages; ${urls.length} indexable URLs; ${live ? 'live' : 'preview'} mode.`,
 );

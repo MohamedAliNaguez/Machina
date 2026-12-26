@@ -59,6 +59,9 @@ test('released output lists only approved pages; preview and design routes remai
       const robots = readFileSync(join(folder, 'dist/robots.txt'), 'utf8');
       assert.ok(robots.includes(live ? 'Allow: /\n' : 'Disallow: /\n'));
       if (live) assert.ok(sitemap.includes('hreflang="x-default"'));
+      assert.equal(robots.includes('Disallow: /cdn-cgi/l/email-protection\n'), live);
+      // These fixtures differ from the recorded pages, so their dates must be left out.
+      assert.ok(!sitemap.includes('<lastmod>'));
     }
   } finally {
     const target = resolve(folder);
