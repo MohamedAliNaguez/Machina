@@ -6,7 +6,7 @@ interface TechnicalDetails {
   details: [topic: string, explanation: string][];
 }
 
-// Research and applicability notes are recorded in docs/CATALOGUE-TECHNICAL-RESEARCH.md.
+// Research and applicability notes are kept in the private technical research notes.
 function airflow(catalogueFlow: string): TechnicalDetails['details'][number] {
   return [
     'Airflow at working pressure',

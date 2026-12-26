@@ -21,7 +21,7 @@ The dates are working milestones. A draft can advance while company or page-leve
 
 ## First product batch
 
-Work in the order below unless Search Console or sales data supports a change. This starting order follows buyer decision needs and the work already done in the catalogue. The [search-intent audit](SEO-AUDIT.md) and [technical research](CATALOGUE-TECHNICAL-RESEARCH.md) provide a research starting point. Supplier and competitor material establishes industry terminology and comparison points. TECHNICSAN product claims require evidence for the offered configuration.
+Work in the order below unless Search Console or sales data supports a change. This starting order follows buyer decision needs and the work already done in the catalogue. The [search-intent audit](SEO-AUDIT.md) and private technical research notes provide a research starting point. Supplier and competitor material establishes industry terminology and comparison points. TECHNICSAN product claims require evidence for the offered configuration.
 
 | Product                                                                             | Buyer decision the page should answer                                                    | Evidence to request                                                                                                                |
 | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |

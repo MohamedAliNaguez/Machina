@@ -8,7 +8,7 @@ Lead with application and configuration. Use technical figures where they help a
 
 ## Specification and company claims
 
-- Record the source, model or variant, unit and conditions of each numerical claim in the [technical research register](CATALOGUE-TECHNICAL-RESEARCH.md) or private product evidence. Keep the approved product data in Sanity. The repository catalogue is the recovery copy.
+- Record the source, model or variant, unit and conditions of each numerical claim in the private technical research register or product evidence. Keep the approved product data in Sanity. The repository catalogue is the recovery copy.
 - Use a documented product figure with its actual definition. For example, the BNB 72-E source gives motor power, working pressure and airflow separately. Ask for the delivered airflow at the required pressure and duty when the source does not state the test conditions.
 - Give configuration-dependent values their conditions at the point of use. Refer buyers to the quoted configuration and drawing for items such as payload, axles, site connections or installation dimensions. Keep comparative examples clearly identified as comparisons.
 - Verify claims about manufacturer status, certifications, delivery coverage, installation services and warranties before publishing them. Use the actual role and location of TECHNICSAN when introducing the company.
@@ -33,7 +33,7 @@ Review this batch before rolling the pattern out to the remaining products. In t
 
 The English review build now covers all seven LPG listings and all three fuel listings. The two family pages explain the main buying choices, and each product carries its own optional quote prompts. The storage and transport pairs link to the comparable equipment. Fifteen products remain in the other four families.
 
-Before making stronger claims, obtain configuration-specific evidence for LPG filling throughput and metering, usable LPG inventory and vehicle payload, vaporiser output and heating duty, and fuel tank containment, monitoring and design documentation. The [technical research register](CATALOGUE-TECHNICAL-RESEARCH.md) records the applicable source tables.
+Before making stronger claims, obtain configuration-specific evidence for LPG filling throughput and metering, usable LPG inventory and vehicle payload, vaporiser output and heating duty, and fuel tank containment, monitoring and design documentation. The private technical research register records the applicable source tables.
 
 ## Cement bulkers and compressors review batch
 
