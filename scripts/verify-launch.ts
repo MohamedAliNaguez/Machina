@@ -71,7 +71,10 @@ if (process.argv.includes('--live')) {
       signal: AbortSignal.timeout(15000),
     });
     assert.equal(response.status, 200, `Expected HTTP 200 at ${path}`);
-    return { html: await response.text(), robotsHeader: response.headers.get('X-Robots-Tag') || '' };
+    return {
+      html: await response.text(),
+      robotsHeader: response.headers.get('X-Robots-Tag') || '',
+    };
   };
   const [{ html: sitemap }, { html: robots }] = await Promise.all([
     read('/sitemap.xml'),
@@ -113,5 +116,7 @@ if (process.argv.includes('--live')) {
       }),
     );
   }
-  log(`Live search verification passed: ${publicPages.length} editorial pages and ${listed.length} sitemap URLs.`);
+  log(
+    `Live search verification passed: ${publicPages.length} editorial pages and ${listed.length} sitemap URLs.`,
+  );
 }

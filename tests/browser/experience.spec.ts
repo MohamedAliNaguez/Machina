@@ -26,9 +26,9 @@ test('family pages put the product grid first and share the catalogue card treat
         ),
     ).toBeTruthy();
     expect(await first.evaluate((e) => getComputedStyle(e).borderRadius)).toBe('8px');
-    expect(await first.getByRole('heading').evaluate((e) => getComputedStyle(e).fontFamily)).toContain(
-      'Barlow',
-    );
+    expect(
+      await first.getByRole('heading').evaluate((e) => getComputedStyle(e).fontFamily),
+    ).toContain('Barlow');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

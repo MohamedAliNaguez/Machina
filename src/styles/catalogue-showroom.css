@@ -1,7 +1,8 @@
 /* TECHNICSAN showroom: practical catalogue and photo-first inspection surfaces. */
 @font-face {
   font-family: 'Catalogue Barlow Condensed';
-  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2') format('woff2');
+  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2')
+    format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: optional;
@@ -133,12 +134,16 @@
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
-.product-family-nav > a.product-family-previous span::before { content: '← '; }
-.product-family-nav > a.product-family-next span::after { content: ' →'; }
+.product-family-nav > a.product-family-previous span::before {
+  content: '← ';
+}
+.product-family-nav > a.product-family-next span::after {
+  content: ' →';
+}
 .product-family-boundary {
   align-self: center;
 }
-      .product-family-picker {
+.product-family-picker {
   grid-area: picker;
 }
 .product-family-picker summary {
@@ -210,7 +215,6 @@
   .product-family-picker {
     justify-self: center;
   }
-
 }
 .pressure-site .showroom-product .source-review small {
   color: var(--muted);
@@ -1501,16 +1505,26 @@
   color: var(--muted);
   font-size: 0.875rem;
 }
-.showroom-results-bar .results-count { display: block; }
-.showroom-results-bar [hidden] { display: none; }
+.showroom-results-bar .results-count {
+  display: block;
+}
+.showroom-results-bar [hidden] {
+  display: none;
+}
 @media (max-width: 700px) {
-  nav.showroom-families { flex-wrap: wrap; overflow: visible; gap: 4px 6px; }
+  nav.showroom-families {
+    flex-wrap: wrap;
+    overflow: visible;
+    gap: 4px 6px;
+  }
   .showroom-catalogue .showroom-toolbar {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
     align-items: start;
   }
-  .catalogue-filters { max-width: 9rem; }
+  .catalogue-filters {
+    max-width: 9rem;
+  }
 }
 .showroom-product .pressure-product-overview.product-overview-text-only {
   grid-template-columns: minmax(0, 1fr);

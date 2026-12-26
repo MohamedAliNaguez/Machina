@@ -8,7 +8,11 @@ if (familyPicker) {
     familyPicker.querySelector('summary')?.focus();
   });
   function closeOutside(event: Event) {
-    if (familyPicker?.open && event.target instanceof Node && !familyPicker.contains(event.target)) {
+    if (
+      familyPicker?.open &&
+      event.target instanceof Node &&
+      !familyPicker.contains(event.target)
+    ) {
       familyPicker.open = false;
     }
   }

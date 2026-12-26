@@ -57,7 +57,10 @@ const points =
     return {
       title: point.title[locale],
       description: point.description[locale],
-      photo: photo && { src: withBase(photo.src), alt: cataloguePhotoDescription(photo.alt[locale]) },
+      photo: photo && {
+        src: withBase(photo.src),
+        alt: cataloguePhotoDescription(photo.alt[locale]),
+      },
     };
   }) || referencePoints;
 const isWType = product.id === 'w-type-silobas';

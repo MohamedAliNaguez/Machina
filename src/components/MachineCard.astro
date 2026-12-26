@@ -17,18 +17,30 @@ interface Props {
   relationship?: string;
   grouped?: boolean;
 }
-const { machine, locale, priority = false, compact = false, relationship, grouped = false } = Astro.props;
+const {
+  machine,
+  locale,
+  priority = false,
+  compact = false,
+  relationship,
+  grouped = false,
+} = Astro.props;
 const Heading = grouped ? 'h4' : 'h3';
 const buying = getProductBuying(machine.id, locale);
 const reviewedSupplierProduct = locale === 'en' && hasReviewedSupplierProduct(machine);
-const summary = reviewedSupplierProduct ? machine.summary[locale] : buying?.summary ?? catalogueSummary(machine.summary[locale], locale);
+const summary = reviewedSupplierProduct
+  ? machine.summary[locale]
+  : (buying?.summary ?? catalogueSummary(machine.summary[locale], locale));
 const copy = labels(locale);
 const { categories } = await getContent();
 const category = categories.find((item) => item.id === machine.categoryId)!;
 const href = url(locale, 'machines', machine.slug[locale]);
-const cover = machine.images.find((image) => image.alt.en === buying?.cardImageAlt) ?? machine.images[0];
+const cover =
+  machine.images.find((image) => image.alt.en === buying?.cardImageAlt) ?? machine.images[0];
 const modelBadge = !reviewedSupplierProduct && getProductModel(machine.id) ? '3D model' : undefined;
-const pendingLabel = cover?.placeholder ? l(locale, 'Fotoğraf bekleniyor', 'Photo pending') : undefined;
+const pendingLabel = cover?.placeholder
+  ? l(locale, 'Fotoğraf bekleniyor', 'Photo pending')
+  : undefined;
 const portraitSiloCover =
   machine.categoryId === 'silos' &&
   cover &&
@@ -48,32 +60,36 @@ const portraitSiloCover =
   data-search={`${machine.model} ${machine.name[locale]} ${category.name[locale]} ${machine.summary[locale]} ${summary}`}
   data-category={machine.categoryId}
 >
-  {cover && <a
-    class="machine-image"
-    style={
-      portraitSiloCover && cover.dimensions
-        ? { '--product-card-image-ratio': `${cover.dimensions.width} / ${cover.dimensions.height}` }
-        : undefined
-    }
-    href={href}
-    aria-label={[machine.name[locale], modelBadge, pendingLabel].filter(Boolean).join(' · ')}
-  >
-    {modelBadge && (
-      <span class="product-model-badge">{modelBadge}</span>
-    )}
-    {pendingLabel ? <span class="card-photo-pending">{pendingLabel}</span> : <ProductVisual
-      sizes={grouped
-        ? '(max-width: 640px) 90vw, 44vw'
-        : catalogueCardImageSizes}
-      src={cover.src}
-      alt={cataloguePhotoDescription(cover.alt[locale])}
-      dimensions={cover.dimensions}
-      locale={locale}
-      placeholder={cover.placeholder}
-      priority={priority}
-      fetchPriority={compact && !priority ? 'low' : undefined}
-    />}
-  </a>}
+  {cover && (
+    <a
+      class="machine-image"
+      style={
+        portraitSiloCover && cover.dimensions
+          ? {
+              '--product-card-image-ratio': `${cover.dimensions.width} / ${cover.dimensions.height}`,
+            }
+          : undefined
+      }
+      href={href}
+      aria-label={[machine.name[locale], modelBadge, pendingLabel].filter(Boolean).join(' · ')}
+    >
+      {modelBadge && <span class="product-model-badge">{modelBadge}</span>}
+      {pendingLabel ? (
+        <span class="card-photo-pending">{pendingLabel}</span>
+      ) : (
+        <ProductVisual
+          sizes={grouped ? '(max-width: 640px) 90vw, 44vw' : catalogueCardImageSizes}
+          src={cover.src}
+          alt={cataloguePhotoDescription(cover.alt[locale])}
+          dimensions={cover.dimensions}
+          locale={locale}
+          placeholder={cover.placeholder}
+          priority={priority}
+          fetchPriority={compact && !priority ? 'low' : undefined}
+        />
+      )}
+    </a>
+  )}
   <div class="machine-card-body">
     {!grouped && <span class="pressure-product-type">{category.name[locale]}</span>}
     <Heading>

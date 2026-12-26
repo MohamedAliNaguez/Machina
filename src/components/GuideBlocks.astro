@@ -8,8 +8,12 @@ const guideCopy = (text: string | undefined) =>
   text
     ?.replace(/\billustrative calculation input\b/gi, 'assumption used in the calculation')
     .replace(/\billustrative (?:simple payback|annual contribution margin)\b/gi, (value) =>
-      value.replace(/^illustrative/i, 'estimated'))
-    .replace(/\billustrative (duty point|specifications|conditions|filling fraction|inputs)\b/gi, 'assumed $1')
+      value.replace(/^illustrative/i, 'estimated'),
+    )
+    .replace(
+      /\billustrative (duty point|specifications|conditions|filling fraction|inputs)\b/gi,
+      'assumed $1',
+    )
     .replace(/\bIllustrative value\b/g, 'Input value')
     .replace(/\bAn illustrative 80 cubic metre silo\b/g, 'An 80 cubic metre silo')
     .replace(/\bCalculations are illustrative\b/g, 'Calculations depend on the stated assumptions');

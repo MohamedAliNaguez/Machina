@@ -1,5 +1,10 @@
 ---
-import { desktopPressureArtwork, mobilePressureArtwork, pressureArtworkSizes, pressureArtworkSrc } from '../lib/pressure-artwork';
+import {
+  desktopPressureArtwork,
+  mobilePressureArtwork,
+  pressureArtworkSizes,
+  pressureArtworkSrc,
+} from '../lib/pressure-artwork';
 import compactMobileArtwork from '../assets/pressure-lime-framed-mobile.avif?inline';
 import '../styles/pressure-motion.css';
 ---
@@ -14,8 +19,20 @@ import '../styles/pressure-motion.css';
   <span class="pressure-machine-stage" data-pressure-stage>
     <picture>
       {/* The compact source travels with the HTML to eliminate a separate image request on phones. */}
-      <source media="(max-width: 520px)" type="image/avif" srcset={compactMobileArtwork} width="800" height="248" />
-      <source media="(max-width: 760px)" srcset={mobilePressureArtwork} sizes={pressureArtworkSizes} width="1774" height="550" />
+      <source
+        media="(max-width: 520px)"
+        type="image/avif"
+        srcset={compactMobileArtwork}
+        width="800"
+        height="248"
+      />
+      <source
+        media="(max-width: 760px)"
+        srcset={mobilePressureArtwork}
+        sizes={pressureArtworkSizes}
+        width="1774"
+        height="550"
+      />
       <img
         src={pressureArtworkSrc}
         srcset={desktopPressureArtwork}

@@ -13,16 +13,22 @@ export async function getStaticPaths() {
   const productsById = new Map(products.map((machine) => [machine.id, machine]));
   const silos = categories.find((category) => category.id === 'silos');
   return [
-    ...(silos ? ['silo-tank', 'tedsan-silo-tank'].map((slug) => ({
-      params: { slug },
-      props: { redirect: url('en', 'categories', silos.slug.en) },
-    })) : []),
+    ...(silos
+      ? ['silo-tank', 'tedsan-silo-tank'].map((slug) => ({
+          params: { slug },
+          props: { redirect: url('en', 'categories', silos.slug.en) },
+        }))
+      : []),
     ...catalogueRedirects.flatMap((alias) => {
       const machine = productsById.get(alias.productId);
-      return alias.locale === 'en' && machine ? [{
-        params: { slug: alias.slug },
-        props: { redirect: url('en', 'machines', machine.slug.en) },
-      }] : [];
+      return alias.locale === 'en' && machine
+        ? [
+            {
+              params: { slug: alias.slug },
+              props: { redirect: url('en', 'machines', machine.slug.en) },
+            },
+          ]
+        : [];
     }),
     ...products.map((machine) => ({ params: { slug: machine.slug.en }, props: { machine } })),
     ...categories.map((category) => ({

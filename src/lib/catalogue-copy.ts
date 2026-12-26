@@ -9,7 +9,10 @@ export function photoCaption(text: string, alt: string) {
 export function cataloguePhotoDescription(text: string) {
   return text
     .replace(/^(?:Illustration of |Temsili )/i, '')
-    .replace(/^(?:Reference photograph|Referans fotoğraf|Shared hardware reference also shown in the V-type gallery):\s*/i, '')
+    .replace(
+      /^(?:Reference photograph|Referans fotoğraf|Shared hardware reference also shown in the V-type gallery):\s*/i,
+      '',
+    )
     .replace(/^Reference collage\b/i, 'Collage')
     .replace(/\s+·\s+(?:Reference image|Referans görsel)$/i, '')
     .replace(/\s+reference$/i, '')
@@ -20,9 +23,10 @@ export function cataloguePhotoDescription(text: string) {
 
 export function catalogueSummary(text: string, locale: Locale) {
   if (locale === 'tr') return text.replace(/referans kapasite grubu/gi, 'kapasite grubu');
-  return text
-    .replace(/^Cement storage options (?:for projects )?in the (.+) reference (?:capacity )?group\.$/,
-      'Cement storage capacities: $1.');
+  return text.replace(
+    /^Cement storage options (?:for projects )?in the (.+) reference (?:capacity )?group\.$/,
+    'Cement storage capacities: $1.',
+  );
 }
 
 export function specificationLabel(text: string) {

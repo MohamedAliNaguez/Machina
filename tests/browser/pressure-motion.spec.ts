@@ -24,7 +24,9 @@ test('hero waits for the intro, runs once and settles without moving controls', 
   await expect(artwork.locator('img')).toBeVisible();
 });
 
-test('the first mobile visit paints the hero without loading the full-screen intro', async ({ page }) => {
+test('the first mobile visit paints the hero without loading the full-screen intro', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/en/');
@@ -34,8 +36,17 @@ test('the first mobile visit paints the hero without loading the full-screen int
   await expect(intro.locator('[data-loader-src][src]')).toHaveCount(0);
   const image = page.locator('[data-pressure-art] img');
   await expect(image).toBeVisible();
-  await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc.startsWith('data:image/avif;base64,'))).toBe(true);
-  await expect(page.locator('[data-pressure-art] source:not([type])')).toHaveAttribute('srcset', /pressure-lime-framed-440\.webp 440w/);
+  await expect
+    .poll(() =>
+      image.evaluate((img: HTMLImageElement) =>
+        img.currentSrc.startsWith('data:image/avif;base64,'),
+      ),
+    )
+    .toBe(true);
+  await expect(page.locator('[data-pressure-art] source:not([type])')).toHaveAttribute(
+    'srcset',
+    /pressure-lime-framed-440\.webp 440w/,
+  );
   await expect(page.locator('[data-pressure-art]')).not.toHaveAttribute('data-motion', 'running');
 });
 

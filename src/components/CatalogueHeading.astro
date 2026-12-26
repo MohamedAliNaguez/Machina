@@ -3,13 +3,14 @@ import Breadcrumbs from './Breadcrumbs.astro';
 import type { Locale } from '../lib/types';
 interface Props {
   locale: Locale;
-  items: {name: string; href?: string}[];
+  items: { name: string; href?: string }[];
   title: string;
   tagline?: string;
   description?: string;
 }
 const { locale, items, title, tagline, description } = Astro.props;
 ---
+
 <header class="catalogue-heading">
   <div class="container">
     <Breadcrumbs locale={locale} items={items} />
@@ -20,11 +21,30 @@ const { locale, items, title, tagline, description } = Astro.props;
   </div>
 </header>
 <style>
-  .catalogue-heading { background: #f0f4f0; border-bottom: 1px solid var(--border); padding-block: clamp(16px, 2vw, 28px) clamp(22px, 3vw, 36px); }
-  .catalogue-heading :global(.steel-breadcrumbs), .catalogue-heading :global(.steel-breadcrumbs a) { color: var(--muted); }
-  .catalogue-heading :global(.steel-breadcrumbs [aria-current]) { color: var(--primary); }
-  .catalogue-heading h1 { font: 600 clamp(2.25rem, 4.5vw, 3.75rem)/1.04 var(--display); color: var(--primary); margin: 4px 0 0; text-wrap: balance; }
-  .catalogue-heading p { margin: 10px 0 0; max-width: 76ch; color: var(--muted); line-height: 1.5; }
+  .catalogue-heading {
+    background: #f0f4f0;
+    border-bottom: 1px solid var(--border);
+    padding-block: clamp(16px, 2vw, 28px) clamp(22px, 3vw, 36px);
+  }
+  .catalogue-heading :global(.steel-breadcrumbs),
+  .catalogue-heading :global(.steel-breadcrumbs a) {
+    color: var(--muted);
+  }
+  .catalogue-heading :global(.steel-breadcrumbs [aria-current]) {
+    color: var(--primary);
+  }
+  .catalogue-heading h1 {
+    font: 600 clamp(2.25rem, 4.5vw, 3.75rem)/1.04 var(--display);
+    color: var(--primary);
+    margin: 4px 0 0;
+    text-wrap: balance;
+  }
+  .catalogue-heading p {
+    margin: 10px 0 0;
+    max-width: 76ch;
+    color: var(--muted);
+    line-height: 1.5;
+  }
   .catalogue-heading .catalogue-tagline {
     position: relative;
     margin-block-start: clamp(0.875rem, 1.35vw, 1.125rem);

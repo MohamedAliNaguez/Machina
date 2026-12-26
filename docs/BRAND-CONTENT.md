@@ -18,14 +18,14 @@ Lead with application and configuration. Use technical figures where they help a
 
 The working English preview covers the homepage, About and Contact, six family introductions and one representative listing per family. The published catalogue build contains 29 product listings. After the pilots are reviewed, 23 listings remain for the product-copy rollout.
 
-| Pilot product | Buyer decision | Evidence to review before making stronger claims | Other listings in family |
-| --- | --- | --- | ---: |
-| V-type cement bulker | Match single-hopper discharge to the receiving silo | Permitted payload, outlet arrangement and unloading performance | 1 |
-| BNB 72-E electric compressor | Match site power and compressor duty | Delivered airflow at working pressure and the motor supply requirements | 3 |
-| 25 / 30 / 50 t cement silos | Match storage to usage, deliveries and site space | Usable capacity at the material density, assembled dimensions and installation drawing | 6 |
-| Wet-system concrete mixer | Match the delivered batch to the chassis and plant | Nominal fill, assembly weight and chassis fit for the quoted build | 5 |
-| LPG scale skid system | Choose cylinder filling by net weight | Compatible cylinders and valves, weighing package and throughput | 6 |
-| Fuel tanker trailer | Match compartment volumes and loading to the route | Usable volumes, complete vehicle payload and destination-country transport documentation | 2 |
+| Pilot product                | Buyer decision                                      | Evidence to review before making stronger claims                                         | Other listings in family |
+| ---------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------- | -----------------------: |
+| V-type cement bulker         | Match single-hopper discharge to the receiving silo | Permitted payload, outlet arrangement and unloading performance                          |                        1 |
+| BNB 72-E electric compressor | Match site power and compressor duty                | Delivered airflow at working pressure and the motor supply requirements                  |                        3 |
+| 25 / 30 / 50 t cement silos  | Match storage to usage, deliveries and site space   | Usable capacity at the material density, assembled dimensions and installation drawing   |                        6 |
+| Wet-system concrete mixer    | Match the delivered batch to the chassis and plant  | Nominal fill, assembly weight and chassis fit for the quoted build                       |                        5 |
+| LPG scale skid system        | Choose cylinder filling by net weight               | Compatible cylinders and valves, weighing package and throughput                         |                        6 |
+| Fuel tanker trailer          | Match compartment volumes and loading to the route  | Usable volumes, complete vehicle payload and destination-country transport documentation |                        2 |
 
 Review this batch before rolling the pattern out to the remaining products. In the next batch, use the published Sanity inventory to track each listing's copy, specifications, gallery and quotation links. Resolve evidence gaps before adding numeric claims. Review proposed family taglines as a separate brand decision. Apply the established translation and search approvals when each language is ready. Use the [SEO roadmap](SEO-ROADMAP.md) to track search visibility and enquiry measurement over time.
 

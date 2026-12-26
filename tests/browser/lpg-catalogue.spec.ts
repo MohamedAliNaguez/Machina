@@ -80,7 +80,9 @@ test('filling skid pages explain the choice and carry the selected skid into the
     .getByRole('heading', { name: 'LPG dispenser skid system' })
     .getByRole('link')
     .click();
-  await expect(page.locator('.product-key-facts')).toContainText('Autogas dispensing or cylinder filling');
+  await expect(page.locator('.product-key-facts')).toContainText(
+    'Autogas dispensing or cylinder filling',
+  );
   await page
     .getByRole('link', { name: 'Filling cylinders by weight? View the scale skid' })
     .click();

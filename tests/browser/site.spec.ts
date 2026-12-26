@@ -1,13 +1,21 @@
 import { test, expect } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
 
-test('fuel equipment shows its galleries and carries the product into the quote form', async ({ page }) => {
+test('fuel equipment shows its galleries and carries the product into the quote form', async ({
+  page,
+}) => {
   const family = 'fuel-tankers-and-storage';
-  const names = ['Fuel tanker trailer', 'Single-wall fuel storage tank', 'Double-wall fuel storage tank'];
+  const names = [
+    'Fuel tanker trailer',
+    'Single-wall fuel storage tank',
+    'Double-wall fuel storage tank',
+  ];
   const hints = ['target payload', 'Separate containment', 'Interwall monitoring'];
   const gallerySizes = [3, 7, 4];
   await page.goto(`/en/categories/${family}/`);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fuel tanker trailers and storage tanks');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Fuel tanker trailers and storage tanks',
+  );
   await expect(page.locator('[data-machine-card]')).toHaveCount(3);
   await expect(page.locator('[data-machine-card] img')).toHaveCount(3);
   for (const [index, name] of names.entries()) {
@@ -31,17 +39,31 @@ test('English product routes and the six catalogue filters work', async ({ page 
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('.languages a')).toHaveCount(0);
   await page.goto('/en/products/?category=cement-bulker,lpg-catalog');
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(await page.locator('[data-machine-card][data-category="cement-bulker"], [data-machine-card][data-category="lpg-catalog"]').count());
+  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(
+    await page
+      .locator(
+        '[data-machine-card][data-category="cement-bulker"], [data-machine-card][data-category="lpg-catalog"]',
+      )
+      .count(),
+  );
   await expect(page.locator('[data-filter="category"]')).toHaveCount(6);
   await page.getByRole('searchbox').fill('no-such-model');
   await expect(
     page.getByRole('heading', { name: 'No products match these filters' }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Clear search', exact: true }).click();
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(await page.locator('[data-machine-card][data-category="cement-bulker"], [data-machine-card][data-category="lpg-catalog"]').count());
+  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(
+    await page
+      .locator(
+        '[data-machine-card][data-category="cement-bulker"], [data-machine-card][data-category="lpg-catalog"]',
+      )
+      .count(),
+  );
   await page.getByRole('button', { name: 'Reset filters', exact: true }).first().click();
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(await page.locator('[data-machine-card]').count());
-  await page.getByText('Filter by family', {exact: true}).click();
+  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(
+    await page.locator('[data-machine-card]').count(),
+  );
+  await page.getByText('Filter by family', { exact: true }).click();
   await page.getByRole('checkbox', { name: 'Compressors', exact: true }).check();
   await expect(page).toHaveURL(/category=compressors$/);
   await expect(page.locator('[data-machine-card]:visible')).toHaveCount(4);
@@ -177,10 +199,7 @@ test('preview metadata, source photographs, attribution and desktop screenshot',
   await page.goto('/en/');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
   await expect(page.locator('link[hreflang]')).toHaveCount(0);
-  await expect(page.getByRole('link', { name: /Français/ })).toHaveAttribute(
-    'href',
-    /\/fr\/$/,
-  );
+  await expect(page.getByRole('link', { name: /Français/ })).toHaveAttribute('href', /\/fr\/$/);
   expect(
     await page
       .locator('img')
@@ -207,12 +226,17 @@ test('preview metadata, source photographs, attribution and desktop screenshot',
   await page.goto('/en/products/lpg-bobtail/');
   const photos = page.locator('[data-product-photo]');
   await expect(photos).toHaveCount(3);
-  await expect(photos.first()).toHaveAttribute('data-product-photo', /\/lpg-bobtail-technicsan\.webp$/);
+  await expect(photos.first()).toHaveAttribute(
+    'data-product-photo',
+    /\/lpg-bobtail-technicsan\.webp$/,
+  );
   await expect(page.locator('[data-product-caption]')).toHaveText(await photos.first().innerText());
   await expect(page.locator('script[type="application/ld+json"]')).not.toContainText(
     '"@type":"Product"',
   );
   await page.goto('/en/products/');
-  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(await page.locator('[data-machine-card]').count());
+  await expect(page.locator('[data-machine-card]:visible')).toHaveCount(
+    await page.locator('[data-machine-card]').count(),
+  );
   await page.screenshot({ path: 'test-results/catalogue-desktop.png', fullPage: false });
 });

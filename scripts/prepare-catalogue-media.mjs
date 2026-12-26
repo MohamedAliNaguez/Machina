@@ -2,7 +2,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
 const products = JSON.parse(await readFile('src/data/catalogue-products.json', 'utf8'));
-const catalogueMedia = /^\/images\/products\/(?:catalogue\/bnb-[^/]+|bnb-72-e-workshop|lpg\/.+|mixers\/wet-system-[^/]+)\.webp$/;
+const catalogueMedia =
+  /^\/images\/products\/(?:catalogue\/bnb-[^/]+|bnb-72-e-workshop|lpg\/.+|mixers\/wet-system-[^/]+)\.webp$/;
 const yardCover = '/images/products/bnb-72-e-open-yard-cover.webp';
 const trailerCover = '/images/products/lpg/catalogue/lpg-semi-trailer-technicsan.webp';
 const paths = new Set(
@@ -29,9 +30,14 @@ for (const src of [...paths].sort()) {
       if (existingWidth !== width) throw new Error(`Unexpected image width: ${output}`);
       continue;
     }
-    await sharp(input).resize({ width }).webp({ quality: width <= 320 ? 70 : 77, effort: 5 }).toFile(output);
+    await sharp(input)
+      .resize({ width })
+      .webp({ quality: width <= 320 ? 70 : 77, effort: 5 })
+      .toFile(output);
   }
   if (available.length) variants[src] = [...available, originalWidth];
 }
 await writeFile('src/data/catalogue-image-widths.json', JSON.stringify(variants, null, 2) + '\n');
-console.log(`Prepared responsive versions for ${Object.keys(variants).length} catalogue photographs.`);
+console.log(
+  `Prepared responsive versions for ${Object.keys(variants).length} catalogue photographs.`,
+);

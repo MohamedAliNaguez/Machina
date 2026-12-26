@@ -10,7 +10,11 @@ import { labels, l, url } from '../lib/i18n';
 import type { Locale } from '../lib/types';
 import brand from '../data/brand.json';
 import { fuelCategoryId } from '../data/fuel-products';
-import { desktopPressureArtwork, mobilePressureArtwork, pressureArtworkSizes } from '../lib/pressure-artwork';
+import {
+  desktopPressureArtwork,
+  mobilePressureArtwork,
+  pressureArtworkSizes,
+} from '../lib/pressure-artwork';
 interface Props {
   locale: Locale;
 }
@@ -27,7 +31,8 @@ const familyOrder = new Map([
 const categories = allCategories
   .filter((category) => (category.published ?? ['en', 'tr']).includes(locale))
   .sort(
-    (a, b) => (familyOrder.get(a.id) ?? familyOrder.size) - (familyOrder.get(b.id) ?? familyOrder.size),
+    (a, b) =>
+      (familyOrder.get(a.id) ?? familyOrder.size) - (familyOrder.get(b.id) ?? familyOrder.size),
   );
 // Existing catalogue assets selected for how they read at card size.
 const coverAssets: Record<string, readonly string[]> = {
@@ -42,7 +47,10 @@ const families = categories.map((category) => {
   );
   const image =
     (cover && category.id === 'compressors'
-      ? { src: '/images/products/bnb-72-e-open-yard-cover.webp', dimensions: { width: 960, height: 720 } }
+      ? {
+          src: '/images/products/bnb-72-e-open-yard-cover.webp',
+          dimensions: { width: 960, height: 720 },
+        }
       : cover) ??
     publishedMachines
       .filter((machine) => machine.categoryId === category.id)
@@ -71,8 +79,22 @@ const copy = labels(locale);
   )}
 >
   <Fragment slot="head">
-    <link rel="preload" as="image" media="(520px < width <= 760px)" imagesrcset={mobilePressureArtwork} imagesizes={pressureArtworkSizes} fetchpriority="high" />
-    <link rel="preload" as="image" media="(width > 760px)" imagesrcset={desktopPressureArtwork} imagesizes={pressureArtworkSizes} fetchpriority="high" />
+    <link
+      rel="preload"
+      as="image"
+      media="(520px < width <= 760px)"
+      imagesrcset={mobilePressureArtwork}
+      imagesizes={pressureArtworkSizes}
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      media="(width > 760px)"
+      imagesrcset={desktopPressureArtwork}
+      imagesizes={pressureArtworkSizes}
+      fetchpriority="high"
+    />
   </Fragment>
   <div class="home-refined">
     <section class="pressure-hero" aria-labelledby="pressure-title">
@@ -116,7 +138,12 @@ const copy = labels(locale);
           {l(locale, 'Tüm ürünleri inceleyin', 'View all products')}
         </a>
       </div>
-      <div class:list={['pressure-family-grid', { 'pressure-family-grid-expanded': families.length > 5 }]}>
+      <div
+        class:list={[
+          'pressure-family-grid',
+          { 'pressure-family-grid-expanded': families.length > 5 },
+        ]}
+      >
         {families.map(({ category, imageSrc, dimensions, textOnly }) => (
           <a
             class:list={['pressure-family', { 'pressure-family-text-only': textOnly }]}
@@ -124,25 +151,35 @@ const copy = labels(locale);
             href={url(locale, 'categories', category.slug[locale])}
             aria-labelledby={textOnly ? undefined : `home-family-${category.id}`}
           >
-            {!textOnly && <div class:list={['home-family-visual', { 'home-family-visual-drawing': !imageSrc }]}>
-              {imageSrc ? (
-                <ProductVisual
-                  fetchPriority="low"
-                  sizes={familyImageSizes}
-                  src={imageSrc}
-                  dimensions={dimensions}
-                  alt=""
-                  locale={locale}
-                />
-              ) : (
-                <FamilyIllustration family={category.id} />
-              )}
-            </div>}
+            {!textOnly && (
+              <div class:list={['home-family-visual', { 'home-family-visual-drawing': !imageSrc }]}>
+                {imageSrc ? (
+                  <ProductVisual
+                    fetchPriority="low"
+                    sizes={familyImageSizes}
+                    src={imageSrc}
+                    dimensions={dimensions}
+                    alt=""
+                    locale={locale}
+                  />
+                ) : (
+                  <FamilyIllustration family={category.id} />
+                )}
+              </div>
+            )}
             <div class="home-family-title">
               <h3 id={`home-family-${category.id}`}>{category.name[locale]}</h3>
               <span aria-hidden="true">→</span>
             </div>
-            {textOnly && <p class="home-family-description">{l(locale, 'Akaryakıt tankerleri ve sabit depolama tankları', 'Tanker trailers and stationary storage tanks')}</p>}
+            {textOnly && (
+              <p class="home-family-description">
+                {l(
+                  locale,
+                  'Akaryakıt tankerleri ve sabit depolama tankları',
+                  'Tanker trailers and stationary storage tanks',
+                )}
+              </p>
+            )}
           </a>
         ))}
       </div>

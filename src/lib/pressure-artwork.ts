@@ -10,4 +10,7 @@ function pressureArtworkSrcset(widths: readonly number[], variant = 'pressure-li
 }
 
 export const desktopPressureArtwork = pressureArtworkSrcset([800, 1120, 1400, 1774]);
-export const mobilePressureArtwork = pressureArtworkSrcset([440, 800, 1120, 1400], 'pressure-lime-framed');
+export const mobilePressureArtwork = pressureArtworkSrcset(
+  [440, 800, 1120, 1400],
+  'pressure-lime-framed',
+);

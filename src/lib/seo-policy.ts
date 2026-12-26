@@ -21,14 +21,20 @@ export function isBrandGuideCandidate(id: string): boolean {
 }
 
 export function hasReviewedSupplierProduct(product: Machine): boolean {
-  return isSupplierProductCandidate(product.id) && !product.sample &&
-    product.modelVerified === true && product.technicalReview === 'approved';
+  return (
+    isSupplierProductCandidate(product.id) &&
+    !product.sample &&
+    product.modelVerified === true &&
+    product.technicalReview === 'approved'
+  );
 }
 
 export function supplierProductSearchIssues(product: Machine): string[] {
   return [
-    product.supplierSearchApproved !== true && 'Record the owner’s approval for this supplier product in English search',
-    product.modelVerified !== true && 'Verify the exact model or configuration offered by TECHNICSAN',
+    product.supplierSearchApproved !== true &&
+      'Record the owner’s approval for this supplier product in English search',
+    product.modelVerified !== true &&
+      'Verify the exact model or configuration offered by TECHNICSAN',
   ].filter(Boolean) as string[];
 }
 /** A factual brand/contact presence does not certify legal identity or manufacturing claims. */

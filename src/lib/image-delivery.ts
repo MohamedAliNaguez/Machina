@@ -2,8 +2,7 @@ import catalogueImageWidths from '../data/catalogue-image-widths.json';
 
 const localWidths: Record<string, number[]> = catalogueImageWidths;
 const sanityWidths = [320, 480, 640, 720, 800, 960, 1440, 1920];
-export const catalogueCardImageSizes =
-  '(max-width: 640px) 90vw, (max-width: 1024px) 44vw, 30vw';
+export const catalogueCardImageSizes = '(max-width: 640px) 90vw, (max-width: 1024px) 44vw, 30vw';
 
 function localProductWidths(src: string) {
   if (!src.startsWith('/') || src.startsWith('//')) return;
@@ -36,8 +35,9 @@ export function productImageSrcset(src: string, intrinsicWidth?: number) {
     return widths.map((width) => `${localVariant(src, width, originalWidth)} ${width}w`).join(', ');
   }
   if (!src.startsWith('https://cdn.sanity.io/images/')) return;
-  const candidates = intrinsicWidth && intrinsicWidth < 1920
-    ? [...sanityWidths.filter((width) => width < intrinsicWidth), intrinsicWidth]
-    : sanityWidths;
+  const candidates =
+    intrinsicWidth && intrinsicWidth < 1920
+      ? [...sanityWidths.filter((width) => width < intrinsicWidth), intrinsicWidth]
+      : sanityWidths;
   return candidates.map((width) => `${productImageUrl(src, width)} ${width}w`).join(', ');
 }

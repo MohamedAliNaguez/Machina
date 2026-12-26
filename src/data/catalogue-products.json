@@ -22,14 +22,8 @@
       "en": "Size the V-type around the cement density and permitted payload for your tractor and routes. Choose an outlet position that fits the truck parking bay, hose run and receiving-silo connection. Confirm the final configuration on the quote drawing."
     },
     "applications": {
-      "tr": [
-        "Uygulama ve malzeme",
-        "Gerekli kapasite ve bağlantılar"
-      ],
-      "en": [
-        "Application and material",
-        "Required capacity and interfaces"
-      ]
+      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
+      "en": ["Application and material", "Required capacity and interfaces"]
     },
     "specs": [
       {
@@ -205,10 +199,7 @@
     ],
     "source": "Technical documentation retained privately; confirmation pending.",
     "sample": true,
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "technicalReview": "pending"
   },
   {
@@ -234,12 +225,8 @@
       "en": "Explore the W-type cement bulker from multiple angles, including close-ups of the chassis, discharge pipework, top walkway and loading hatches. Confirm capacity, connections and delivery scope when requesting a quotation."
     },
     "applications": {
-      "tr": [
-        "Dökme çimento taşımacılığı"
-      ],
-      "en": [
-        "Bulk cement transport"
-      ]
+      "tr": ["Dökme çimento taşımacılığı"],
+      "en": ["Bulk cement transport"]
     },
     "specs": [],
     "images": [
@@ -363,10 +350,7 @@
     ],
     "source": "Product imagery supplied by TECHNICSAN. Technical documentation pending.",
     "sample": true,
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "technicalReview": "pending"
   },
   {
@@ -392,14 +376,8 @@
       "en": "Specify capacity requirements, tractor compatibility and delivery country for your LPG transport project. Confirm vessel details, connections and applicable documentation for the configuration being quoted."
     },
     "applications": {
-      "tr": [
-        "Uygulama ve malzeme",
-        "Gerekli kapasite ve bağlantılar"
-      ],
-      "en": [
-        "Application and material",
-        "Required capacity and interfaces"
-      ]
+      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
+      "en": ["Application and material", "Required capacity and interfaces"]
     },
     "specs": [
       {
@@ -533,10 +511,7 @@
     ],
     "source": "Technical documentation retained privately; confirmation pending.",
     "sample": true,
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "technicalReview": "pending",
     "catalogueOrder": 1
   },
@@ -563,14 +538,8 @@
       "en": "Share the vehicle, capacity and discharge arrangement needed for your LPG distribution work. Confirm whether the chassis, metering equipment and other accessories are included in the quotation."
     },
     "applications": {
-      "tr": [
-        "Uygulama ve malzeme",
-        "Gerekli kapasite ve bağlantılar"
-      ],
-      "en": [
-        "Application and material",
-        "Required capacity and interfaces"
-      ]
+      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
+      "en": ["Application and material", "Required capacity and interfaces"]
     },
     "specs": [
       {
@@ -662,10 +631,7 @@
     ],
     "source": "Technical documentation retained privately; confirmation pending.",
     "sample": true,
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "technicalReview": "pending",
     "catalogueOrder": 2
   },
@@ -692,14 +658,8 @@
       "en": "Share the available power supply, air demand and working conditions when discussing an electric compressor. Confirm pressure, air delivery and electrical requirements against approved model documentation."
     },
     "applications": {
-      "tr": [
-        "Uygulama ve malzeme",
-        "Gerekli kapasite ve bağlantılar"
-      ],
-      "en": [
-        "Application and material",
-        "Required capacity and interfaces"
-      ]
+      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
+      "en": ["Application and material", "Required capacity and interfaces"]
     },
     "specs": [
       {
@@ -856,10 +816,7 @@
     ],
     "source": "Supplier model specifications and dimension drawings. Flow rate is as listed; measurement conditions are not specified.",
     "sample": true,
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "technicalReview": "pending",
     "catalogueOrder": 302
   },
@@ -886,14 +843,8 @@
       "en": "Describe the site, air demand and operating pattern for your diesel-driven compressor enquiry. Confirm engine, pressure and air delivery details for the actual model."
     },
     "applications": {
-      "tr": [
-        "Uygulama ve malzeme",
-        "Gerekli kapasite ve bağlantılar"
-      ],
-      "en": [
-        "Application and material",
-        "Required capacity and interfaces"
-      ]
+      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
+      "en": ["Application and material", "Required capacity and interfaces"]
     },
     "specs": [
       {
@@ -1056,10 +1007,7 @@
     ],
     "source": "Supplier model specifications and dimension drawings. Flow rate is as listed; measurement conditions are not specified.",
     "sample": true,
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "technicalReview": "pending",
     "catalogueOrder": 301
   },
@@ -1341,174 +1289,101 @@
     ],
     "source": "TECHNICSAN catalogue configuration. Project specifications subject to confirmation.",
     "sample": true,
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "technicalReview": "pending",
     "specificationTable": {
-      "columns": [
-        "6 m³",
-        "8 m³",
-        "9 m³",
-        "10 m³"
-      ],
+      "columns": ["6 m³", "8 m³", "9 m³", "10 m³"],
       "rows": [
         {
           "label": {
             "en": "Nominal capacity (m³)",
             "tr": "Nominal kapasite (m³)"
           },
-          "values": [
-            "6",
-            "8",
-            "9",
-            "10"
-          ]
+          "values": ["6", "8", "9", "10"]
         },
         {
           "label": {
             "en": "Geometric drum volume (m³)",
             "tr": "Geometrik tambur hacmi (m³)"
           },
-          "values": [
-            "14.2",
-            "14.6",
-            "15.8",
-            "16.9"
-          ]
+          "values": ["14.2", "14.6", "15.8", "16.9"]
         },
         {
           "label": {
             "en": "Waterline volume (m³)",
             "tr": "Su hattı hacmi (m³)"
           },
-          "values": [
-            "9.0",
-            "9.5",
-            "9.6",
-            "9.6"
-          ]
+          "values": ["9.0", "9.5", "9.6", "9.6"]
         },
         {
           "label": {
             "en": "Filling ratio (%)",
             "tr": "Doluluk oranı (%)"
           },
-          "values": [
-            "58",
-            "60",
-            "64",
-            "64"
-          ]
+          "values": ["58", "60", "64", "64"]
         },
         {
           "label": {
             "en": "Drum speed (rpm)",
             "tr": "Tambur devri (dev/dak)"
           },
-          "values": [
-            "0–15",
-            "0–15",
-            "0–15",
-            "0–15"
-          ]
+          "values": ["0–15", "0–15", "0–15", "0–15"]
         },
         {
           "label": {
             "en": "Power figure (unit to confirm)",
             "tr": "Güç değeri (birim teyit edilmeli)"
           },
-          "values": [
-            "58",
-            "58",
-            "70",
-            "70"
-          ]
+          "values": ["58", "58", "70", "70"]
         },
         {
           "label": {
             "en": "Water pump flow (L/min)",
             "tr": "Su pompası debisi (L/dak)"
           },
-          "values": [
-            "413",
-            "413",
-            "413",
-            "413"
-          ]
+          "values": ["413", "413", "413", "413"]
         },
         {
           "label": {
             "en": "Water tank volume (L)",
             "tr": "Su deposu hacmi (L)"
           },
-          "values": [
-            "1,500",
-            "1,500",
-            "1,500",
-            "1,500"
-          ]
+          "values": ["1,500", "1,500", "1,500", "1,500"]
         },
         {
           "label": {
             "en": "Reference chassis length (mm)",
             "tr": "Referans şase uzunluğu (mm)"
           },
-          "values": [
-            "5,800",
-            "5,800",
-            "5,800",
-            "5,800"
-          ]
+          "values": ["5,800", "5,800", "5,800", "5,800"]
         },
         {
           "label": {
             "en": "Overall height (mm)",
             "tr": "Toplam yükseklik (mm)"
           },
-          "values": [
-            "2,600",
-            "2,700",
-            "2,770",
-            "2,770"
-          ]
+          "values": ["2,600", "2,700", "2,770", "2,770"]
         },
         {
           "label": {
             "en": "Centre-of-gravity dimension (mm)",
             "tr": "Ağırlık merkezi ölçüsü (mm)"
           },
-          "values": [
-            "2,150",
-            "2,395",
-            "2,710",
-            "2,710"
-          ]
+          "values": ["2,150", "2,395", "2,710", "2,710"]
         },
         {
           "label": {
             "en": "Maximum drum diameter (mm)",
             "tr": "Azami tambur çapı (mm)"
           },
-          "values": [
-            "2,100",
-            "2,200",
-            "2,350",
-            "2,350"
-          ]
+          "values": ["2,100", "2,200", "2,350", "2,350"]
         },
         {
           "label": {
             "en": "Approximate weight (kg)",
             "tr": "Yaklaşık ağırlık (kg)"
           },
-          "values": [
-            "3,700",
-            "3,900",
-            "4,000",
-            "4,100"
-          ]
+          "values": ["3,700", "3,900", "4,000", "4,100"]
         }
       ]
     }
@@ -1618,10 +1493,7 @@
     ],
     "source": "TECHNICSAN catalogue configuration. Project specifications subject to confirmation.",
     "sample": true,
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "technicalReview": "pending"
   },
   {
@@ -1707,10 +1579,7 @@
     ],
     "source": "TECHNICSAN catalogue configuration. Project specifications subject to confirmation.",
     "sample": true,
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "technicalReview": "pending"
   },
   {
@@ -1811,10 +1680,7 @@
     ],
     "source": "TECHNICSAN catalogue configuration. Project specifications subject to confirmation.",
     "sample": true,
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "technicalReview": "pending"
   },
   {
@@ -1908,10 +1774,7 @@
     ],
     "source": "TECHNICSAN catalogue configuration. Project specifications subject to confirmation.",
     "sample": true,
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "technicalReview": "pending"
   },
   {
@@ -1997,10 +1860,7 @@
     ],
     "source": "TECHNICSAN catalogue configuration. Project specifications subject to confirmation.",
     "sample": true,
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "technicalReview": "pending"
   },
   {
@@ -2026,14 +1886,8 @@
       "en": "Share the stored material, capacity requirement and loading or discharge arrangement. Confirm layout, connections and any suitability for pressurised service against documentation for the actual product."
     },
     "applications": {
-      "tr": [
-        "Uygulama ve malzeme",
-        "Gerekli kapasite ve bağlantılar"
-      ],
-      "en": [
-        "Application and material",
-        "Required capacity and interfaces"
-      ]
+      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
+      "en": ["Application and material", "Required capacity and interfaces"]
     },
     "specs": [
       {
@@ -2072,10 +1926,7 @@
     ],
     "source": "Technical documentation retained privately; confirmation pending.",
     "sample": true,
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "technicalReview": "pending"
   },
   {
@@ -2101,14 +1952,8 @@
       "en": "Discuss cement storage together with site layout, filling and discharge arrangements. Confirm capacity variants, foundation requirements and included accessories for the model being quoted."
     },
     "applications": {
-      "tr": [
-        "Uygulama ve malzeme",
-        "Gerekli kapasite ve bağlantılar"
-      ],
-      "en": [
-        "Application and material",
-        "Required capacity and interfaces"
-      ]
+      "tr": ["Uygulama ve malzeme", "Gerekli kapasite ve bağlantılar"],
+      "en": ["Application and material", "Required capacity and interfaces"]
     },
     "specs": [
       {
@@ -2133,10 +1978,7 @@
     ],
     "source": "Technical documentation retained privately; confirmation pending.",
     "sample": true,
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "technicalReview": "pending"
   },
   {
@@ -2162,22 +2004,13 @@
       "en": "Discuss the tank, pump and dispenser scope for your autogas or cylinder-filling project. Confirm capacity, interfaces and applicable documentation for the configuration being quoted."
     },
     "applications": {
-      "tr": [
-        "Otogaz dolum projesi",
-        "Tüp dolum projesi"
-      ],
-      "en": [
-        "Autogas filling project",
-        "Cylinder-filling project"
-      ]
+      "tr": ["Otogaz dolum projesi", "Tüp dolum projesi"],
+      "en": ["Autogas filling project", "Cylinder-filling project"]
     },
     "source": "Technical reference retained privately; configuration, supply and image reuse require confirmation.",
     "sample": true,
     "technicalReview": "pending",
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "specs": [
       {
         "label": {
@@ -2267,22 +2100,13 @@
       "en": "Specify tank capacity, weighing arrangements and equipment scope for your cylinder-filling project. Pump selection, interfaces and compliance documents require confirmation during sales review."
     },
     "applications": {
-      "tr": [
-        "Tüp dolum projesi",
-        "Tartımlı dolum düzeni"
-      ],
-      "en": [
-        "Cylinder-filling project",
-        "Weighing-based filling layout"
-      ]
+      "tr": ["Tüp dolum projesi", "Tartımlı dolum düzeni"],
+      "en": ["Cylinder-filling project", "Weighing-based filling layout"]
     },
     "source": "Technical reference retained privately; configuration, supply and image reuse require confirmation.",
     "sample": true,
     "technicalReview": "pending",
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "specs": [
       {
         "label": {
@@ -2372,22 +2196,13 @@
       "en": "Share storage requirements, site conditions and whether installation is above or below ground. The reference range illustrates 10, 20, 21, 45, 60 and 115 m³ configurations; the requested configuration and documentation require separate confirmation."
     },
     "applications": {
-      "tr": [
-        "LPG depolama projesi",
-        "Sahaya uygun tank yerleşimi"
-      ],
-      "en": [
-        "LPG storage project",
-        "Site-specific tank layout"
-      ]
+      "tr": ["LPG depolama projesi", "Sahaya uygun tank yerleşimi"],
+      "en": ["LPG storage project", "Site-specific tank layout"]
     },
     "source": "Technical reference retained privately; configuration, supply and image reuse require confirmation.",
     "sample": true,
     "technicalReview": "pending",
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "specs": [
       {
         "label": {
@@ -2473,22 +2288,13 @@
       "en": "Share the required storage capacity, installation area and intended application. Horizontal or vertical layout, above- or below-ground installation and documentation must be confirmed for the quoted product."
     },
     "applications": {
-      "tr": [
-        "Küçük ölçekli LPG depolama",
-        "Yerleşime uygun tank seçimi"
-      ],
-      "en": [
-        "Smaller-scale LPG storage",
-        "Installation-specific tank selection"
-      ]
+      "tr": ["Küçük ölçekli LPG depolama", "Yerleşime uygun tank seçimi"],
+      "en": ["Smaller-scale LPG storage", "Installation-specific tank selection"]
     },
     "source": "Technical reference retained privately; configuration, supply and image reuse require confirmation.",
     "sample": true,
     "technicalReview": "pending",
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "specs": [
       {
         "label": {
@@ -2711,22 +2517,13 @@
       "tr": "Referans tablosunda dikey yerleşim ve 1–10 m³ tank hacmi belirtilir. Bu hacim doğrulanmış bir buharlaştırma kapasitesi değildir. Seçim öncesinde debi, enerji kaynağı, malzeme ve proje belgelerini satış ekibiyle teyit edin."
     },
     "applications": {
-      "tr": [
-        "LPG buharlaştırma projesi",
-        "Uygulamaya uygun kapasite değerlendirmesi"
-      ],
-      "en": [
-        "LPG vaporisation project",
-        "Application-specific capacity review"
-      ]
+      "tr": ["LPG buharlaştırma projesi", "Uygulamaya uygun kapasite değerlendirmesi"],
+      "en": ["LPG vaporisation project", "Application-specific capacity review"]
     },
     "source": "Technical reference retained privately; configuration, supply and image reuse require confirmation.",
     "sample": true,
     "technicalReview": "pending",
-    "published": [
-      "tr",
-      "en"
-    ],
+    "published": ["tr", "en"],
     "specs": [
       {
         "label": {
@@ -2838,14 +2635,8 @@
       "tr": "BNB-102 dizel kompresör teklifi için uygulama alanını, gereken hava debisini ve çalışma basıncını belirtin."
     },
     "applications": {
-      "en": [
-        "Application and operating conditions",
-        "Required air delivery and pressure"
-      ],
-      "tr": [
-        "Uygulama ve çalışma koşulları",
-        "Gerekli hava debisi ve basınç"
-      ]
+      "en": ["Application and operating conditions", "Required air delivery and pressure"],
+      "tr": ["Uygulama ve çalışma koşulları", "Gerekli hava debisi ve basınç"]
     },
     "specs": [
       {
@@ -3034,9 +2825,7 @@
     ],
     "source": "Supplier model specifications and dimension drawings. Flow rate is as listed; measurement conditions are not specified.",
     "sample": true,
-    "published": [
-      "en"
-    ],
+    "published": ["en"],
     "technicalReview": "pending",
     "catalogueOrder": 1001
   },
@@ -3063,14 +2852,8 @@
       "tr": "BNB-102 elektrikli kompresör teklifi için gereken hava debisini, çalışma basıncını ve mevcut elektrik beslemesini belirtin."
     },
     "applications": {
-      "en": [
-        "Application and operating conditions",
-        "Required air delivery and pressure"
-      ],
-      "tr": [
-        "Uygulama ve çalışma koşulları",
-        "Gerekli hava debisi ve basınç"
-      ]
+      "en": ["Application and operating conditions", "Required air delivery and pressure"],
+      "tr": ["Uygulama ve çalışma koşulları", "Gerekli hava debisi ve basınç"]
     },
     "specs": [
       {
@@ -3253,9 +3036,7 @@
     ],
     "source": "Supplier model specifications and dimension drawings. Flow rate is as listed; measurement conditions are not specified.",
     "sample": true,
-    "published": [
-      "en"
-    ],
+    "published": ["en"],
     "technicalReview": "pending",
     "catalogueOrder": 1002
   }

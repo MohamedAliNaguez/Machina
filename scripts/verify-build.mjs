@@ -68,7 +68,10 @@ for (const [file, html] of documents) {
   assert.equal(descriptions.length, 1, `Expected a single non-empty description: ${file}`);
   const language = html.match(/<html lang="([^"]+)"/)?.[1];
   assert.ok(language, `Document language missing: ${file}`);
-  for (const [field, value] of [['title', titles[0][1]], ['description', descriptions[0][1]]]) {
+  for (const [field, value] of [
+    ['title', titles[0][1]],
+    ['description', descriptions[0][1]],
+  ]) {
     const normalized = value.trim().replace(/\s+/g, ' ').toLowerCase();
     assert.ok(normalized, `Empty ${field}: ${file}`);
     const key = `${language}:${normalized}`;
@@ -90,19 +93,37 @@ for (const [file, html] of documents) {
   assert.equal(canonicals.length, 1, `Expected one canonical: ${file}`);
   const canonical = canonicals[0][1];
   const path = file === 'dist/404.html' ? '/404/' : file.slice(4, -'index.html'.length);
-  assert.equal(canonical, new URL((base === '/' ? '' : base) + path, origin).href, `Incorrect canonical: ${file}`);
-  assert.ok(html.includes(`property="og:url" content="${canonical}"`), `Open Graph URL mismatch: ${file}`);
-  assert.match(html, /property="og:image" content="https?:\/\//, `Absolute social image missing: ${file}`);
-  assert.match(html, /property="og:image:alt" content="[^"]+"/, `Social image description missing: ${file}`);
-  assert.match(html, /name="twitter:card" content="summary_large_image"/, `Social card type missing: ${file}`);
+  assert.equal(
+    canonical,
+    new URL((base === '/' ? '' : base) + path, origin).href,
+    `Incorrect canonical: ${file}`,
+  );
+  assert.ok(
+    html.includes(`property="og:url" content="${canonical}"`),
+    `Open Graph URL mismatch: ${file}`,
+  );
+  assert.match(
+    html,
+    /property="og:image" content="https?:\/\//,
+    `Absolute social image missing: ${file}`,
+  );
+  assert.match(
+    html,
+    /property="og:image:alt" content="[^"]+"/,
+    `Social image description missing: ${file}`,
+  );
+  assert.match(
+    html,
+    /name="twitter:card" content="summary_large_image"/,
+    `Social card type missing: ${file}`,
+  );
   for (const [image] of html.matchAll(/<img\b[^>]*>/gi))
     assert.match(image, /\salt(?:\s|=|>)/, `Image alt attribute missing: ${file}`);
   for (const [, responsiveSources] of html.matchAll(/\s(?:image)?srcset="([^"]*)"/gi)) {
     const localCandidates = responsiveSources.matchAll(
       /(?:^|,)\s*(\/(?!\/)[^\s,]+)\s+\d+(?:\.\d+)?[wx](?=\s*(?:,|$))/g,
     );
-    for (const [, reference] of localCandidates)
-      await verifyLocalReference(reference, file);
+    for (const [, reference] of localCandidates) await verifyLocalReference(reference, file);
   }
   const robotsTags = [...html.matchAll(/<meta name="robots" content="([^"]+)"/gi)];
   assert.equal(robotsTags.length, 1, `Expected one robots directive: ${file}`);

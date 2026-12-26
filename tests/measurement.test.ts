@@ -19,7 +19,10 @@ test('responsive delivery uses Sanity sizing and known local variants', () => {
   assert.equal(resized.searchParams.get('w'), '640');
   assert.equal(productImageUrl('/images/original.webp', 640), '/images/original.webp');
   const compressor = '/site/images/products/bnb-72-e-workshop.webp';
-  assert.equal(productImageUrl(compressor, 220), '/site/images/products/bnb-72-e-workshop-320.webp');
+  assert.equal(
+    productImageUrl(compressor, 220),
+    '/site/images/products/bnb-72-e-workshop-320.webp',
+  );
   assert.match(productImageSrcset(compressor)!, /workshop-800\.webp 800w/);
   assert.equal(productImageUrl(compressor, 4000), compressor);
   assert.match(productImageSrcset(source, 530)!, /w=530[^ ]* 530w$/);

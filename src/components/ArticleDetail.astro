@@ -54,7 +54,11 @@ const schema = article.sample
         image: new URL(withBase(cover.image), origin).href,
         author: article.author
           ? article.author === settings.name
-            ? { '@type': 'Organization', name: article.author, url: new URL(url('en'), origin).href }
+            ? {
+                '@type': 'Organization',
+                name: article.author,
+                url: new URL(url('en'), origin).href,
+              }
             : { '@type': 'Person', name: article.author }
           : undefined,
         dateModified:
@@ -65,7 +69,11 @@ const schema = article.sample
             : undefined,
         contributor: article.reviewer
           ? article.reviewer === settings.name
-            ? { '@type': 'Organization', name: article.reviewer, url: new URL(url('en'), origin).href }
+            ? {
+                '@type': 'Organization',
+                name: article.reviewer,
+                url: new URL(url('en'), origin).href,
+              }
             : { '@type': 'Person', name: article.reviewer }
           : undefined,
         inLanguage: locale,
@@ -117,7 +125,6 @@ const shortcuts = article.sections.flatMap((section, index) => {
           <span class="guide-reading-time">
             {readingMinutes(article, locale)} {l(locale, 'dk', 'min read')}
           </span>
-
         </div>
         <h1>{article.title[locale]}</h1>
         <p class="guide-hero-deck">{answer}</p>

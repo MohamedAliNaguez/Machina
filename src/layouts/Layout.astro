@@ -82,7 +82,8 @@ const fullTitle =
   pageTitle.toLowerCase().endsWith(brandSuffix.toLowerCase())
     ? pageTitle
     : `${pageTitle}${brandSuffix}`;
-const socialImageUrl = new URL(withBase(socialImage || '/brand/technicsan-social.png'), origin).href;
+const socialImageUrl = new URL(withBase(socialImage || '/brand/technicsan-social.png'), origin)
+  .href;
 const socialAlt = socialImage ? socialImageAlt || pageTitle : settings.name;
 const nav: ('machines' | 'brands' | 'guides' | 'about' | 'contact')[] =
   locale === 'fr'
@@ -101,7 +102,8 @@ const baseSchema = indexing
         '@type': 'Organization',
         '@id': new URL('/#organization', origin).href,
         name: settings.legalName || settings.name,
-        alternateName: settings.legalName && settings.legalName !== settings.name ? settings.name : undefined,
+        alternateName:
+          settings.legalName && settings.legalName !== settings.name ? settings.name : undefined,
         url: origin.href,
         logo: new URL(withBase('/brand/technicsan-white-4k.png'), origin).href,
         email: settings.email,
@@ -223,7 +225,9 @@ const crumbSchema = breadcrumbs.length
     <meta property="og:image" content={socialImageUrl} />
     <meta property="og:image:alt" content={socialAlt} />
     <meta property="og:locale" content={l(locale, 'tr_TR', 'en_GB', 'fr_FR')} />
-    {approvedAlternate && <meta property="og:locale:alternate" content={locale === 'fr' ? 'en_GB' : 'fr_FR'} />}
+    {approvedAlternate && (
+      <meta property="og:locale:alternate" content={locale === 'fr' ? 'en_GB' : 'fr_FR'} />
+    )}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image:alt" content={socialAlt} />
     {[...baseSchema, ...pageSchema, ...crumbSchema, ...(indexing ? schema : [])].map((item) => (
@@ -238,7 +242,11 @@ const crumbSchema = breadcrumbs.length
       'theatre-page': appearance === 'theatre',
     }}
   >
-    <SteelLoader locale={locale} brand={settings.name} automatic={desktopIntroOnly ? 'desktop' : true} />
+    <SteelLoader
+      locale={locale}
+      brand={settings.name}
+      automatic={desktopIntroOnly ? 'desktop' : true}
+    />
     <SearchMeasurement
       locale={locale}
       family={page.family}
@@ -290,7 +298,11 @@ const crumbSchema = breadcrumbs.length
                 {locale.toUpperCase()}
               </span>
               <span class="language-divider">/</span>
-              <a href={alternate} lang={alternateLocale} aria-label={`${alternateLocale.toUpperCase()} – ${localeNames[alternateLocale]}`}>
+              <a
+                href={alternate}
+                lang={alternateLocale}
+                aria-label={`${alternateLocale.toUpperCase()} – ${localeNames[alternateLocale]}`}
+              >
                 {alternateLocale.toUpperCase()}
               </a>
             </div>

@@ -391,9 +391,11 @@ const machineFields = (used: boolean) => [
   defineField({
     name: 'supplierSearchApproved',
     title: 'Owner approved this supplier product for English search',
-    description: 'Enable after documenting the owner’s approval and confirming TECHNICSAN offers this exact configuration as a supplier. Keep the evidence in the private product file.',
+    description:
+      'Enable after documenting the owner’s approval and confirming TECHNICSAN offers this exact configuration as a supplier. Keep the evidence in the private product file.',
     type: 'boolean',
-    hidden: ({ document }) => document?._type !== 'newModel' ||
+    hidden: ({ document }) =>
+      document?._type !== 'newModel' ||
       !isSupplierProductCandidate(typeof document.id === 'string' ? document.id : ''),
   }),
   defineField({

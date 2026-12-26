@@ -12,7 +12,13 @@ const wordmark = withBase('/brand/technicsan-wordmark-sharp.svg');
 
 <div class="steel-reveal-art" aria-hidden="true">
   <div class="metal-headline" data-brand={brand}>
-    <img src={deferred ? undefined : wordmark} data-loader-src={deferred ? wordmark : undefined} width="1056" height="130" alt="" />
+    <img
+      src={deferred ? undefined : wordmark}
+      data-loader-src={deferred ? wordmark : undefined}
+      width="1056"
+      height="130"
+      alt=""
+    />
   </div>
   <PressureArtwork id={deferred ? 'intro-pressure' : 'preview-pressure'} />
   <div class="steel-shutters">

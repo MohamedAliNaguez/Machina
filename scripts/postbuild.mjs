@@ -54,14 +54,16 @@ await Promise.all(
     ),
   ),
 );
-const retiredSkidPhotos = /\/lpg-(?:dispenser-skid-system-[12]|scale-skid-(?:system-[1-5]|technicsan-[1-3]))(?:-320)?\.webp$/;
+const retiredSkidPhotos =
+  /\/lpg-(?:dispenser-skid-system-[12]|scale-skid-(?:system-[1-5]|technicsan-[1-3]))(?:-320)?\.webp$/;
 for (const directory of ['dist/images/products/lpg', 'dist/images/products/lpg/catalogue']) {
   const photos = await readdir(directory).catch((error) => {
     if (error.code === 'ENOENT') return [];
     throw error;
   });
   await Promise.all(
-    photos.map((photo) => `${directory}/${photo}`)
+    photos
+      .map((photo) => `${directory}/${photo}`)
       .filter((path) => retiredSkidPhotos.test(path))
       .map((path) => rm(path, { force: true })),
   );

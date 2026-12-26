@@ -79,7 +79,8 @@ export function resolveSeoPage(content: Content, pathname: string): SeoPage {
       seo = product;
       family = product.categoryId;
       issues = productSearchIssues(product, locale);
-      supplierProduct = brandOnly && product.kind === 'new' && isSupplierProductCandidate(product.id);
+      supplierProduct =
+        brandOnly && product.kind === 'new' && isSupplierProductCandidate(product.id);
       if (supplierProduct) issues.push(...supplierProductSearchIssues(product));
     }
   } else if (section === paths.guides[locale]) {
@@ -99,7 +100,13 @@ export function resolveSeoPage(content: Content, pathname: string): SeoPage {
         : ['Publish at least one approved guide'];
     }
   }
-  if (brandOnly && !referenceCatalogue && !supplierProduct && !brandGuide && !['home', 'contact'].includes(kind))
+  if (
+    brandOnly &&
+    !referenceCatalogue &&
+    !supplierProduct &&
+    !brandGuide &&
+    !['home', 'contact'].includes(kind)
+  )
     common.push('This page is outside the current brand search release');
   return { locale, kind, seo, family, issues: [...common, ...issues] };
 }

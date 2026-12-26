@@ -4,16 +4,16 @@ The 13 December 2026 audit fetched 41 public English pages and checked their tit
 
 ## Search intent by landing page
 
-| Landing page | Primary language and buyer intent | Supporting pages |
-| --- | --- | --- |
-| Home | TECHNICSAN industrial equipment catalogue, bulk transport, storage, mixing and compressed air | Five equipment families and contact |
-| Cement bulkers | Cement bulker trailer, bulk cement tanker, pneumatic unloading | V-type and W-type product pages, buying checklist and unloading guide |
-| LPG equipment | LPG storage tank, LPG tanker trailer, bobtail, filling skid | Separate product pages for transfer, metered dispensing, filling by weight, storage and vaporisation |
-| Compressors | Cement bulker air compressor, electric compressor, diesel compressor | BNB 72 and BNB 102 variants, unloading and compressor selection guide |
-| Concrete mixers | Concrete truck mixer, transit mixer | Wet-system, lightweight, standard, semi-trailer, tunnel and custom configurations |
-| Cement silos | Cement storage silo, cement silo capacity, usable storage | Seven capacity groups and the silo sizing guide |
-| Contact | TECHNICSAN sales contact, industrial equipment quote | Equipment links and product-aware enquiries |
-| Guides | Cement bulker buying guide, unloading compressor selection, cement silo sizing | Related family and equipment pages |
+| Landing page    | Primary language and buyer intent                                                             | Supporting pages                                                                                     |
+| --------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Home            | TECHNICSAN industrial equipment catalogue, bulk transport, storage, mixing and compressed air | Five equipment families and contact                                                                  |
+| Cement bulkers  | Cement bulker trailer, bulk cement tanker, pneumatic unloading                                | V-type and W-type product pages, buying checklist and unloading guide                                |
+| LPG equipment   | LPG storage tank, LPG tanker trailer, bobtail, filling skid                                   | Separate product pages for transfer, metered dispensing, filling by weight, storage and vaporisation |
+| Compressors     | Cement bulker air compressor, electric compressor, diesel compressor                          | BNB 72 and BNB 102 variants, unloading and compressor selection guide                                |
+| Concrete mixers | Concrete truck mixer, transit mixer                                                           | Wet-system, lightweight, standard, semi-trailer, tunnel and custom configurations                    |
+| Cement silos    | Cement storage silo, cement silo capacity, usable storage                                     | Seven capacity groups and the silo sizing guide                                                      |
+| Contact         | TECHNICSAN sales contact, industrial equipment quote                                          | Equipment links and product-aware enquiries                                                          |
+| Guides          | Cement bulker buying guide, unloading compressor selection, cement silo sizing                | Related family and equipment pages                                                                   |
 
 Search terms are drawn from product configurations and industry terminology. Search Console impressions, rankings and keyword volumes were unavailable. [Equipment terminology and pneumatic transport](https://www.feldbinder.com/en/road.html) · [Concrete mixer terminology](https://www.liebherr.com/en-tw/p/70959-6190975) · [Google guidance on headings and crawlable links](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)
 

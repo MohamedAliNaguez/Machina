@@ -34,10 +34,16 @@ const framed = await sharp(source)
   .toBuffer();
 for (const width of [440, 800, 1120, 1400]) {
   const output = `public/images/brand/pressure-lime-framed-${width}.webp`;
-  const result = await sharp(framed).resize({ width }).webp({ quality: 88, effort: 6 }).toFile(output);
+  const result = await sharp(framed)
+    .resize({ width })
+    .webp({ quality: 88, effort: 6 })
+    .toFile(output);
   console.log(`${output}: ${result.size} bytes`);
 }
 await mkdir('src/assets', { recursive: true });
 const compactOutput = 'src/assets/pressure-lime-framed-mobile.avif';
-const compact = await sharp(framed).resize({ width: 800 }).avif({ quality: 55, effort: 6 }).toFile(compactOutput);
+const compact = await sharp(framed)
+  .resize({ width: 800 })
+  .avif({ quality: 55, effort: 6 })
+  .toFile(compactOutput);
 console.log(`${compactOutput}: ${compact.size} bytes`);

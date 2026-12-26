@@ -33,7 +33,8 @@ export function SearchReadiness(props: { document: { displayed: Record<string, a
   const brandOnly = company?.searchReleaseMode === 'brand-only';
   const referenceCatalogue =
     brandOnly && doc._type === 'category' && doc.referenceSearchApproved === true;
-  const supplierProduct = brandOnly && doc._type === 'newModel' && isSupplierProductCandidate(doc.id);
+  const supplierProduct =
+    brandOnly && doc._type === 'newModel' && isSupplierProductCandidate(doc.id);
   const brandGuide = brandOnly && doc._type === 'article' && isBrandGuideCandidate(doc.id);
   const common = company
     ? (brandOnly ? brandSearchIssues : companySearchIssues)({ settings: company } as Content)
@@ -48,9 +49,10 @@ export function SearchReadiness(props: { document: { displayed: Record<string, a
         </Text>
         {brandOnly && (
           <Text size={1}>
-            The brand release covers Home, Contact and approved reference catalogue categories.
-            The V-type cement bulker and BNB 72-E can also qualify through an individual supplier approval and technical review.
-            The English cement bulker unloading guide can qualify once its authorship and technical review are recorded.
+            The brand release covers Home, Contact and approved reference catalogue categories. The
+            V-type cement bulker and BNB 72-E can also qualify through an individual supplier
+            approval and technical review. The English cement bulker unloading guide can qualify
+            once its authorship and technical review are recorded.
           </Text>
         )}
         <Badge tone="caution">
@@ -67,7 +69,13 @@ export function SearchReadiness(props: { document: { displayed: Record<string, a
                 issues.push('Add the approved company description');
               if (!brandOnly && !company?.privacyNotice?.[locale]?.trim())
                 issues.push('Add the reviewed privacy notice');
-              if (brandOnly && !referenceCatalogue && !supplierProduct && !brandGuide && doc._type !== 'siteSettings')
+              if (
+                brandOnly &&
+                !referenceCatalogue &&
+                !supplierProduct &&
+                !brandGuide &&
+                doc._type !== 'siteSettings'
+              )
                 issues.push('This document is outside the current brand search release');
               if (doc._type === 'category')
                 issues.push(...categorySearchIssues(doc as Category, locale, referenceCatalogue));
@@ -97,8 +105,7 @@ export function SearchReadiness(props: { document: { displayed: Record<string, a
                   ),
                 );
                 if (supplierProduct) issues.push(...supplierProductSearchIssues(doc as Machine));
-              }
-              else if (doc._type === 'siteSettings')
+              } else if (doc._type === 'siteSettings')
                 for (const page of (brandOnly
                   ? ['home', 'contact']
                   : ['home', 'about', 'contact']) as ('home' | 'about' | 'contact')[]) {

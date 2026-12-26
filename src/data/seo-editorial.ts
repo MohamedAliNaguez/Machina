@@ -4,12 +4,16 @@ import type { Article, Category, Localized, SeoFields } from '../lib/types';
 export const englishCategoryIntroductions: Partial<Record<string, string>> = {
   'cement-bulker':
     'A cement bulker is a tanker trailer that carries dry cement powder in bulk. During pneumatic unloading, compressed air helps the powder flow through a discharge hose into a receiving silo.',
-  compressors: 'Compare electric and diesel BNB compressors for pneumatic cement unloading. Match the drive to the power available at the unloading point, then size the package for the airflow and pressure you need.',
-  silos: 'Compare cement storage options from 25 to 3,000 tonnes. Start with consumption, delivery intervals and reserve stock, then check the fit with your site and plant.',
-  mixers: 'Compare concrete mixers by delivered batch size, chassis payload and site access. Choose among wet-system, standard, lightweight, semi-trailer, low-profile and custom configurations.',
+  compressors:
+    'Compare electric and diesel BNB compressors for pneumatic cement unloading. Match the drive to the power available at the unloading point, then size the package for the airflow and pressure you need.',
+  silos:
+    'Compare cement storage options from 25 to 3,000 tonnes. Start with consumption, delivery intervals and reserve stock, then check the fit with your site and plant.',
+  mixers:
+    'Compare concrete mixers by delivered batch size, chassis payload and site access. Choose among wet-system, standard, lightweight, semi-trailer, low-profile and custom configurations.',
   'lpg-catalog':
     'Compare commercial LPG storage tanks for depots and smaller sites, along with LPG transport, filling and vapour supply equipment.',
-  'fuel-tankers-and-storage': 'Choose a tanker trailer for bulk fuel deliveries or a stationary tank for on-site storage. Compare single-wall and double-wall tanks against your site’s containment and monitoring requirements.',
+  'fuel-tankers-and-storage':
+    'Choose a tanker trailer for bulk fuel deliveries or a stationary tank for on-site storage. Compare single-wall and double-wall tanks against your site’s containment and monitoring requirements.',
 };
 
 const bi = (en: string, tr: string): Localized => ({ en, tr });
@@ -24,20 +28,29 @@ const question = (en: string, tr: string, answerEn: string, answerTr: string) =>
 // Original editorial preparation. These are review drafts, never evidence of factory capabilities.
 export const categoryEditorialDrafts: Record<string, NonNullable<Category['editorial']>> = {
   'fuel-tankers-and-storage': {
-    heading: bi('Fuel tanker trailers and storage tanks', 'Akaryakıt tankerleri ve depolama tankları'),
+    heading: bi(
+      'Fuel tanker trailers and storage tanks',
+      'Akaryakıt tankerleri ve depolama tankları',
+    ),
     overview: bi(
       'Explore fuel tanker trailers for road transport and single-wall and double-wall tanks for on-site fuel storage.',
       'Karayolu taşımacılığı için akaryakıt tankerlerini ve saha depolaması için tek ve çift cidarlı tankları inceleyin.',
     ),
     sections: [
-      section('Fuel transport and storage', 'Akaryakıt taşıma ve depolama',
+      section(
+        'Fuel transport and storage',
+        'Akaryakıt taşıma ve depolama',
         'For transport, share the intended fuel, payload and loading arrangement. For storage, share the intended fuel, capacity and installation location.',
-        'Taşıma için akaryakıt türünü, taşıma yükünü ve dolum düzenini belirtin. Depolama için akaryakıt türünü, kapasiteyi ve kurulum yerini paylaşın.'),
+        'Taşıma için akaryakıt türünü, taşıma yükünü ve dolum düzenini belirtin. Depolama için akaryakıt türünü, kapasiteyi ve kurulum yerini paylaşın.',
+      ),
     ],
     questions: [
-      question('Which storage tank should I enquire about?', 'Hangi depolama tankı için teklif almalıyım?',
+      question(
+        'Which storage tank should I enquire about?',
+        'Hangi depolama tankı için teklif almalıyım?',
         'Share your site and containment requirements so the quote can address the appropriate tank construction.',
-        'Teklifte uygun tank yapısının değerlendirilebilmesi için saha ve ikincil muhafaza gereksinimlerini paylaşın.'),
+        'Teklifte uygun tank yapısının değerlendirilebilmesi için saha ve ikincil muhafaza gereksinimlerini paylaşın.',
+      ),
     ],
   },
   'cement-bulker': {

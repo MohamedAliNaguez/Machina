@@ -239,9 +239,11 @@ if (gallery) {
   }
   function updateGallerySelection(target: number) {
     count.textContent = `${target + 1} / ${photos.length}`;
-    dialog.querySelectorAll<HTMLButtonElement>('[data-gallery-index]').forEach((button) =>
-      button.setAttribute('aria-pressed', String(Number(button.dataset.galleryIndex) === target)),
-    );
+    dialog
+      .querySelectorAll<HTMLButtonElement>('[data-gallery-index]')
+      .forEach((button) =>
+        button.setAttribute('aria-pressed', String(Number(button.dataset.galleryIndex) === target)),
+      );
   }
   opener?.addEventListener('click', (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

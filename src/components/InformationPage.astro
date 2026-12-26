@@ -45,10 +45,22 @@ const descriptions: Record<Section, string> = {
 };
 const title = titles[section];
 const englishMetadata: Partial<Record<Section, [string, string]>> = {
-  about: ['TECHNICSAN History and Equipment Catalogue', 'Explore the TECHNICSAN timeline, from compressors and cement bulk transport equipment to its LPG, concrete mixer and silo catalogue.'],
-  contact: ['Contact Sales for Industrial Equipment', 'Contact TECHNICSAN sales in Ankara about cement bulkers, LPG tanks, air compressors, concrete mixers and cement silos.'],
-  privacy: ['Privacy Notice', 'See what information TECHNICSAN collects from equipment enquiries, how it is used and whom to contact about privacy requests.'],
-  brands: ['Equipment Brands', 'See the equipment brand information currently available in the TECHNICSAN catalogue.'],
+  about: [
+    'TECHNICSAN History and Equipment Catalogue',
+    'Explore the TECHNICSAN timeline, from compressors and cement bulk transport equipment to its LPG, concrete mixer and silo catalogue.',
+  ],
+  contact: [
+    'Contact Sales for Industrial Equipment',
+    'Contact TECHNICSAN sales in Ankara about cement bulkers, LPG tanks, air compressors, concrete mixers and cement silos.',
+  ],
+  privacy: [
+    'Privacy Notice',
+    'See what information TECHNICSAN collects from equipment enquiries, how it is used and whom to contact about privacy requests.',
+  ],
+  brands: [
+    'Equipment Brands',
+    'See the equipment brand information currently available in the TECHNICSAN catalogue.',
+  ],
 };
 const metadata = locale === 'en' ? englishMetadata[section] : undefined;
 const privacySections = [
@@ -164,7 +176,9 @@ const privacySections = [
       <section class="photo-callout about-callout">
         <div class="container">
           <div>
-            <h2>{l(locale, 'Ekipman ve satış iletişimi', 'Discuss your equipment requirements')}</h2>
+            <h2>
+              {l(locale, 'Ekipman ve satış iletişimi', 'Discuss your equipment requirements')}
+            </h2>
             <div class="callout-actions">
               <a class="button" href={url(locale, 'machines')}>
                 {l(locale, 'Ürünleri inceleyin', 'Browse products')}
@@ -230,7 +244,11 @@ const privacySections = [
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {l(locale, 'Talep hizmeti gizlilik politikası', 'Enquiry provider privacy policy')}
+                    {l(
+                      locale,
+                      'Talep hizmeti gizlilik politikası',
+                      'Enquiry provider privacy policy',
+                    )}
                   </a>
                 </p>
                 <p>

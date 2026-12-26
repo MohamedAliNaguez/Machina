@@ -10,7 +10,14 @@ test('sample catalogue is bilingual, navigable and explicitly unverified', () =>
   assert.equal(sampleContent.machines.length, 24);
   assert.deepEqual(
     sampleContent.categories.map((category) => category.name.en),
-    ['Cement bulker', 'LPG catalog', 'Compressors', 'Mixers', 'Silos', 'Fuel Tankers & Storage Tanks'],
+    [
+      'Cement bulker',
+      'LPG catalog',
+      'Compressors',
+      'Mixers',
+      'Silos',
+      'Fuel Tankers & Storage Tanks',
+    ],
   );
   assert.ok(
     sampleContent.machines.every(
@@ -174,7 +181,10 @@ test('public catalogue contains no supplier names, external brochures or private
   for (const product of sampleContent.machines) {
     if (product.categoryId === 'fuel-tankers-and-storage') {
       assert.equal(product.images.length, fuelImageCounts[product.id], product.id);
-      assert.ok(product.images.every((image) => image.illustrative), product.id);
+      assert.ok(
+        product.images.every((image) => image.illustrative),
+        product.id,
+      );
     } else {
       assert.ok(product.images.length > 0, product.id);
     }

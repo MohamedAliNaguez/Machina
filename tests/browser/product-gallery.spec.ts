@@ -71,14 +71,16 @@ test('Mobile gallery supports swiping, thumbnails and closing', async ({ page })
   await expect(page.locator('[data-mobile-quote] a')).toBeInViewport();
   await expect(page.locator('[data-mobile-quote] a')).toHaveAttribute(
     'href',
-    await page.locator('[data-primary-quote]').getAttribute('href') ?? '',
+    (await page.locator('[data-primary-quote]').getAttribute('href')) ?? '',
   );
   await expect(page.getByRole('link', { name: 'Compare with the W-type' })).toHaveAttribute(
     'href',
     '/en/products/w-type-silobas/',
   );
   await page.getByRole('button', { name: 'Previous photograph', exact: true }).click();
-  await expect(page.locator('[data-product-photo-count]')).toHaveText(`${photoCount} / ${photoCount}`);
+  await expect(page.locator('[data-product-photo-count]')).toHaveText(
+    `${photoCount} / ${photoCount}`,
+  );
   await page.getByRole('button', { name: 'Next photograph', exact: true }).click();
   await expect(page.locator('[data-product-photo-count]')).toHaveText(`1 / ${photoCount}`);
   await page.getByRole('link', { name: /Enlarge image$/ }).click();

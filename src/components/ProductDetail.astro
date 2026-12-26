@@ -26,7 +26,12 @@ import { productSearchCopy, guideSearchTitles } from '../data/english-search-cop
 import { getProductBuying, unloadingSelection } from '../data/product-buying';
 import { hasReviewedSupplierProduct, isSupplierProductCandidate } from '../lib/seo-policy';
 import { familyProducts } from '../lib/family-products';
-import { cataloguePhotoDescription, catalogueSummary, photoCaption, specificationLabel } from '../lib/catalogue-copy';
+import {
+  cataloguePhotoDescription,
+  catalogueSummary,
+  photoCaption,
+  specificationLabel,
+} from '../lib/catalogue-copy';
 import { repositoryContent } from '../data/repository';
 interface Props {
   locale: Locale;
@@ -40,15 +45,20 @@ const isWType = product.id === 'w-type-silobas';
 const isBnb72E = product.id === 'bnb-72-e';
 const buying = getProductBuying(product.id, locale);
 const reviewedSupplierProduct = locale === 'en' && hasReviewedSupplierProduct(product);
-const technicalDetails = locale === 'en' && !reviewedSupplierProduct ? getProductTechnicalDetails(product) : undefined;
+const technicalDetails =
+  locale === 'en' && !reviewedSupplierProduct ? getProductTechnicalDetails(product) : undefined;
 const metadata = locale === 'en' ? productSearchCopy[product.id] : undefined;
-const summary = reviewedSupplierProduct || (isVType && locale === 'en')
-  ? product.summary[locale]
-  : buying?.summary ?? catalogueSummary(product.summary[locale], locale);
+const summary =
+  reviewedSupplierProduct || (isVType && locale === 'en')
+    ? product.summary[locale]
+    : (buying?.summary ?? catalogueSummary(product.summary[locale], locale));
 const introduction = technicalDetails?.intro ?? summary;
-const reference = isVType && !reviewedSupplierProduct
-  ? vTypeReferenceGroups
-  : isWType ? wTypeReferenceGroups : undefined;
+const reference =
+  isVType && !reviewedSupplierProduct
+    ? vTypeReferenceGroups
+    : isWType
+      ? wTypeReferenceGroups
+      : undefined;
 const displayedSpecs = isVType && product.technicalReview !== 'approved' ? [] : product.specs;
 const featuredLabels: Partial<Record<string, string[]>> = {
   'bnb-72-e': ['Motor power', 'Operating pressure', 'Listed flow rate'],
@@ -64,16 +74,20 @@ const keySpecs = [
 const sourceReview = await getSourceReview(product.id);
 const { articles, categories, machines, settings } = await getContent();
 const unloading = locale === 'en' ? unloadingSelection[product.categoryId] : undefined;
-const linkedFamily = unloading && categories.find(
-  (item) => item.id === unloading.linkedFamily && (item.published ?? ['en', 'tr']).includes(locale),
-);
+const linkedFamily =
+  unloading &&
+  categories.find(
+    (item) =>
+      item.id === unloading.linkedFamily && (item.published ?? ['en', 'tr']).includes(locale),
+  );
 const technicalGuideIds: Partial<Record<string, string>> = {
   'cement-bulker': 'guide-cement-bulker-enquiry',
   compressors: 'guide-cement-bulker-unloading',
   silos: 'guide-cement-silo-capacity',
 };
-const technicalGuide = articles.find((article) =>
-  article.id === technicalGuideIds[product.categoryId] && article.published.includes(locale),
+const technicalGuide = articles.find(
+  (article) =>
+    article.id === technicalGuideIds[product.categoryId] && article.published.includes(locale),
 );
 const otherBulker =
   (isVType || isWType) &&
@@ -84,10 +98,13 @@ const otherBulker =
   );
 const images = product.images.filter((image) => !image.placeholder);
 if (product.id === 'wet-system') {
-  const localImages = repositoryContent.machines.find((item) => item.id === product.id)?.images ?? [];
+  const localImages =
+    repositoryContent.machines.find((item) => item.id === product.id)?.images ?? [];
   for (const image of localImages) {
     if (!image.src.includes('/wet-system-')) continue;
-    if (!images.some((existing) => existing.alt.en === image.alt.en || existing.src === image.src)) {
+    if (
+      !images.some((existing) => existing.alt.en === image.alt.en || existing.src === image.src)
+    ) {
       if (image.src.endsWith('/wet-system-rear-view.webp')) images.splice(1, 0, image);
       else images.push(image);
     }
@@ -96,10 +113,17 @@ if (product.id === 'wet-system') {
 const galleryProduct = {
   ...product,
   images: images.map((image) => {
-    const label = { ...image.alt, ...(reference ? bulkerPhotoLabel(image) : undefined), ...image.label };
+    const label = {
+      ...image.alt,
+      ...(reference ? bulkerPhotoLabel(image) : undefined),
+      ...image.label,
+    };
     return {
       ...image,
-      alt: { en: cataloguePhotoDescription(image.alt.en), tr: cataloguePhotoDescription(image.alt.tr) },
+      alt: {
+        en: cataloguePhotoDescription(image.alt.en),
+        tr: cataloguePhotoDescription(image.alt.tr),
+      },
       label: {
         en: photoCaption(label.en, image.alt.en),
         tr: photoCaption(label.tr, image.alt.tr),
@@ -121,7 +145,11 @@ const familyNames: Record<string, string> = {
   compressors: 'compressors',
   silos: 'silos',
 };
-const browseFamily = l(locale, category.name[locale], 'Browse ' + (familyNames[category.id] ?? category.name[locale]));
+const browseFamily = l(
+  locale,
+  category.name[locale],
+  'Browse ' + (familyNames[category.id] ?? category.name[locale]),
+);
 const copy = labels(locale);
 const inspectionModel = reviewedSupplierProduct ? undefined : getProductModel(product.id);
 const related = relatedEquipment(product, machines, locale);
@@ -160,9 +188,10 @@ const schema = product.sample
         '@type': 'Product',
         '@id': new URL(url(locale, 'machines', product.slug[locale]), origin).href + '#product',
         url: new URL(url(locale, 'machines', product.slug[locale]), origin).href,
-        manufacturer: settings.manufacturerVerified && !isSupplierProductCandidate(product.id)
-          ? { '@id': new URL('/#organization', origin).href }
-          : undefined,
+        manufacturer:
+          settings.manufacturerVerified && !isSupplierProductCandidate(product.id)
+            ? { '@id': new URL('/#organization', origin).href }
+            : undefined,
         mainEntityOfPage: {
           '@id': new URL(url(locale, 'machines', product.slug[locale]), origin).href + '#webpage',
         },
@@ -197,7 +226,12 @@ const schema = product.sample
   socialImageAlt={photo?.placeholder ? undefined : photo?.alt[locale]}
 >
   {hasGallery && photo && (
-    <ProductImagePreload slot="head" src={photo.src} width={photo.dimensions?.width} sizes={photoSizes} />
+    <ProductImagePreload
+      slot="head"
+      src={photo.src}
+      width={photo.dimensions?.width}
+      sizes={photoSizes}
+    />
   )}
   <div class:list={['showroom-product', { 'showroom-silo-portrait': portraitSilo }]}>
     <CatalogueHeading
@@ -207,22 +241,28 @@ const schema = product.sample
       description={introduction}
     >
       {alternative && buying?.alternative && (
-        <a class="text-link product-alternative" href={url(locale, 'machines', alternative.slug[locale])}>
+        <a
+          class="text-link product-alternative"
+          href={url(locale, 'machines', alternative.slug[locale])}
+        >
           {buying.alternative.text}
         </a>
       )}
     </CatalogueHeading>
     <section class="pressure-product-hero">
       <div class="container">
-
         {currentPosition >= 0 && (
           <nav
             class="product-family-nav"
             aria-label={l(locale, 'Ürün grubu gezintisi', 'Browse products in this family')}
           >
             {previous ? (
-              <a class="product-family-previous" href={url(locale, 'machines', previous.slug[locale])}>
-                <span>{l(locale, 'Önceki', 'Previous')}</span><strong>{previous.name[locale]}</strong>
+              <a
+                class="product-family-previous"
+                href={url(locale, 'machines', previous.slug[locale])}
+              >
+                <span>{l(locale, 'Önceki', 'Previous')}</span>
+                <strong>{previous.name[locale]}</strong>
               </a>
             ) : (
               <span class="product-family-previous product-family-boundary" aria-disabled="true">
@@ -250,7 +290,8 @@ const schema = product.sample
             </details>
             {next ? (
               <a class="product-family-next" href={url(locale, 'machines', next.slug[locale])}>
-                <span>{l(locale, 'Sonraki', 'Next')}</span><strong>{next.name[locale]}</strong>
+                <span>{l(locale, 'Sonraki', 'Next')}</span>
+                <strong>{next.name[locale]}</strong>
               </a>
             ) : (
               <span class="product-family-next product-family-boundary" aria-disabled="true">
@@ -260,175 +301,174 @@ const schema = product.sample
           </nav>
         )}
         <div class:list={['pressure-product-overview', { 'product-overview-text-only': !photo }]}>
-          {photo && <div class="pressure-product-media">
-            {(hasGallery || inspectionModel) && (
-              <div
-                class="product-media-controls"
-                aria-label={l(locale, 'Ürün görünümleri', 'Product views')}
-              >
-                {hasGallery && (
-                  <span class="product-photo-tab">
-                    {l(locale, 'Galeri', 'Gallery')}
-                  </span>
-                )}
-                {inspectionModel && (
-                  <button
-                    type="button"
-                    data-inspection-open
+          {photo && (
+            <div class="pressure-product-media">
+              {(hasGallery || inspectionModel) && (
+                <div
+                  class="product-media-controls"
+                  aria-label={l(locale, 'Ürün görünümleri', 'Product views')}
+                >
+                  {hasGallery && (
+                    <span class="product-photo-tab">{l(locale, 'Galeri', 'Gallery')}</span>
+                  )}
+                  {inspectionModel && (
+                    <button
+                      type="button"
+                      data-inspection-open
+                      aria-haspopup="dialog"
+                      aria-controls="product-inspection"
+                    >
+                      <svg
+                        width="19"
+                        height="19"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.5"
+                        aria-hidden="true"
+                      >
+                        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z M4 7.5l8 4.5 8-4.5M12 12v9" />
+                      </svg>
+                      {l(locale, '3D olarak inceleyin', 'Explore in 3D')}
+                    </button>
+                  )}
+                </div>
+              )}
+              <div class="product-photo-stage">
+                {hasGallery ? (
+                  <a
+                    class="product-enlarge"
+                    href={withBase(photo.src)}
+                    data-gallery-open
                     aria-haspopup="dialog"
-                    aria-controls="product-inspection"
+                    aria-controls="product-lightbox"
                   >
+                    <ProductVisual
+                      id="product-main-image"
+                      src={photo.src}
+                      sizes={photoSizes}
+                      alt={photo.alt[locale]}
+                      dimensions={photo.dimensions}
+                      locale={locale}
+                      placeholder={photo.placeholder}
+                      priority
+                    />
+                    <span class="product-enlarge-hint">
+                      {l(locale, 'Görseli büyüt', 'Enlarge image')}
+                    </span>
                     <svg
-                      width="19"
-                      height="19"
+                      class="product-expand-icon"
+                      width="22"
+                      height="22"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
                       stroke-width="1.5"
                       aria-hidden="true"
                     >
-                      <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z M4 7.5l8 4.5 8-4.5M12 12v9" />
+                      <path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5" />
                     </svg>
-                    {l(locale, '3D olarak inceleyin', 'Explore in 3D')}
-                  </button>
+                  </a>
+                ) : (
+                  <ProductVisual src={photo.src} alt="" locale={locale} placeholder priority />
+                )}
+                {hasGallery && (
+                  <span
+                    class="product-photo-caption"
+                    data-product-caption
+                    data-caption-from-label={true}
+                  >
+                    {photo.label?.[locale] || photo.alt[locale]}
+                  </span>
                 )}
               </div>
-            )}
-            <div class="product-photo-stage">
-              {hasGallery ? (
-                <a
-                  class="product-enlarge"
-                  href={withBase(photo.src)}
-                  data-gallery-open
-                  aria-haspopup="dialog"
-                  aria-controls="product-lightbox"
-                >
-                  <ProductVisual
-                    id="product-main-image"
-                    src={photo.src}
-                    sizes={photoSizes}
-                    alt={photo.alt[locale]}
-                    dimensions={photo.dimensions}
-                    locale={locale}
-                    placeholder={photo.placeholder}
-                    priority
-                  />
-                  <span class="product-enlarge-hint">
-                    {l(locale, 'Görseli büyüt', 'Enlarge image')}
-                  </span>
-                  <svg
-                    class="product-expand-icon"
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    aria-hidden="true"
-                  >
-                    <path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5" />
-                  </svg>
-                </a>
-              ) : (
-                <ProductVisual src={photo.src} alt="" locale={locale} placeholder priority />
+              {showIllustrativeGalleryNote && (
+                <p class="product-gallery-note">
+                  {isVType
+                    ? 'The views show the trailer layout and discharge area. Use the quote drawing to check the outlet, chassis and fittings for your build.'
+                    : 'Use the motor nameplate and mounting drawing for the quoted unit to check its electrical and installation requirements.'}
+                </p>
               )}
-              {hasGallery && (
-                <span
-                  class="product-photo-caption"
-                  data-product-caption
-                  data-caption-from-label={true}
-                >
-                  {photo.label?.[locale] || photo.alt[locale]}
-                </span>
-              )}
-            </div>
-            {showIllustrativeGalleryNote && (
-              <p class="product-gallery-note">
-                {isVType
-                  ? 'The views show the trailer layout and discharge area. Use the quote drawing to check the outlet, chassis and fittings for your build.'
-                  : 'Use the motor nameplate and mounting drawing for the quoted unit to check its electrical and installation requirements.'}
-              </p>
-            )}
-            {images.length > 1 && (
-              <>
-                <div class="product-gallery-navigation">
-                  <span data-product-photo-count aria-live="polite">
-                    1 / {images.length}
-                  </span>
-                  <button
-                    class="product-gallery-show-all"
-                    type="button"
-                    data-product-show-all
-                    data-show={l(
-                      locale,
-                      `${images.length} görselin tümünü göster`,
-                      `View all ${images.length} images`,
-                    )}
-                    data-hide={l(locale, 'Görsel şeridine dön', 'Back to thumbnails')}
-                    aria-controls="product-photo-strip"
-                    aria-expanded="false"
-                  >
-                    {l(
-                      locale,
-                      `${images.length} görselin tümünü göster`,
-                      `View all ${images.length} images`,
-                    )}
-                  </button>
-                  <div>
+              {images.length > 1 && (
+                <>
+                  <div class="product-gallery-navigation">
+                    <span data-product-photo-count aria-live="polite">
+                      1 / {images.length}
+                    </span>
                     <button
+                      class="product-gallery-show-all"
                       type="button"
-                      data-product-photo-step="-1"
+                      data-product-show-all
+                      data-show={l(
+                        locale,
+                        `${images.length} görselin tümünü göster`,
+                        `View all ${images.length} images`,
+                      )}
+                      data-hide={l(locale, 'Görsel şeridine dön', 'Back to thumbnails')}
                       aria-controls="product-photo-strip"
-                      aria-label={l(locale, 'Önceki fotoğraf', 'Previous photograph')}
+                      aria-expanded="false"
                     >
-                      ←
+                      {l(
+                        locale,
+                        `${images.length} görselin tümünü göster`,
+                        `View all ${images.length} images`,
+                      )}
                     </button>
-                    <button
-                      type="button"
-                      data-product-photo-step="1"
-                      aria-controls="product-photo-strip"
-                      aria-label={l(locale, 'Sonraki fotoğraf', 'Next photograph')}
-                    >
-                      →
-                    </button>
+                    <div>
+                      <button
+                        type="button"
+                        data-product-photo-step="-1"
+                        aria-controls="product-photo-strip"
+                        aria-label={l(locale, 'Önceki fotoğraf', 'Previous photograph')}
+                      >
+                        ←
+                      </button>
+                      <button
+                        type="button"
+                        data-product-photo-step="1"
+                        aria-controls="product-photo-strip"
+                        aria-label={l(locale, 'Sonraki fotoğraf', 'Next photograph')}
+                      >
+                        →
+                      </button>
+                    </div>
                   </div>
-                </div>
-                <div
-                  class="pressure-product-gallery"
-                  id="product-photo-strip"
-                  role="group"
-                  aria-label={l(locale, 'Ürün fotoğrafları', 'Product photographs')}
-                >
-                  {galleryProduct.images.map((image, index) => (
-                    <button
-                      type="button"
-                      data-product-photo={withBase(image.src)}
-                      data-photo-alt={image.alt[locale]}
-                      data-photo-placeholder={String(!!image.placeholder)}
-                      aria-pressed={index === 0}
-                      aria-label={
-                        image.label?.[locale] || l(locale, 'Fotoğraf ', 'Photo ') + (index + 1)
-                      }
-                    >
-                      <img
-                        src={withBase(productImageUrl(image.src, 220))}
-                        alt=""
-                        width="220"
-                        height="137"
-                        loading="lazy"
-                      />
-                      <span>
-                        {image.label?.[locale] || l(locale, 'Fotoğraf ', 'Photo ') + (index + 1)}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            {hasGallery && <ProductLightbox product={galleryProduct} locale={locale} />}
-          </div>}
+                  <div
+                    class="pressure-product-gallery"
+                    id="product-photo-strip"
+                    role="group"
+                    aria-label={l(locale, 'Ürün fotoğrafları', 'Product photographs')}
+                  >
+                    {galleryProduct.images.map((image, index) => (
+                      <button
+                        type="button"
+                        data-product-photo={withBase(image.src)}
+                        data-photo-alt={image.alt[locale]}
+                        data-photo-placeholder={String(!!image.placeholder)}
+                        aria-pressed={index === 0}
+                        aria-label={
+                          image.label?.[locale] || l(locale, 'Fotoğraf ', 'Photo ') + (index + 1)
+                        }
+                      >
+                        <img
+                          src={withBase(productImageUrl(image.src, 220))}
+                          alt=""
+                          width="220"
+                          height="137"
+                          loading="lazy"
+                        />
+                        <span>
+                          {image.label?.[locale] || l(locale, 'Fotoğraf ', 'Photo ') + (index + 1)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {hasGallery && <ProductLightbox product={galleryProduct} locale={locale} />}
+            </div>
+          )}
           <div class="pressure-product-summary">
-
             <div class="product-sales-actions">
               <a class="button button-accent" href={contact} data-primary-quote>
                 {copy.quote}
@@ -535,7 +575,9 @@ const schema = product.sample
       <a href="#overview">{l(locale, 'Genel bakış', 'Overview')}</a>
       <a href="#specifications">{l(locale, 'Teknik özellikler', 'Specifications')}</a>
       <a href="#applications">
-        {buying ? l(locale, 'Teklif bilgileri', 'Quote details') : l(locale, 'Uygulamalar', 'Applications')}
+        {buying
+          ? l(locale, 'Teklif bilgileri', 'Quote details')
+          : l(locale, 'Uygulamalar', 'Applications')}
       </a>
       {product.brochure && <a href="#documents">{l(locale, 'Belgeler', 'Documents')}</a>}
     </nav>
@@ -544,19 +586,26 @@ const schema = product.sample
         <div>
           <h2>{l(locale, 'Ürün hakkında', 'Product overview')}</h2>
         </div>
-        <p>{technicalDetails?.overview ?? (reviewedSupplierProduct || (isVType && locale === 'en')
-          ? product.description[locale]
-          : product.description[locale].replace("The reference range illustrates", "Listed configurations include").replace("The reference table lists", "The table lists"))}</p>
+        <p>
+          {technicalDetails?.overview ??
+            (reviewedSupplierProduct || (isVType && locale === 'en')
+              ? product.description[locale]
+              : product.description[locale]
+                  .replace('The reference range illustrates', 'Listed configurations include')
+                  .replace('The reference table lists', 'The table lists'))}
+        </p>
       </div>
     </section>
     <div class="container pressure-product-information">
       <section id="applications">
         <h2>{l(locale, 'Teklif için gereken bilgiler', 'What to include in your enquiry')}</h2>
         <ul class="pressure-requirements">
-          {(buying?.enquiry ?? (isMixer
-            ? product.applications[locale]
-            : category.requirements?.[locale] || product.applications[locale]
-          )).map((requirement) => (
+          {(
+            buying?.enquiry ??
+            (isMixer
+              ? product.applications[locale]
+              : category.requirements?.[locale] || product.applications[locale])
+          ).map((requirement) => (
             <li>{requirement}</li>
           ))}
         </ul>
@@ -574,23 +623,28 @@ const schema = product.sample
               <caption>
                 {isBnb72E && locale === 'en' && !reviewedSupplierProduct
                   ? 'BNB 72 electric configuration figures. Confirm motor and mounting details on the quote drawing. See the airflow note below for sizing.'
-                  : product.categoryId === 'fuel-tankers-and-storage' && product.technicalReview !== 'approved'
-                  ? l(locale, 'Katalog verileri. Teklif edilen konfigürasyonun özelliklerini ve belgelerini teyit edin.', 'Catalogue specifications. Use the quoted drawing and documents for the selected build.')
-                  : product.id === 'lpg-vaporiser'
-                  ? l(
-                      locale,
-                      'Buharlaştırma debisini ve nihai konfigürasyonu satış ekibiyle teyit edin.',
-                      'Vessel size and orientation. Use the continuous vapour output in kg/h when selecting a unit.',
-                    )
-                  : l(
-                      locale,
-                      isMixer
-                        ? 'Konfigürasyonlar'
-                        : 'Nihai konfigürasyonu satış ekibiyle teyit edin',
-                      isMixer
-                        ? 'Configurations'
-                        : 'Specifications for comparing configurations',
-                    )}
+                  : product.categoryId === 'fuel-tankers-and-storage' &&
+                      product.technicalReview !== 'approved'
+                    ? l(
+                        locale,
+                        'Katalog verileri. Teklif edilen konfigürasyonun özelliklerini ve belgelerini teyit edin.',
+                        'Catalogue specifications. Use the quoted drawing and documents for the selected build.',
+                      )
+                    : product.id === 'lpg-vaporiser'
+                      ? l(
+                          locale,
+                          'Buharlaştırma debisini ve nihai konfigürasyonu satış ekibiyle teyit edin.',
+                          'Vessel size and orientation. Use the continuous vapour output in kg/h when selecting a unit.',
+                        )
+                      : l(
+                          locale,
+                          isMixer
+                            ? 'Konfigürasyonlar'
+                            : 'Nihai konfigürasyonu satış ekibiyle teyit edin',
+                          isMixer
+                            ? 'Configurations'
+                            : 'Specifications for comparing configurations',
+                        )}
               </caption>
               <tbody>
                 {displayedSpecs.map((spec) => (
@@ -664,9 +718,7 @@ const schema = product.sample
         )}
         {isMixer && (
           <div class="bulker-reference-specs">
-            <h3>
-              {l(locale, 'Bileşen özellikleri', 'Example component specifications')}
-            </h3>
+            <h3>{l(locale, 'Bileşen özellikleri', 'Example component specifications')}</h3>
             <p class="section-note">
               {l(
                 locale,
@@ -695,7 +747,13 @@ const schema = product.sample
         )}
         {reference && (
           <div class="bulker-reference-specs">
-            <h3>{l(locale, 'Konfigürasyonları', isVType ? 'Configuration comparison' : 'Configurations')}</h3>
+            <h3>
+              {l(
+                locale,
+                'Konfigürasyonları',
+                isVType ? 'Configuration comparison' : 'Configurations',
+              )}
+            </h3>
             <p class="section-note">
               {l(
                 locale,

@@ -25,7 +25,9 @@ const availableProducts = machines.filter(
     (!category || product.categoryId === category.id) &&
     (!brandId || product.brandId === brandId),
 );
-const visible = categories.flatMap((family) => familyProducts(availableProducts, family.id, locale));
+const visible = categories.flatMap((family) =>
+  familyProducts(availableProducts, family.id, locale),
+);
 const title = category?.name[locale] || copy.machines;
 const description =
   category?.description[locale] ||
@@ -42,13 +44,20 @@ const guide = articles.find(
   noindex={true}
   locale={locale}
   title={locale === 'en' && !category ? 'Industrial Equipment Product Catalogue' : title}
-  description={locale === 'en' && !category
-    ? 'Search and filter the TECHNICSAN catalogue for cement bulker trailers, LPG tanks and skids, electric and diesel compressors, concrete mixers and cement silos.'
-    : description}
+  description={
+    locale === 'en' && !category
+      ? 'Search and filter the TECHNICSAN catalogue for cement bulker trailers, LPG tanks and skids, electric and diesel compressors, concrete mixers and cement silos.'
+      : description
+  }
   section="machines"
   breadcrumbs={crumbs.length ? crumbs : [{ name: title }]}
 >
-  <CatalogueHeading locale={locale} items={crumbs.length ? crumbs : [{ name: title }]} title={title} description={category?.description[locale]} />
+  <CatalogueHeading
+    locale={locale}
+    items={crumbs.length ? crumbs : [{ name: title }]}
+    title={title}
+    description={category?.description[locale]}
+  />
   <FamilyNavigation {locale} {categories} current={category?.id} />
   <div
     class:list={['container', 'showroom-catalogue', { 'category-catalogue': !!category }]}
@@ -66,11 +75,7 @@ const guide = articles.find(
         <input
           id="machine-search"
           type="search"
-          placeholder={l(
-            locale,
-            'Model, ürün grubu veya uygulama arayın',
-            'Search products',
-          )}
+          placeholder={l(locale, 'Model, ürün grubu veya uygulama arayın', 'Search products')}
           autocomplete="off"
         />
         <button
@@ -87,19 +92,21 @@ const guide = articles.find(
         class="catalogue-filters"
         aria-label={l(locale, 'Ürün filtreleri', 'Product filters')}
       >
-        {!category && <details class="catalogue-filter-options">
-          <summary>{l(locale, 'Ürün grubuna göre filtrele', 'Filter by family')}</summary>
-          <fieldset>
-            <legend class="sr-only">{l(locale, 'Ürün grupları', 'Product families')}</legend>
-            {categories.map((type) => (
-              <label>
-                <input type="checkbox" data-filter="category" value={type.id} />
-                {type.name[locale]}
-              </label>
-            ))}
-          </fieldset>
-        </details>}
-            </aside>
+        {!category && (
+          <details class="catalogue-filter-options">
+            <summary>{l(locale, 'Ürün grubuna göre filtrele', 'Filter by family')}</summary>
+            <fieldset>
+              <legend class="sr-only">{l(locale, 'Ürün grupları', 'Product families')}</legend>
+              {categories.map((type) => (
+                <label>
+                  <input type="checkbox" data-filter="category" value={type.id} />
+                  {type.name[locale]}
+                </label>
+              ))}
+            </fieldset>
+          </details>
+        )}
+      </aside>
     </div>
     <section class="catalogue-results" aria-label={l(locale, 'Ürün sonuçları', 'Product results')}>
       <h2 class="sr-only" tabindex="-1">

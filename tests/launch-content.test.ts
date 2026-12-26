@@ -49,9 +49,11 @@ test('English supplier search requires exact-model, owner, technical and photo a
   const content = structuredClone(repositoryContent);
   content.settings.searchReleaseMode = 'brand-only';
   content.settings.manufacturerVerified = false;
-  const readyProducts = () => searchReleasePages(content)
-    .filter((page) => page.kind === 'product' && !page.issues.length)
-    .map((page) => page.path).sort();
+  const readyProducts = () =>
+    searchReleasePages(content)
+      .filter((page) => page.kind === 'product' && !page.issues.length)
+      .map((page) => page.path)
+      .sort();
   const ids = ['v-type-silobas', 'bnb-72-e', 'bnb-72-d'];
   for (const id of ids) {
     const machine = content.machines.find((product) => product.id === id)!;
@@ -59,11 +61,19 @@ test('English supplier search requires exact-model, owner, technical and photo a
       sample: false,
       technicalReview: 'approved',
       modelVerified: true,
-      images: [{ src: '/test.webp', alt: { en: 'Test photo', tr: 'Test' }, illustrative: false, rightsStatus: 'approved' }],
+      images: [
+        {
+          src: '/test.webp',
+          alt: { en: 'Test photo', tr: 'Test' },
+          illustrative: false,
+          rightsStatus: 'approved',
+        },
+      ],
     });
   }
   assert.deepEqual(readyProducts(), []);
-  for (const id of ids) content.machines.find((machine) => machine.id === id)!.supplierSearchApproved = true;
+  for (const id of ids)
+    content.machines.find((machine) => machine.id === id)!.supplierSearchApproved = true;
   assert.deepEqual(readyProducts(), ['/en/products/bnb-72-e/', '/en/products/v-type-silobas/']);
   const bnb = content.machines.find((machine) => machine.id === 'bnb-72-e')!;
   bnb.modelVerified = false;
@@ -74,8 +84,11 @@ test('English supplier search requires exact-model, owner, technical and photo a
   bnb.images[0].illustrative = false;
   bnb.technicalReview = 'pending';
   assert.deepEqual(readyProducts(), ['/en/products/v-type-silobas/']);
-  assert.equal(seoHeadState(content, '/en/products/v-type-silobas/', undefined,
-    { ...release, preview: true }).indexing, false);
+  assert.equal(
+    seoHeadState(content, '/en/products/v-type-silobas/', undefined, { ...release, preview: true })
+      .indexing,
+    false,
+  );
 });
 test('unverified repository content remains review-only with six families', () => {
   validateContent(repositoryContent, false);
@@ -215,16 +228,27 @@ test('the English unloading guide can qualify for the brand release after articl
     sources: [{ title: 'Test reference', url: 'https://example.com/reference' }],
     sample: true,
   };
-  const other = { ...article, id: 'other-guide', slug: { en: 'other-guide', tr: 'other-guide' }, sample: false };
+  const other = {
+    ...article,
+    id: 'other-guide',
+    slug: { en: 'other-guide', tr: 'other-guide' },
+    sample: false,
+  };
   content.articles = [article, other];
   const route = '/en/guides/cement-bulker-unloading-compressor-selection/';
 
   assert.equal(seoHeadState(content, route, undefined, release).indexing, false);
   article.sample = false;
   assert.equal(seoHeadState(content, route, undefined, release).indexing, true);
-  assert.equal(seoHeadState(content, '/en/guides/other-guide/', undefined, release).indexing, false);
+  assert.equal(
+    seoHeadState(content, '/en/guides/other-guide/', undefined, release).indexing,
+    false,
+  );
   assert.equal(seoHeadState(content, '/en/guides/', undefined, release).indexing, false);
-  assert.equal(seoHeadState(content, '/tr/rehberler/test-unloading/', undefined, release).indexing, false);
+  assert.equal(
+    seoHeadState(content, '/tr/rehberler/test-unloading/', undefined, release).indexing,
+    false,
+  );
 });
 test('five private editorial drafts cover the five families without fabricated reviewers or dates', () => {
   assert.equal(initialGuideDrafts.length, 5);
