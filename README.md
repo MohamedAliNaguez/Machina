@@ -4,7 +4,7 @@ An English Astro product catalogue for TECHNICSAN with six equipment families: *
 
 ## Cloudflare Pages hosting
 
-The live website is hosted on [Cloudflare Pages](https://technicsan.com/en/). The domain stays registered at Namecheap; Cloudflare manages DNS and valid HTTPS for the apex and www. Email remains on Namecheap Private Email and enquiries remain on Formspree. Search indexing is on for approved pages only: Home, Contact, the six category pages and the cement bulker unloading guide. Every other page, including all product pages, is `noindex`.
+The live website is hosted on [Cloudflare Pages](https://technicsan.com/en/). The domain stays registered at Namecheap; Cloudflare manages DNS and valid HTTPS for the apex and www. Company email runs on Zoho Mail, and enquiries go through Formspree. Search indexing is on for approved pages only: Home, Contact, the six category pages and the cement bulker unloading guide. Every other page, including all product pages, is `noindex`.
 
 Use `npm run cloudflare:build` to validate and build published Sanity content, and `npm run cloudflare:deploy` to publish using the owner account. The manual-only GitHub workflow runs the same deployment. See [migration status](docs/CLOUDFLARE-MIGRATION.md) for the hosting history. Pushes and Sanity edits do not automatically publish.
 

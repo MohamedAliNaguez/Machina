@@ -17,3 +17,7 @@ Before domain cutover: verify complete DNS backup, copied email records, Free zo
 On 25 November 2026, Namecheap saved finley.ns.cloudflare.com and lorna.ns.cloudflare.com. Cloudflare reports active. Both public resolvers confirm these nameservers and the unchanged Private Email MX destinations. Strict TLS checks confirm valid certificates for technicsan.com (200) and www.technicsan.com (308 to HTTPS apex). Both Pages domain associations are configured; both DNS CNAMEs target technicsan.pages.dev. All other thirteen DNS records are preserved and DNS-only. Original zone export is saved privately in `.local/dns-before-cloudflare-cutover.txt` and Downloads/technicsan.com.txt.
 
 A Pages Edit credential for the specific company account was created with expiry 23 February 2027. Its initial value was rotated after appearing in a form snapshot. The initial value is invalid. Saving the replacement in GitHub is pending GitHub email identity confirmation; finish that before testing the manual deployment workflow. Add the account ID secret as well. No permanent credential was created.
+
+## Email moved to Zoho
+
+Company email moved from Namecheap Private Email to Zoho Mail on 30 November 2026, after this migration. The Private Email records described above are historical. On 26 December 2026 the SPF record was updated for Zoho and a Zoho DKIM key was added. See [company email](OPERATIONS.md#company-email) for the current records.

@@ -2,7 +2,7 @@
 
 ## Current Cloudflare deployment
 
-The live site is the Cloudflare Pages project `technicsan`, served at https://technicsan.com with managed HTTPS. Namecheap keeps the domain registration and Private Email. Formspree handles sales enquiries. Approved pages are open to search and every other page is `noindex`. See [SEO release](SEO-RELEASE.md) for the search rules and the [migration record](CLOUDFLARE-MIGRATION.md) for the hosting history.
+The live site is the Cloudflare Pages project `technicsan`, served at https://technicsan.com with managed HTTPS. The domain is registered at Namecheap, and Cloudflare manages its DNS. [Company email](#company-email) runs on Zoho Mail. Formspree handles sales enquiries. Approved pages are open to search and every other page is `noindex`. See [SEO release](SEO-RELEASE.md) for the search rules and the [migration record](CLOUDFLARE-MIGRATION.md) for the hosting history.
 
 Nothing deploys automatically. Pushing to GitHub runs the **Verify website** checks only, and publishing in Sanity does not rebuild the site. Every deployment needs the owner's approval.
 
@@ -35,6 +35,19 @@ Keep Formshield enabled in Formspree settings. CAPTCHA is currently disabled by 
 The local development API remains available for testing with invented data and sends no email. Draft-editor previews cannot use the live endpoint. To disable hosted sending, set `PUBLIC_FORMSPREE_FORM_ID` to an empty value and rebuild; an invalid nonempty ID fails the build. Adding live sales enquiries does not approve product facts or complete the company privacy review. The form and privacy page disclose Formspree processing; the full company notice remains under review.
 
 The phone field pairs a native country-code selector with the number input. Türkiye (+90) is the default; country names are localised in the page language. `libphonenumber-js/min` supplies dialling metadata and converts selected-country national numbers into international format in both browser and local/backend validation. Pasted `+` or `00` international numbers are recognised without duplicating a prefix; email-only enquiries keep the phone empty. Provider errors preserve the chosen country and number, and a successful submission resets the country to Türkiye. Local form submissions store the normalised number. No IP lookup or external country-selection service is used.
+
+## Company email
+
+Email for technicsan.com runs on Zoho Mail. These records in Cloudflare DNS support it:
+
+| Record      | Name                             | Purpose                                                                    |
+| ----------- | -------------------------------- | -------------------------------------------------------------------------- |
+| MX          | `technicsan.com`                 | Delivers incoming mail to `mx.zoho.com`, `mx2.zoho.com` and `mx3.zoho.com` |
+| TXT (SPF)   | `technicsan.com`                 | `v=spf1 include:zohomail.com ~all` allows Zoho to send for the domain      |
+| TXT (DKIM)  | `zoho._domainkey.technicsan.com` | Public half of the key Zoho signs outgoing mail with                       |
+| TXT (DMARC) | `_dmarc.technicsan.com`          | `v=DMARC1; p=none;` sets no enforcement                                    |
+
+Keep a single SPF record. Before another service sends mail as `@technicsan.com`, add it to that record and keep the total at ten DNS lookups or fewer. Turn off DKIM signing in the Zoho admin console before removing or replacing its DNS record. A website rollback does not affect these records.
 
 ## Free development
 
