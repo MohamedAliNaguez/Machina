@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('hero waits for the intro, runs once and settles without moving controls', async ({
   page,

@@ -1,12 +1,16 @@
 import { createAvailabilityReader, maintenanceResponse } from './availability.mjs';
 
+const analyticsCookie = '__Host-technicsan-no-analytics';
+const analyticsCookieAttributes = 'Path=/; Secure; HttpOnly; SameSite=Lax';
+const analyticsScriptSources =
+  'https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/';
+
 export const securityHeaders = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'DENY',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-  'Content-Security-Policy':
-    "default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com https://static.cloudflareinsights.com/beacon.min.js https://static.cloudflareinsights.com/beacon.min.js/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.sanity.io; font-src 'self'; connect-src 'self' https://formspree.io https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'none'",
+  'Content-Security-Policy': `default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com ${analyticsScriptSources}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.sanity.io; font-src 'self'; connect-src 'self' https://formspree.io https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'none'`,
 };
 
 export function createSecurityHeaders(scriptHashes = []) {
@@ -29,15 +33,25 @@ export function createSiteWorker(
   retiredRoutes = {},
 ) {
   const responseHeaders = createSecurityHeaders(scriptHashes);
+  const optedOutPolicy = responseHeaders['Content-Security-Policy']
+    .replace(` ${analyticsScriptSources}`, '')
+    .replace(' https://cloudflareinsights.com;', ';');
   const readStatus =
     availability.readStatus ||
     (availability.projectId ? createAvailabilityReader(availability) : undefined);
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
+      const analyticsOptedOut = (request.headers.get('Cookie') || '')
+        .split(';')
+        .some((cookie) => cookie.trim() === `${analyticsCookie}=1`);
       const headersFor = (response) => {
         const headers = new Headers(response.headers);
         for (const [name, value] of Object.entries(responseHeaders)) headers.set(name, value);
+        if (analyticsOptedOut && headers.get('Content-Type')?.startsWith('text/html')) {
+          headers.set('Content-Security-Policy', optedOutPolicy);
+          headers.set('Cache-Control', 'private, no-store');
+        }
         // A released artifact must still remain excluded on Pages preview hostnames.
         if (!searchRelease || url.hostname !== 'technicsan.com')
           headers.set('X-Robots-Tag', 'noindex, follow');
@@ -55,6 +69,27 @@ export function createSiteWorker(
         url.hostname = 'technicsan.com';
         url.port = '';
         return headersFor(Response.redirect(url.href, 308));
+      }
+      if (
+        url.hostname === 'technicsan.com' &&
+        request.method === 'GET' &&
+        url.pathname === '/analytics-preference/'
+      ) {
+        const preference = url.searchParams.get('cloudflare');
+        if (preference === 'off' || preference === 'on') {
+          const value = preference === 'off' ? '1; Max-Age=31536000' : '; Max-Age=0';
+          return headersFor(
+            new Response(null, {
+              status: 303,
+              headers: {
+                Location: '/en/',
+                'Set-Cookie': `${analyticsCookie}=${value}; ${analyticsCookieAttributes}`,
+                'Cache-Control': 'private, no-store',
+                'X-Robots-Tag': 'noindex, follow',
+              },
+            }),
+          );
+        }
       }
       if (url.pathname === '/') {
         if (readStatus && (await readStatus()) === 'maintenance')

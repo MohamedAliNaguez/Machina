@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 const path = '/design/guides/en/cement-bulker-quotation-checklist/';
 
 test('embedded sales heading spans the form and contact fields fit the reader column', async ({

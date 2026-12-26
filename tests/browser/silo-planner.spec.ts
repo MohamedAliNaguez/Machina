@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
 const path = '/en/guides/cement-silo-capacity-selection-guide/';
 test('silo guide includes the complete manuscript, figures, FAQs and links to both earlier guides', async ({

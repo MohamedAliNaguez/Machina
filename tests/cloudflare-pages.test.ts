@@ -88,3 +88,45 @@ test('preview URLs remain noindex after a selective production search release', 
   const missing = await worker.fetch(new Request('https://technicsan.com/missing/'), assets);
   assert.equal(missing.status, 404);
 });
+
+test('staff browsers can opt out of Cloudflare analytics without changing public page headers', async () => {
+  const worker = createSiteWorker(true);
+  const assets = {
+    ASSETS: {
+      fetch: async () =>
+        new Response('<p>Page</p>', {
+          headers: { 'Content-Type': 'text/html; charset=utf-8' },
+        }),
+    },
+  };
+  const off = await worker.fetch(
+    new Request('https://technicsan.com/analytics-preference/?cloudflare=off'),
+    assets,
+  );
+  assert.equal(off.status, 303);
+  assert.equal(off.headers.get('location'), '/en/');
+  assert.equal(off.headers.get('x-robots-tag'), 'noindex, follow');
+  const setCookie = off.headers.get('set-cookie')!;
+  assert.match(setCookie, /^__Host-technicsan-no-analytics=1;.*Secure; HttpOnly/);
+  const optedOut = await worker.fetch(
+    new Request('https://technicsan.com/en/', {
+      headers: { Cookie: `other=1; ${setCookie.split(';')[0]}` },
+    }),
+    assets,
+  );
+  assert.equal(optedOut.headers.get('cache-control'), 'private, no-store');
+  assert.doesNotMatch(optedOut.headers.get('content-security-policy')!, /cloudflareinsights\.com/);
+  assert.match(optedOut.headers.get('content-security-policy')!, /challenges\.cloudflare\.com/);
+  assert.equal(optedOut.headers.get('x-robots-tag'), null);
+  const publicPage = await worker.fetch(new Request('https://technicsan.com/en/'), assets);
+  assert.match(
+    publicPage.headers.get('content-security-policy')!,
+    /static\.cloudflareinsights\.com/,
+  );
+  assert.equal(publicPage.headers.get('cache-control'), null);
+  const on = await worker.fetch(
+    new Request('https://technicsan.com/analytics-preference/?cloudflare=on'),
+    assets,
+  );
+  assert.match(on.headers.get('set-cookie')!, /^__Host-technicsan-no-analytics=; Max-Age=0;/);
+});

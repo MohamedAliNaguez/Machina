@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 // Exercise the hosted delivery mode without contacting the real sales inbox in CI.
 async function hostedForm(page: Page, language: 'en' | 'fr') {

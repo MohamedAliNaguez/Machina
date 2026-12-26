@@ -81,3 +81,8 @@ For D1 use the company's Cloudflare export/recovery tools, keep the export encry
 ## Monthly maintenance
 
 Reserve 2–4 technical hours initially: check the enquiry outbox, run a test enquiry, review dependency changes, verify backups/recovery, inspect deployment failures and review performance/indexing. Inventory accuracy, article writing and translation review are separate recurring work.
+## Excluding internal visits from Cloudflare Web Analytics
+
+On each staff browser or device, open [Exclude this browser from Cloudflare Analytics](https://technicsan.com/analytics-preference/?cloudflare=off). The site stores the preference for one year or until the browser clears its site data. [Restore Cloudflare Analytics for this browser](https://technicsan.com/analytics-preference/?cloudflare=on) clears it. This preference applies to Cloudflare Web Analytics only. Cloudflare's geographic rules continue to apply.
+
+The shared Playwright fixture blocks the analytics script and reporting requests. When running another kind of automated browser check against production, open the opt-out URL in that browser context before loading public pages.

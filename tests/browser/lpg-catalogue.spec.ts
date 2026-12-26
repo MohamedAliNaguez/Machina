@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test('LPG source products have working English routes, reference photos and quote context', async ({
   page,

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 test('guides hub filters include the featured guide and preserve keyboard controls', async ({
   page,
 }) => {
