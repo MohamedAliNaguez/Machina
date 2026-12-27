@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { repositoryContent } from '../src/data/repository';
 import { validateContent } from '../src/lib/content';
 
-test('all seven LPG source types have bilingual reference galleries and remain unapproved', () => {
+test('all seven LPG source types have bilingual reference galleries and stay closed to search', () => {
   const products = repositoryContent.machines.filter((p) => p.categoryId === 'lpg-catalog');
   assert.deepEqual(
     products.map((p) => p.id).sort(),
@@ -17,6 +17,7 @@ test('all seven LPG source types have bilingual reference galleries and remain u
       'lpg-vaporiser',
     ].sort(),
   );
+  const ownPhotos = ['lpg-semi-trailer', 'lpg-bobtail', 'lpg-domestic-tank'];
   assert.ok(products.every((product) => product.images.length > 0));
   for (const product of products) {
     assert.equal(product.sample, true);
@@ -24,7 +25,10 @@ test('all seven LPG source types have bilingual reference galleries and remain u
     assert.ok(
       product.images.every(
         (image) =>
-          !image.placeholder && image.rightsStatus === 'pending' && image.alt.en && image.alt.tr,
+          !image.placeholder &&
+          image.rightsStatus === (ownPhotos.includes(product.id) ? 'approved' : 'pending') &&
+          image.alt.en &&
+          image.alt.tr,
       ),
     );
   }

@@ -3,7 +3,7 @@ import { toolSupportsCategory } from '../src/lib/procurement';
 import { defineType, defineField, defineArrayMember } from 'sanity';
 import { productTypes } from '../src/data/product-types';
 import { localeNames, siteLocales } from '../src/lib/site-locales';
-import { isSupplierProductCandidate } from '../src/lib/seo-policy';
+import { isProductSearchCandidate } from '../src/lib/seo-policy';
 const required = (rule: any) => rule.required();
 const localeFields = (type: string) =>
   ['tr', 'en'].map((code) =>
@@ -390,13 +390,13 @@ const machineFields = (used: boolean) => [
   sample(),
   defineField({
     name: 'supplierSearchApproved',
-    title: 'Owner approved this supplier product for English search',
+    title: 'Owner approved this product for English search',
     description:
-      'Enable after documenting the owner’s approval and confirming TECHNICSAN offers this exact configuration as a supplier. Keep the evidence in the private product file.',
+      'Enable after documenting the owner’s approval and confirming TECHNICSAN offers this exact configuration. Keep the evidence in the private product file.',
     type: 'boolean',
     hidden: ({ document }) =>
       document?._type !== 'newModel' ||
-      !isSupplierProductCandidate(typeof document.id === 'string' ? document.id : ''),
+      !isProductSearchCandidate(typeof document.id === 'string' ? document.id : ''),
   }),
   defineField({
     name: 'technicalReview',

@@ -38,6 +38,7 @@ test('sample catalogue is bilingual, navigable and explicitly unverified', () =>
             !i.sourceUrl &&
             !i.credit &&
             (i.rightsStatus === 'pending' ||
+              ['lpg-semi-trailer', 'lpg-bobtail', 'lpg-domestic-tank'].includes(m.id) ||
               (m.categoryId === 'mixers' &&
                 i.src.startsWith('/images/products/mixers/') &&
                 i.rightsStatus === 'approved') ||

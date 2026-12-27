@@ -442,11 +442,11 @@
         "src": "/images/products/lpg/catalogue/lpg-semi-trailer-technicsan.webp",
         "alt": {
           "tr": "LPG yarı römork — TECHNICSAN logolu arka görünüm",
-          "en": "LPG semi-trailer — rear view with TECHNICSAN logo"
+          "en": "LPG semi-trailer from the rear, with TECHNICSAN branding"
         },
         "illustrative": true,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1536,
           "height": 1024
@@ -456,11 +456,11 @@
         "src": "/images/products/lpg/catalogue/lpg-semi-trailer-2-clean.webp",
         "alt": {
           "tr": "LPG yarı römork — görünüm 2",
-          "en": "LPG semi-trailer — view 2"
+          "en": "Three-axle LPG semi-trailer, rear three-quarter view"
         },
-        "illustrative": true,
+        "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -470,11 +470,11 @@
         "src": "/images/products/lpg/catalogue/lpg-semi-trailer-3-clean.webp",
         "alt": {
           "tr": "LPG yarı römork — görünüm 3",
-          "en": "LPG semi-trailer — view 3"
+          "en": "LPG semi-trailer on its landing legs, front three-quarter view"
         },
-        "illustrative": true,
+        "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -484,11 +484,11 @@
         "src": "/images/products/lpg/catalogue/lpg-semi-trailer-4-clean.webp",
         "alt": {
           "tr": "LPG yarı römork — görünüm 4",
-          "en": "LPG semi-trailer — view 4"
+          "en": "LPG semi-trailer in side profile"
         },
-        "illustrative": true,
+        "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -498,11 +498,11 @@
         "src": "/images/products/lpg/catalogue/lpg-semi-trailer-8-clean.webp",
         "alt": {
           "tr": "LPG yarı römork — görünüm 8",
-          "en": "LPG semi-trailer — view 8"
+          "en": "Two LPG semi-trailers in the workshop"
         },
-        "illustrative": true,
+        "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -590,11 +590,11 @@
         "src": "/images/products/lpg/catalogue/lpg-bobtail-technicsan.webp",
         "alt": {
           "tr": "LPG tanker gövdesi — TECHNICSAN logolu yan görünüm",
-          "en": "LPG bobtail tank body — side view with TECHNICSAN logo"
+          "en": "LPG bobtail tank body with TECHNICSAN branding"
         },
         "illustrative": true,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1536,
           "height": 1024
@@ -604,11 +604,11 @@
         "src": "/images/products/lpg/catalogue/lpg-bobtail-3.webp",
         "alt": {
           "tr": "LPG tanker kamyon — görünüm 3",
-          "en": "LPG bobtail — view 3"
+          "en": "Bobtail rear cabinet with pump, pipework and hose reel"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -618,11 +618,11 @@
         "src": "/images/products/lpg/catalogue/lpg-bobtail-4.webp",
         "alt": {
           "tr": "LPG tanker kamyon — görünüm 4",
-          "en": "LPG bobtail — view 4"
+          "en": "Bobtail pump and fittings packed on a pallet"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -2322,7 +2322,7 @@
           "en": "Listed materials",
           "tr": "Listelenen malzemeler"
         },
-        "value": "ASTM A516 Grade 70, P335GH/NH (grade designation to confirm)"
+        "value": "P355GH or P355NH, ASTM A516 Grade 70"
       },
       {
         "label": {
@@ -2341,7 +2341,7 @@
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -2355,11 +2355,11 @@
         "src": "/images/products/lpg/catalogue/lpg-domestic-tank-1.webp",
         "alt": {
           "tr": "LPG küçük hacimli depolama tankı — görünüm 1",
-          "en": "LPG domestic tank — view 1"
+          "en": "Lifting lug on the end of a domestic LPG tank"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -2369,11 +2369,11 @@
         "src": "/images/products/lpg/catalogue/lpg-domestic-tank-2.webp",
         "alt": {
           "tr": "LPG küçük hacimli depolama tankı — görünüm 2",
-          "en": "LPG domestic tank — view 2"
+          "en": "Two horizontal LPG tanks with top-mounted valves"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -2383,11 +2383,11 @@
         "src": "/images/products/lpg/catalogue/lpg-domestic-tank-3.webp",
         "alt": {
           "tr": "LPG küçük hacimli depolama tankı — görünüm 3",
-          "en": "LPG domestic tank — view 3"
+          "en": "Pair of finished domestic LPG tanks on support legs"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -2397,11 +2397,11 @@
         "src": "/images/products/lpg/catalogue/lpg-domestic-tank-4.webp",
         "alt": {
           "tr": "LPG küçük hacimli depolama tankı — görünüm 4",
-          "en": "LPG domestic tank — view 4"
+          "en": "Close view of a tank end and lifting lug"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -2411,11 +2411,11 @@
         "src": "/images/products/lpg/catalogue/lpg-domestic-tank-5.webp",
         "alt": {
           "tr": "LPG küçük hacimli depolama tankı — görünüm 5",
-          "en": "LPG domestic tank — view 5"
+          "en": "Valves and lifting lugs along the top of an LPG tank"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -2425,11 +2425,11 @@
         "src": "/images/products/lpg/catalogue/lpg-domestic-tank-7.webp",
         "alt": {
           "tr": "LPG küçük hacimli depolama tankı — görünüm 7",
-          "en": "LPG domestic tank — view 7"
+          "en": "Rows of white domestic LPG tanks in the workshop"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -2439,11 +2439,11 @@
         "src": "/images/products/lpg/catalogue/lpg-domestic-tank-8-clean.webp",
         "alt": {
           "tr": "LPG küçük hacimli depolama tankı — görünüm 8",
-          "en": "LPG domestic tank — view 8"
+          "en": "Domestic LPG tanks loaded on a truck for delivery"
         },
-        "illustrative": true,
+        "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -2453,11 +2453,11 @@
         "src": "/images/products/lpg/catalogue/lpg-domestic-tank-11.webp",
         "alt": {
           "tr": "LPG küçük hacimli depolama tankı — görünüm 11",
-          "en": "LPG domestic tank — view 11"
+          "en": "Shell weld and valve fittings on a horizontal LPG tank"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -2467,11 +2467,11 @@
         "src": "/images/products/lpg/catalogue/lpg-domestic-tank-12.webp",
         "alt": {
           "tr": "LPG küçük hacimli depolama tankı — görünüm 12",
-          "en": "LPG domestic tank — view 12"
+          "en": "Two longer horizontal LPG tanks on support legs"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800
@@ -2481,11 +2481,11 @@
         "src": "/images/products/lpg/catalogue/lpg-domestic-tank-13.webp",
         "alt": {
           "tr": "LPG küçük hacimli depolama tankı — görünüm 13",
-          "en": "LPG domestic tank — view 13"
+          "en": "Technician fitting valves to a domestic LPG tank"
         },
         "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1200,
           "height": 800

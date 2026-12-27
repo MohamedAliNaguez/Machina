@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { repositoryContent } from '../src/data/repository';
-import { validateContent } from '../src/lib/content';
+import { addRepositoryListings, validateContent } from '../src/lib/content';
 import { validateEnquirySetup } from '../src/lib/launch-enquiries';
 import {
   productSearchIssues,
@@ -96,6 +96,42 @@ test('English supplier search requires exact-model, owner, technical and photo a
       .indexing,
     false,
   );
+});
+test('the three LPG products open to search only with their own approval and a real photograph', () => {
+  const content = structuredClone(repositoryContent);
+  content.settings.searchReleaseMode = 'brand-only';
+  const own = ['lpg-bobtail', 'lpg-domestic-tank', 'lpg-semi-trailer'];
+  const others = ['lpg-bulk-storage-tank', 'lpg-vaporiser'];
+  const ready = () =>
+    searchReleasePages(content)
+      .filter((page) => page.kind === 'product' && !page.issues.length)
+      .map((page) => page.path)
+      .sort();
+  for (const id of [...own, ...others])
+    Object.assign(
+      content.machines.find((product) => product.id === id)!,
+      structuredClone(approved),
+      { sample: false, technicalReview: 'approved', modelVerified: true },
+    );
+  assert.deepEqual(ready(), []);
+  for (const id of [...own, ...others])
+    content.machines.find((product) => product.id === id)!.supplierSearchApproved = true;
+  assert.deepEqual(
+    ready(),
+    own.map((id) => `/en/products/${id}/`),
+  );
+  const bobtail = content.machines.find((product) => product.id === 'lpg-bobtail')!;
+  bobtail.images = bobtail.images.filter((image) => image.illustrative);
+  assert.ok(!ready().includes('/en/products/lpg-bobtail/'));
+});
+test('the release check uses the repository LPG photos when Sanity has none', () => {
+  const content = structuredClone(repositoryContent);
+  const bobtail = content.machines.find((product) => product.id === 'lpg-bobtail')!;
+  const photos = bobtail.images;
+  bobtail.images = [];
+  addRepositoryListings(content);
+  assert.deepEqual(bobtail.images, photos);
+  assert.equal(content.machines.length, repositoryContent.machines.length);
 });
 test('unverified repository content remains review-only with six families', () => {
   validateContent(repositoryContent, false);

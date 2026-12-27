@@ -13,7 +13,7 @@ import {
   frenchGuideIssues,
   categorySearchIssues,
   productSearchIssues,
-  isSupplierProductCandidate,
+  isProductSearchCandidate,
   isBrandGuideCandidate,
   supplierProductSearchIssues,
   articleSearchIssues,
@@ -124,8 +124,7 @@ export function resolveSeoPage(content: Content, pathname: string): SeoPage {
       seo = product;
       family = product.categoryId;
       issues = productSearchIssues(product, locale);
-      supplierProduct =
-        brandOnly && product.kind === 'new' && isSupplierProductCandidate(product.id);
+      supplierProduct = brandOnly && product.kind === 'new' && isProductSearchCandidate(product.id);
       if (supplierProduct) issues.push(...supplierProductSearchIssues(product));
     }
   } else if (section === paths.guides[locale]) {

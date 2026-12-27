@@ -112,6 +112,20 @@ async function load(): Promise<Content> {
   if (!response.ok)
     throw new Error(`Sanity content unavailable (${response.status}). No sample fallback used.`);
   const { result }: { result: Content } = await response.json();
+  addRepositoryListings(result, isDraftPreview);
+  validateContent(result, launchReady, { enquiryProvider: provider });
+  result.categories.sort(
+    (a: Content['categories'][number], b: Content['categories'][number]) =>
+      productTypeIds.indexOf(a.id) - productTypeIds.indexOf(b.id),
+  );
+  result.machines.sort(
+    (a: Content['machines'][number], b: Content['machines'][number]) =>
+      (a.catalogueOrder ?? 1000) - (b.catalogueOrder ?? 1000),
+  );
+  return result;
+}
+/** Fills in the listings, photos and specifications the repository holds for Sanity's products. */
+export function addRepositoryListings(result: Content, draftPreview = false) {
   // Keep the repository listings available until the corresponding CMS records are published.
   const bnb102Ids = ['bnb-102-diesel', 'bnb-102-electric'];
   if (Array.isArray(result?.machines)) {
@@ -143,20 +157,10 @@ async function load(): Promise<Content> {
       if (machine.categoryId !== 'lpg-catalog') continue;
       const local = lpgProducts.get(machine.id);
       if (!local) continue;
-      if (!isDraftPreview || !machine.images?.length) machine.images = local.images;
-      if (!isDraftPreview && machine.technicalReview !== 'approved') machine.specs = local.specs;
+      if (!draftPreview || !machine.images?.length) machine.images = local.images;
+      if (!draftPreview && machine.technicalReview !== 'approved') machine.specs = local.specs;
     }
   }
-  validateContent(result, launchReady, { enquiryProvider: provider });
-  result.categories.sort(
-    (a: Content['categories'][number], b: Content['categories'][number]) =>
-      productTypeIds.indexOf(a.id) - productTypeIds.indexOf(b.id),
-  );
-  result.machines.sort(
-    (a: Content['machines'][number], b: Content['machines'][number]) =>
-      (a.catalogueOrder ?? 1000) - (b.catalogueOrder ?? 1000),
-  );
-  return result;
 }
 export function validateContent(
   value: Content,

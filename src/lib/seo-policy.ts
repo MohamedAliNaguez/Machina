@@ -18,6 +18,14 @@ export function isSupplierProductCandidate(id: string): boolean {
   return id === 'v-type-silobas' || id === 'bnb-72-e';
 }
 
+/** LPG equipment from the owner's own company, with real photographs of it. */
+const ownProductCandidates = ['lpg-semi-trailer', 'lpg-bobtail', 'lpg-domestic-tank'];
+
+/** Products the owner can approve one by one for English search within the brand release. */
+export function isProductSearchCandidate(id: string): boolean {
+  return isSupplierProductCandidate(id) || ownProductCandidates.includes(id);
+}
+
 export function isBrandGuideCandidate(id: string): boolean {
   return id === 'guide-cement-bulker-unloading';
 }
@@ -34,7 +42,7 @@ export function hasReviewedSupplierProduct(product: Machine): boolean {
 export function supplierProductSearchIssues(product: Machine): string[] {
   return [
     product.supplierSearchApproved !== true &&
-      'Record the owner’s approval for this supplier product in English search',
+      'Record the owner’s approval for this product in English search',
     product.modelVerified !== true &&
       'Verify the exact model or configuration offered by TECHNICSAN',
   ].filter(Boolean) as string[];

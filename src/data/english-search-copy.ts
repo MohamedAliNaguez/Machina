@@ -89,6 +89,7 @@ export const productSearchCopy: Partial<Record<string, SearchCopy>> = {
       'Compare 10–200 m³ bulk LPG storage tank options, including above-ground and buried configurations. Review vessel orientation, usable inventory and connections.',
   },
   'lpg-domestic-tank': {
+    title: 'Domestic LPG Storage Tanks, 1–10 m³',
     description:
       'Review 1–10 m³ domestic LPG storage tank options for residential and smaller commercial sites. Compare installation arrangements, refill access and vapour demand.',
   },

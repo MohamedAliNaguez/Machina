@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { repositoryContent } from '../src/data/repository';
-import { validateContent } from '../src/lib/content';
+import { addRepositoryListings, validateContent } from '../src/lib/content';
 import { validateEnquirySetup } from '../src/lib/launch-enquiries';
 import { sanityConfig, sanityContentQuery } from '../src/lib/sanity';
 import { searchReleasePages } from '../src/lib/seo';
@@ -31,6 +31,8 @@ else {
       `Content verification failed (${response.status}). No sample substitution used.`,
     );
   content = (await response.json()).result;
+  // Judge the same photos and specifications the website shows.
+  addRepositoryListings(content);
 }
 validateContent(content, false);
 const pages = searchReleasePages(content);
