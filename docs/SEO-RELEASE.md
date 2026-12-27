@@ -2,7 +2,7 @@
 
 ## Search scope and language rollout
 
-English remains the default at `/en/`, with a permanent redirect from `/`. The November 2026 brand release originally covered English and Turkish Home and Contact. The Turkish site is now retired. Since 27 December 2026 the live sitemap has listed twenty-three pages: English Home, Contact, the six category pages, the cement bulker unloading guide and five LPG products, plus French Home, Contact, the French unloading guide and the six French family pages. The sitemap reflects the published Sanity settings at build time.
+English remains the default at `/en/`, with a permanent redirect from `/`. The November 2026 brand release originally covered English and Turkish Home and Contact. The Turkish site is now retired. Since 27 December 2026 the live sitemap has listed twenty-four pages: English Home, Contact, the six category pages, the cement bulker unloading guide, five LPG products and the V-type cement bulker, plus French Home, Contact, the French unloading guide and the six French family pages. The sitemap reflects the published Sanity settings at build time.
 
 French Home and Contact went live at `/fr/` and `/fr/contact/` on 27 December 2026. Both leave the production build if a French approval below is removed. To restore them, in Sanity open **Company & launch settings**, review both pages and the enquiry flow, then enable **French Home, Contact and enquiry flow reviewed**. Add the French search title and description for both pages and approve each. Publish the settings and rebuild. Both French pages enter the production build together after those checks pass. Search-ready English and French equivalents have reciprocal language tags and use the approved English URL as the default.
 
