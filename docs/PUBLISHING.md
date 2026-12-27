@@ -5,7 +5,7 @@ On 27 December 2026 the owner approved everything on the website for publication
 ## What happens to a change
 
 1. Someone publishes a change in Sanity, or a commit lands on `claude/technicsan`.
-2. A scheduled Claude task runs every day in the Claude app while the computer is on. It runs `npm run site:publish`.
+2. Claude runs `npm run site:publish`. A daily scheduled task for this is planned but not active yet; until then, ask Claude to publish.
 3. If the English text has no French yet, the command stops and lists it. Claude writes the French, commits it and runs the command again.
 4. The command builds the site, runs the tests, pushes to GitHub, deploys to Cloudflare and checks the live site. If nothing changed, it does nothing.
 
@@ -28,7 +28,7 @@ Run them from the `claude/technicsan` worktree with everything committed. Logs a
 | ---------------------------------------------- | ---------------------------------------------------------------------------- |
 | Navigation, forms, About, Privacy, shared text | `src/data/french/site.json`                                                  |
 | Product pages                                  | `src/data/french/products.json`                                              |
-| Text added by the scheduled task               | `src/data/french/catalogue.json`                                             |
+| Text for new or changed content                | `src/data/french/catalogue.json`                                             |
 | Guides                                         | `src/data/french-guides/`, one file per guide                                |
 | Product addresses and search text              | `src/data/french-products.ts`                                                |
 | Guide addresses, search text and figures       | `src/data/french-guides.ts`                                                  |

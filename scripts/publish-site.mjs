@@ -82,6 +82,9 @@ async function manifest() {
 
 if (git('branch', '--show-current') !== 'claude/technicsan')
   stop('run this from the claude/technicsan worktree.');
+// A release that stopped earlier leaves its recalculated sitemap dates behind.
+if (git('status', '--porcelain') === 'M src/data/page-dates.json')
+  git('checkout', '--', 'src/data/page-dates.json');
 if (git('status', '--porcelain')) stop('commit or remove the uncommitted changes first.');
 git('fetch', 'origin', 'main');
 if (spawnSync('git', ['merge-base', '--is-ancestor', 'origin/main', 'HEAD']).status !== 0)

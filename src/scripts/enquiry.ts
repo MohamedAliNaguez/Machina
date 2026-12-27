@@ -58,7 +58,12 @@ export function initEnquiryForm() {
     }
   }
   if (location.hash === '#sales-enquiry' && (select.value || familyId || guide)) {
-    void document.fonts.ready.then(() =>
+    // Until the page has loaded, the browser can still jump to the address fragment and clear the focus.
+    const loaded = new Promise<void>((resolve) => {
+      if (document.readyState === 'complete') resolve();
+      else window.addEventListener('load', () => resolve(), { once: true });
+    });
+    void Promise.all([loaded, document.fonts.ready]).then(() =>
       requestAnimationFrame(() => {
         const heading = form.querySelector<HTMLElement>('[data-enquiry-heading]');
         if (form.contains(document.activeElement) && document.activeElement !== heading) return;

@@ -24,7 +24,7 @@ The latest three published guides appear on the homepage automatically. Each gui
 
 ## Publishing content and deploying the website
 
-Publishing in Sanity updates the website at the next daily run, once Claude has written any missing French. See [Automatic translating and publishing](PUBLISHING.md).
+Publishing in Sanity updates the website the next time Claude runs `npm run site:publish`, once any missing French is written. See [Automatic translating and publishing](PUBLISHING.md).
 
 To see the site locally, run `npm run dev` and open **http://127.0.0.1:4321/en/**; Sanity is the default content source. `CONTENT_SOURCE=repository` remains an offline recovery mode using the retained local catalogue.
 

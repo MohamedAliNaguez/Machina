@@ -4,7 +4,7 @@
 
 The live site is the Cloudflare Pages project `technicsan`, served at https://technicsan.com with managed HTTPS. The domain is registered at Namecheap, and Cloudflare manages its DNS. [Company email](#company-email) runs on Zoho Mail. Formspree handles sales enquiries. Complete pages are open to search in English and French. See [SEO release](SEO-RELEASE.md) for the search rules and the [migration record](CLOUDFLARE-MIGRATION.md) for the hosting history.
 
-A daily Claude task publishes Sanity and code changes with `npm run site:publish`. See [Automatic translating and publishing](PUBLISHING.md). Pushing to GitHub on its own runs the **Verify website** checks only.
+`npm run site:publish` translates nothing by itself, but it publishes Sanity and code changes and stops if French text is missing. See [Automatic translating and publishing](PUBLISHING.md). Pushing to GitHub on its own runs the **Verify website** checks only.
 
 ### Deploy by hand
 
@@ -99,7 +99,7 @@ The retry job removes expired rate-limit hashes. Enquiry retention/deletion must
 
 ## Publishing and authenticated previews
 
-Sanity content is read when the site is built, so a published change appears on the website after the next daily publishing run. The site never exposes a CMS token to the browser. If a build fails, the last successful deployment stays live.
+Sanity content is read when the site is built, so a published change appears on the website after the next `npm run site:publish`. The site never exposes a CMS token to the browser. If a build fails, the last successful deployment stays live.
 
 The Studio Bilingual preview reads the authenticated displayed document; it does not publicly fetch drafts. For full-site draft builds use `SANITY_PREVIEW=true`, a least-privilege server/build `SANITY_READ_TOKEN`, and `PUBLIC_LAUNCH_READY=false`. Restrict the preview host with Cloudflare Access before deployment. Never put draft builds on the production domain. Search directives do not provide confidentiality.
 
