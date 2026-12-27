@@ -2230,7 +2230,7 @@
           "en": "Listed materials",
           "tr": "Listelenen malzemeler"
         },
-        "value": "ASTM A516 Grade 70, P335GH/NH (grade designation to confirm)"
+        "value": "P355GH or P355NH, ASTM A516 Grade 70"
       },
       {
         "label": {
@@ -2251,12 +2251,12 @@
       {
         "src": "/images/products/lpg/catalogue/lpg-bulk-storage-tank-workshop.webp",
         "alt": {
-          "en": "TECHNICSAN LPG bulk storage tank — full side view inside the workshop",
+          "en": "Horizontal bulk LPG storage tank on support legs, full side view",
           "tr": "TECHNICSAN LPG dökme depolama tankı — atölyede tam yan görünüm"
         },
-        "illustrative": true,
+        "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1447,
           "height": 1087
@@ -2544,7 +2544,7 @@
           "en": "Listed materials",
           "tr": "Listelenen malzemeler"
         },
-        "value": "ASTM A516 Grade 70, P335GH/NH (grade designation to confirm)"
+        "value": "P355GH or P355NH, ASTM A516 Grade 70"
       },
       {
         "label": {
@@ -2559,15 +2559,15 @@
         "src": "/images/products/lpg/lpg-vaporiser-gallery-workshop-row.webp",
         "alt": {
           "tr": "Sıralanmış mavi LPG buharlaştırıcıları",
-          "en": "Row of blue LPG vaporisers"
+          "en": "Row of vertical LPG vaporisers in the workshop"
         },
         "label": {
           "en": "Wide workshop view",
           "tr": "Geniş atölye görünümü"
         },
-        "illustrative": true,
+        "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1536,
           "height": 1024
@@ -2577,15 +2577,15 @@
         "src": "/images/products/lpg/lpg-vaporiser-gallery-vessel-detail.webp",
         "alt": {
           "tr": "LPG buharlaştırıcılarının kapları ve bağlantı ağızları",
-          "en": "Close view of LPG vaporiser vessels and ports"
+          "en": "Hot water inlet and outlet ports on an LPG vaporiser"
         },
         "label": {
           "en": "Vessel and port detail",
           "tr": "Kap ve bağlantı ağzı detayı"
         },
-        "illustrative": true,
+        "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1536,
           "height": 1024
@@ -2595,15 +2595,15 @@
         "src": "/images/products/lpg/lpg-vaporiser-gallery-level-indicator.webp",
         "alt": {
           "tr": "Mavi LPG buharlaştırıcısı üzerindeki seviye göstergesi",
-          "en": "Level indicator on a blue LPG vaporiser vessel"
+          "en": "Level indicator on the side of an LPG vaporiser"
         },
         "label": {
           "en": "Level indicator detail",
           "tr": "Seviye göstergesi detayı"
         },
-        "illustrative": true,
+        "illustrative": false,
         "placeholder": false,
-        "rightsStatus": "pending",
+        "rightsStatus": "approved",
         "dimensions": {
           "width": 1536,
           "height": 1024

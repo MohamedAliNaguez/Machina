@@ -17,7 +17,13 @@ test('all seven LPG source types have bilingual reference galleries and stay clo
       'lpg-vaporiser',
     ].sort(),
   );
-  const ownPhotos = ['lpg-semi-trailer', 'lpg-bobtail', 'lpg-domestic-tank'];
+  const ownPhotos = [
+    'lpg-semi-trailer',
+    'lpg-bobtail',
+    'lpg-domestic-tank',
+    'lpg-bulk-storage-tank',
+    'lpg-vaporiser',
+  ];
   assert.ok(products.every((product) => product.images.length > 0));
   for (const product of products) {
     assert.equal(product.sample, true);

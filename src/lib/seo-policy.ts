@@ -19,7 +19,13 @@ export function isSupplierProductCandidate(id: string): boolean {
 }
 
 /** LPG equipment from the owner's own company, with real photographs of it. */
-const ownProductCandidates = ['lpg-semi-trailer', 'lpg-bobtail', 'lpg-domestic-tank'];
+const ownProductCandidates = [
+  'lpg-semi-trailer',
+  'lpg-bobtail',
+  'lpg-domestic-tank',
+  'lpg-bulk-storage-tank',
+  'lpg-vaporiser',
+];
 
 /** Products the owner can approve one by one for English search within the brand release. */
 export function isProductSearchCandidate(id: string): boolean {

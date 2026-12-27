@@ -85,6 +85,7 @@ export const productSearchCopy: Partial<Record<string, SearchCopy>> = {
       'Review an LPG cylinder filling skid that fills to a target net weight. Specify the cylinder range, valve types, weighing system and required cylinders per hour.',
   },
   'lpg-bulk-storage-tank': {
+    title: 'Bulk LPG Storage Tanks, 10–200 m³',
     description:
       'Compare 10–200 m³ bulk LPG storage tank options, including above-ground and buried configurations. Review vessel orientation, usable inventory and connections.',
   },

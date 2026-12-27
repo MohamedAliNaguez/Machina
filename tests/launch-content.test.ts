@@ -97,11 +97,17 @@ test('English supplier search requires exact-model, owner, technical and photo a
     false,
   );
 });
-test('the three LPG products open to search only with their own approval and a real photograph', () => {
+test('the five LPG products open to search only with their own approval and a real photograph', () => {
   const content = structuredClone(repositoryContent);
   content.settings.searchReleaseMode = 'brand-only';
-  const own = ['lpg-bobtail', 'lpg-domestic-tank', 'lpg-semi-trailer'];
-  const others = ['lpg-bulk-storage-tank', 'lpg-vaporiser'];
+  const own = [
+    'lpg-bobtail',
+    'lpg-bulk-storage-tank',
+    'lpg-domestic-tank',
+    'lpg-semi-trailer',
+    'lpg-vaporiser',
+  ];
+  const others = ['lpg-dispenser-skid-system', 'lpg-scale-skid-system'];
   const ready = () =>
     searchReleasePages(content)
       .filter((page) => page.kind === 'product' && !page.issues.length)
