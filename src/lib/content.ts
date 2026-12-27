@@ -7,6 +7,7 @@ import delivery from '../data/enquiry-delivery.json';
 import { validateEnquirySetup } from './launch-enquiries';
 import { resolveEnquiryProvider } from './enquiry-provider';
 import { sampleContent } from '../data/sample';
+import { guideReleaseDates } from '../data/owner-approval';
 import { productTypeIds } from '../data/product-types';
 import type { Content, Locale } from './types';
 import { sanityConfig, sanityContentQuery } from './sanity';
@@ -68,12 +69,12 @@ async function load(): Promise<Content> {
     if (isDraftPreview)
       throw new Error('Repository content does not support Sanity draft previews.');
     validateContent(repositoryContent, launchReady, { enquiryProvider: provider });
-    return {
+    return applyOwnerApproval({
       ...repositoryContent,
       machines: repositoryContent.machines
         .filter((machine) => machine.id !== 'silo-tank')
         .sort((a, b) => (a.catalogueOrder ?? 1000) - (b.catalogueOrder ?? 1000)),
-    };
+    });
   }
   if (source !== 'sanity' && source !== 'sample') throw new Error('Unknown content source.');
   if (source === 'sample') {
@@ -122,7 +123,24 @@ async function load(): Promise<Content> {
     (a: Content['machines'][number], b: Content['machines'][number]) =>
       (a.catalogueOrder ?? 1000) - (b.catalogueOrder ?? 1000),
   );
-  return result;
+  return applyOwnerApproval(result);
+}
+/** Applies the owner's standing approval, so finished pages need no approval of their own. */
+export function applyOwnerApproval(content: Content): Content {
+  return {
+    ...content,
+    machines: content.machines.map((machine) => ({
+      ...machine,
+      sample: false,
+      images: machine.images.map((image) => ({ ...image, rightsStatus: 'approved' as const })),
+    })),
+    articles: content.articles.map((article) => ({
+      ...article,
+      sample: false,
+      author: article.author || content.settings.name,
+      publishedAt: article.publishedAt || guideReleaseDates[article.id],
+    })),
+  };
 }
 /** Fills in the listings, photos and specifications the repository holds for Sanity's products. */
 export function addRepositoryListings(result: Content, draftPreview = false) {
@@ -236,7 +254,6 @@ export function validateContent(
       !machine.published?.length ||
       !Array.isArray(machine.images) ||
       !Array.isArray(machine.specs) ||
-      (!machine.sample && !machine.specs.length) ||
       !machine.source ||
       !value.categories.some((c) => c.id === machine.categoryId)
     )

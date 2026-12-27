@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { repositoryContent } from '../src/data/repository';
-import { addRepositoryListings, validateContent } from '../src/lib/content';
+import { addRepositoryListings, applyOwnerApproval, validateContent } from '../src/lib/content';
 import { validateEnquirySetup } from '../src/lib/launch-enquiries';
 import { sanityConfig, sanityContentQuery } from '../src/lib/sanity';
 import { searchReleasePages } from '../src/lib/seo';
@@ -35,11 +35,10 @@ else {
   addRepositoryListings(content);
 }
 validateContent(content, false);
+content = applyOwnerApproval(content);
 const pages = searchReleasePages(content);
 const eligible = pages.filter((p) => !p.issues.length);
-log(
-  `Search readiness: ${eligible.length}/${pages.length} editorial pages eligible by content. Catalogue filters stay excluded.`,
-);
+log(`Search readiness: ${eligible.length}/${pages.length} editorial pages eligible by content.`);
 for (const page of pages)
   log(
     `${page.issues.length ? 'PENDING' : 'READY'} ${page.path}${page.issues.length ? ': ' + page.issues.join('; ') : ''}`,

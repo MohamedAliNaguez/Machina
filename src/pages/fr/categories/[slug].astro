@@ -1,17 +1,16 @@
 ---
 import CategoryLanding from '../../../components/CategoryLanding.astro';
 import { frenchFamilies } from '../../../data/french-catalogue';
-import { getContent, launchReady } from '../../../lib/content';
-import { frenchCatalogueAvailable } from '../../../lib/french-release';
+import { getContent } from '../../../lib/content';
 
 export async function getStaticPaths() {
-  const content = await getContent();
-  if (!frenchCatalogueAvailable(content, launchReady)) return [];
-  return content.categories
-    .filter((category) => (category.published ?? ['en', 'tr']).includes('en'))
-    .filter((category) => frenchFamilies[category.id])
+  const { categories } = await getContent();
+  return categories
+    .filter(
+      (category) => (category.published ?? ['en']).includes('en') && frenchFamilies[category.id],
+    )
     .map((category) => ({
-      params: { slug: frenchFamilies[category.id].slug },
+      params: { slug: frenchFamilies[category.id]!.slug },
       props: { category },
     }));
 }

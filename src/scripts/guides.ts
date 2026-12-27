@@ -19,7 +19,7 @@ export function initGuideFilters() {
     );
     const counter = root.querySelector('[data-guide-count]');
     if (counter)
-      counter.textContent = `${count} ${document.documentElement.lang === 'tr' ? 'rehber' : count === 1 ? 'guide' : 'guides'}`;
+      counter.textContent = `${count} ${document.documentElement.lang === 'tr' ? 'rehber' : count === 1 || (count === 0 && document.documentElement.lang === 'fr') ? 'guide' : 'guides'}`;
     const empty = root.querySelector<HTMLElement>('[data-guide-empty]');
     if (empty) empty.hidden = count > 0;
   };

@@ -1,6 +1,6 @@
 /**
- * French versions of the three unloading guide figures, made from the English SVG files that
- * draw-unloading-figures.py writes. Run again after changing those. Needs a Chromium browser:
+ * French versions of the guide figures, made from the English SVG files that
+ * draw-unloading-figures.py and draw-silo-figures.py write. Run again after changing those. Needs a Chromium browser:
  * set PLAYWRIGHT_CHROMIUM_EXECUTABLE to use an installed one.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -12,7 +12,7 @@ const folder = fileURLToPath(new URL('../public/images/guides/', import.meta.url
 const series = (number) => ({
   [`TECHNICSAN  /  ENGINEERING SERIES  /  FIGURE ${number}`]: `TECHNICSAN  /  DOSSIER TECHNIQUE  /  FIGURE ${number}`,
 });
-// A label is either its French text, or the text with a new centre for lines that English placed by width.
+// A label is its French text, or [text, x, anchor] for lines that English placed by width (anchor: middle by default).
 const figures = [
   {
     english: 'pneumatic-unloading-system',
@@ -85,10 +85,74 @@ const figures = [
         'Scénario d’exemple · Le temps libéré ne devient pas automatiquement une économie de trésorerie.',
     },
   },
+  {
+    english: 'silo-usable-inventory',
+    french: 'stock-utile-silo-ciment',
+    labels: {
+      ...series('01'),
+      'Nominal volume is not usable inventory': 'Le volume nominal n’est pas le stock utile',
+      'Scenario: 80 m³ × 1.20 t/m³ · 90% assumed fill · 4 t unavailable allowance':
+        'Scénario : 80 m³ × 1,20 t/m³ · remplissage supposé de 90 % · 4 t indisponibles',
+      'Calculated material mass (tonnes)': 'Masse de produit calculée (tonnes)',
+      'Full geometric': ['Volume', 234, 'end'],
+      'volume basis': ['géométrique total', 234, 'end'],
+      'At assumed': ['Au remplissage', 234, 'end'],
+      'filling fraction': ['supposé', 234, 'end'],
+      'Estimated usable': ['Stock utile', 234, 'end'],
+      inventory: ['estimé', 234, 'end'],
+      '96 × 0.90 = 86.4 t': '96 × 0,90 = 86,4 t',
+      '86.4 − 4 = 82.4 t usable': '86,4 − 4 = 82,4 t utiles',
+      'Illustrative volume calculation · 90% is not a universal safe filling recommendation':
+        'Exemple de calcul · Le taux de 90 % n’est pas une recommandation générale de sécurité',
+      'Approved fill level, permissible stored mass and structural limits require separate verification.':
+        'Vérifiez séparément le niveau approuvé, la masse stockée admissible et les limites de structure.',
+    },
+  },
+  {
+    english: 'silo-demand-delivery',
+    french: 'stock-cible-livraison-silo',
+    labels: {
+      ...series('02'),
+      'Plan for demand and the delivery': 'Prévoir la consommation et la livraison',
+      'Conservative scenario: a complete tanker arrives at the reorder point':
+        'Scénario prudent : une citerne complète arrive au seuil de commande',
+      'Working inventory target (tonnes)': 'Stock cible (tonnes)',
+      Reserve: ['Réserve', 138.24],
+      'Lead-time demand': ['Besoin avant livraison', 358.56],
+      'Full delivery': ['Livraison complète', 633.96],
+      'Reorder point': 'Seuil de commande',
+      'Working inventory': '',
+      target: 'Stock cible, livraison comprise',
+      'Nominal volume': '',
+      required: 'Volume nominal nécessaire',
+      '32 t/day · 1-day lead time · 0.5-day reserve · 28 t delivery':
+        '32 t/jour · délai de 1 jour · réserve de 0,5 jour · livraison de 28 t',
+      'Nominal volume = (76 t target + 4 t unavailable) ÷ (1.20 t/m³ × 0.90)':
+        'Volume nominal = (76 t de stock cible + 4 t indisponibles) ÷ (1,20 t/m³ × 0,90)',
+      'Illustrative planning only · Verify actual receiving capacity before every delivery.':
+        'Exemple de calcul uniquement · Vérifiez la place réellement disponible avant chaque livraison.',
+    },
+  },
+  {
+    english: 'silo-density-sensitivity',
+    french: 'densite-ciment-capacite-silo',
+    labels: {
+      ...series('03'),
+      'Bulk density changes the inventory': 'La densité apparente modifie le stock',
+      'Scenario: 80 m³ nominal volume · 90% assumed fill · 4 t unavailable allowance':
+        'Scénario : volume nominal de 80 m³ · remplissage supposé de 90 % · 4 t indisponibles',
+      'Hypothetical bulk density (t/m³)': 'Densité apparente hypothétique (t/m³)',
+      'Estimated usable inventory (tonnes)': 'Stock utile estimé (tonnes)',
+      'Usable inventory = nominal volume × bulk density × assumed fill fraction − unavailable allowance':
+        'Stock utile = volume nominal × densité apparente × remplissage supposé − produit indisponible',
+      'Hypothetical densities · Volume needs and structural loading must both be assessed.':
+        'Densités hypothétiques · Étudiez à la fois le volume nécessaire et les charges sur la structure.',
+    },
+  },
 ];
 /** Text that reads the same in French. */
-const unchanged = /^(?:\d+|\d+ (?:t\/h|min|h))$/;
-const nonBreaking = (text) => text.replace(/(?<=\d) (?=\d{3})| (?=[:÷×])/g, '\u00a0');
+const unchanged = /^\d+(?:\.\d+)?(?: (?:t\/h|min|h|t|m³))?$/;
+const nonBreaking = (text) => text.replace(/(?<=\d) (?=\d{3}|%)| (?=[:÷×])/g, '\u00a0');
 
 await mkdir(`${folder}fr`, { recursive: true });
 const browser = await chromium.launch({
@@ -106,15 +170,16 @@ for (const { english, french, labels } of figures) {
       const text = escaped.replaceAll('&amp;', '&').trim();
       const label = labels[text];
       if (label === undefined) {
-        if (unchanged.test(text)) return match;
+        if (unchanged.test(text))
+          return match.replace(`>${escaped}<`, `>${escaped.replace('.', ',')}<`);
         throw new Error(`${english}: add the French label for "${text}"`);
       }
       unused.delete(text);
-      const [value, centre] = Array.isArray(label) ? label : [label];
+      const [value, centre, anchor = 'middle'] = Array.isArray(label) ? label : [label];
       if (centre === undefined) return `<text ${attributes}>${nonBreaking(value)}</text>`;
       const y = attributes.match(/(?:translate\([\d.]+ | y=")([\d.]+)/)[1];
       const style = attributes.match(/style="([^"]*)"/)[1].replace(/; text-anchor: \w+/, '');
-      return `<text style="${style}; text-anchor: middle" x="${centre}" y="${y}">${nonBreaking(value)}</text>`;
+      return `<text style="${style}; text-anchor: ${anchor}" x="${centre}" y="${y}">${nonBreaking(value)}</text>`;
     })
     .replaceAll("'DejaVu Sans'", "'DejaVu Sans', Verdana, sans-serif")
     .replace(/[ \t]+$/gm, '');

@@ -103,24 +103,32 @@ test('a guide without a French title shows its family and still reaches sales', 
   });
 });
 
-test('removing a product keeps keyboard focus in the French form', async ({ page }) => {
-  await page.goto('/fr/contact/?product=v-type-silobas');
-  await page.getByRole('button', { name: 'Retirer le produit' }).focus();
-  await page.keyboard.press('Enter');
-  await expect(page.locator('[data-machine-context]')).toBeHidden();
-  await expect(page.locator('[data-enquiry-heading]')).toBeFocused();
-  await expect(page).not.toHaveURL(/product=/);
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Nom *')).toBeFocused();
-
-  await page.goto('/en/contact/?product=v-type-silobas');
-  await page.getByRole('button', { name: 'Remove product', exact: true }).press('Enter');
-  await expect(page.getByLabel('Product of interest')).toBeFocused();
+test('removing a product keeps keyboard focus in the form', async ({ page }) => {
+  for (const [path, button, chooser] of [
+    ['/fr/contact/', 'Retirer le produit', 'Produit recherché'],
+    ['/en/contact/', 'Remove product', 'Product of interest'],
+  ]) {
+    await page.goto(`${path}?product=v-type-silobas`);
+    await page.getByRole('button', { name: button, exact: true }).press('Enter');
+    await expect(page.locator('[data-machine-context]')).toBeHidden();
+    await expect(page).not.toHaveURL(/product=/);
+    await expect(page.getByLabel(chooser)).toBeFocused();
+  }
 });
 
-test('the language link pairs every family page and the products list', async ({ page }) => {
+test('the language link pairs every kind of page', async ({ page }) => {
   for (const [english, french] of [
+    ['/en/', '/fr/'],
     ['/en/products/', '/fr/produits/'],
+    ['/en/guides/', '/fr/guides/'],
+    ['/en/about/', '/fr/a-propos/'],
+    ['/en/privacy/', '/fr/confidentialite/'],
+    ['/en/products/w-type-silobas/', '/fr/produits/citerne-a-ciment-type-w/'],
+    ['/en/guides/cement-bulker-quotation-checklist/', '/fr/guides/acheter-citerne-a-ciment-devis/'],
+    [
+      '/en/guides/cement-silo-capacity-selection-guide/',
+      '/fr/guides/capacite-silo-a-ciment-calcul/',
+    ],
     ...families.map(([id, , slug]) => [`/en/categories/${id}/`, `/fr/categories/${slug}/`]),
   ]) {
     await page.goto(english);
@@ -128,24 +136,69 @@ test('the language link pairs every family page and the products list', async ({
     await expect(page).toHaveURL(new RegExp(`${french}$`));
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
     await page.getByRole('link', { name: /English/ }).click();
     await expect(page).toHaveURL(new RegExp(`${english}$`));
   }
 });
 
-test('French family pages lead to English product pages and a French enquiry', async ({ page }) => {
+test('a French visitor can go from Home to an enquiry without leaving French', async ({ page }) => {
   await page.goto('/fr/categories/citernes-a-ciment/');
   const card = page.locator('[data-id="v-type-silobas"]');
-  await expect(card.getByRole('link', { name: 'Voir le produit (en anglais)' })).toHaveAttribute(
-    'href',
-    '/en/products/v-type-silobas/',
+  await expect(card.locator('a[hreflang="en"]')).toHaveCount(0);
+  await card.getByRole('link', { name: 'Voir le produit' }).click();
+  await expect(page).toHaveURL(/\/fr\/produits\/citerne-a-ciment-type-v\/$/);
+  await page.getByRole('link', { name: 'Demander un devis', exact: true }).last().click();
+  await expect(page).toHaveURL(/\/fr\/contact\/\?product=v-type-silobas/);
+  await expect(page.locator('[data-machine-context]')).toContainText('Citerne à ciment type V');
+  // Only the switch back to English may lead to an English page.
+  for (const path of ['/fr/', '/fr/produits/citerne-a-ciment-type-v/', '/fr/a-propos/']) {
+    await page.goto(path);
+    expect(
+      await page
+        .locator('a[href^="/en/"]:not(.languages a)')
+        .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+      path,
+    ).toEqual([]);
+  }
+});
+
+test('the French product gallery and page controls speak French', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/fr/produits/citerne-a-ciment-type-v/');
+  await page.getByRole('button', { name: 'Vue de profil', exact: true }).click();
+  await page.getByRole('link', { name: /Agrandir l’image$/ }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('[data-gallery-count]')).toHaveText('2 / 14');
+  await dialog.getByRole('button', { name: 'Agrandir', exact: true }).click();
+  await expect(dialog).toHaveAttribute('data-zoomed', 'true');
+  await dialog.getByRole('button', { name: 'Suivant', exact: true }).click();
+  await expect(dialog.locator('[data-gallery-count]')).toHaveText('3 / 14');
+  await dialog.getByRole('button', { name: 'Fermer', exact: true }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test('the French silo calculator and quotation tools answer in French', async ({ page }) => {
+  await page.goto('/fr/guides/capacite-silo-a-ciment-calcul/');
+  await expect(page.locator('.guide-prose figure img')).toHaveCount(3);
+  for (const figure of await page.locator('.guide-prose figure img').all())
+    await expect(figure).toHaveAttribute('src', /^\/images\/guides\/fr\//);
+  const planner = page.locator('[data-silo-planner]');
+  await planner.locator('[data-silo-example]').click();
+  await expect(planner.locator('[data-silo-result] strong')).toHaveText(/^74,1\sm³$/);
+  await expect(planner.locator('[data-silo-result]')).toContainText('jours de production');
+
+  await page.route('https://formspree.io/**', (route) => route.abort());
+  await page.goto('/fr/guides/acheter-citerne-a-ciment-devis/');
+  const payload = page.locator('[data-buyer-tool="payload"]');
+  await payload.locator('[data-example]').click();
+  await expect(payload.locator('[data-result] strong')).toHaveText(/^25,5\st$/);
+  const rfq = page.locator('[data-buyer-tool="rfq"]');
+  await rfq.locator('[data-rfq-field="destination"]').fill('Maroc');
+  await rfq.locator('[data-use-brief]').click();
+  await expect(rfq.locator('textarea[name="message"]')).toHaveValue(
+    /Pays \/ lieu de livraison.*Maroc/,
   );
-  await expect(card.locator('a').first()).toHaveAttribute('hreflang', 'en');
-  await page.getByRole('link', { name: 'Comparer les compresseurs' }).click();
-  await expect(page).toHaveURL(/\/fr\/categories\/compresseurs-citerne-ciment\/$/);
-  await page.locator('.family-questions').getByRole('link', { name: 'Demander un devis' }).click();
-  await expect(page).toHaveURL(/\/fr\/contact\/\?family=compressors#sales-enquiry$/);
+  await expect(rfq.locator('form')).toHaveAttribute('data-locale', 'fr');
 });
 
 test('French product search matches buyer terms and grouped numbers', async ({ page }) => {
@@ -170,8 +223,18 @@ test('French product search matches buyer terms and grouped numbers', async ({ p
   await expect(count).toHaveText('7 résultats');
 });
 
-test('French family pages and products list fit narrow and wide screens', async ({ page }) => {
-  for (const path of ['produits', ...families.map(([, , slug]) => `categories/${slug}`)]) {
+test('French pages fit narrow and wide screens', async ({ page }) => {
+  for (const path of [
+    'produits',
+    'guides',
+    'a-propos',
+    'confidentialite',
+    'produits/citerne-a-ciment-type-w',
+    'produits/camion-malaxeur-beton-voie-humide',
+    'guides/capacite-silo-a-ciment-calcul',
+    'guides/acheter-citerne-a-ciment-devis',
+    ...families.map(([, , slug]) => `categories/${slug}`),
+  ]) {
     await page.goto(`/fr/${path}/`);
     for (const width of [320, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });

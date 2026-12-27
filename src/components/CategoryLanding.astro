@@ -6,8 +6,8 @@ import '../styles/catalogue-showroom.css';
 import MachineCard from './MachineCard.astro';
 import ProductImagePreload from './ProductImagePreload.astro';
 import { catalogueCardImageSizes } from '../lib/image-delivery';
-import { getContent, launchReady } from '../lib/content';
-import { localizedGuideLink } from '../lib/french-release';
+import { getContent } from '../lib/content';
+import { frenchGuideLinks } from '../data/french-copy';
 import { cataloguePhotoDescription } from '../lib/catalogue-copy';
 import { l, labels, url } from '../lib/i18n';
 import { familyName, familyUrl, productName, recordLocale } from '../lib/localized-catalogue';
@@ -42,7 +42,8 @@ const questions =
   [];
 const requirements = french?.requirements ?? category.requirements?.[record];
 const evidence = french ? undefined : editorial?.evidence?.[record];
-const guideLink = (guide: Article) => localizedGuideLink(content, guide, locale, launchReady);
+const guideUrl = (guide: Article) => url(locale, 'guides', guide.slug[record]);
+const frenchGuideLink = (guide: Article) => frenchGuideLinks[guide.id] ?? guide.title.en;
 const isSilos = category.id === 'silos';
 const isLpg = category.id === 'lpg-catalog';
 const showBulkerComparison = locale !== 'tr' && category.id === 'cement-bulker';
@@ -175,7 +176,7 @@ const selectionGuides = selection
     locale={locale}
     items={[{ name: labels(locale).machines, href: url(locale, 'machines') }, { name }]}
     title={isSilos ? l(locale, 'Çimento siloları', 'Cement silos', heading) : heading}
-    tagline={locale === 'en' ? categoryTaglines[category.id] : undefined}
+    tagline={locale === 'tr' ? undefined : categoryTaglines[category.id]}
     description={introduction}
   >
     {showBulkerComparison && (
@@ -252,16 +253,12 @@ const selectionGuides = selection
           </ul>
         </details>
         {sizingGuide && (
-          <a
-            class="text-link silo-sizing-link"
-            href={guideLink(sizingGuide).href}
-            hreflang={guideLink(sizingGuide).hreflang}
-          >
+          <a class="text-link silo-sizing-link" href={guideUrl(sizingGuide)}>
             {l(
               locale,
               'Kapasite seçim rehberi',
               'Cement silo capacity selection guide',
-              guideLink(sizingGuide).french,
+              frenchGuideLink(sizingGuide),
             )}
           </a>
         )}
@@ -361,18 +358,14 @@ const selectionGuides = selection
           )}
           {selectionGuides.map((guide) => (
             <p>
-              <a
-                class="text-link"
-                href={guideLink(guide).href}
-                hreflang={guideLink(guide).hreflang}
-              >
+              <a class="text-link" href={guideUrl(guide)}>
                 {l(
                   locale,
                   '',
                   guide.id === 'guide-cement-bulker-unloading'
                     ? 'Guide to cement bulker unloading and compressor selection'
                     : 'Cement bulker quotation checklist',
-                  guideLink(guide).french,
+                  frenchGuideLink(guide),
                 )}
               </a>
             </p>
@@ -432,8 +425,8 @@ const selectionGuides = selection
         .filter((g) => g !== sizingGuide && !selectionGuides.includes(g))
         .map((g) => (
           <p>
-            <a class="text-link" href={guideLink(g).href} hreflang={guideLink(g).hreflang}>
-              {locale === 'fr' ? guideLink(g).french : g.title[locale]}
+            <a class="text-link" href={guideUrl(g)}>
+              {locale === 'fr' ? frenchGuideLink(g) : g.title[locale]}
             </a>
           </p>
         ))}

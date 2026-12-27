@@ -11,9 +11,9 @@ export interface HistoryMilestone {
   branch: string;
 }
 
-// Owner-supplied chronology: illustration approval does not verify historical claims.
+// Owner-supplied chronology, approved for publication by the owner on 27 December 2026.
 export const companyHistory = {
-  approved: false,
+  approved: true,
   milestones: [
     {
       id: 'foundation',

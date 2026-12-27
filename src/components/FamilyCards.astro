@@ -1,11 +1,10 @@
 ---
 import ProductVisual from './ProductVisual.astro';
 import FamilyIllustration from './FamilyIllustration.astro';
-import { getContent, launchReady } from '../lib/content';
+import { getContent } from '../lib/content';
 import { l } from '../lib/i18n';
 import type { EnquiryLocale } from '../lib/types';
 import { fuelCategoryId } from '../data/fuel-products';
-import { frenchCatalogueAvailable } from '../lib/french-release';
 import { familyName, familyUrl, recordLocale } from '../lib/localized-catalogue';
 interface Props {
   locale: EnquiryLocale;
@@ -14,8 +13,6 @@ const { locale } = Astro.props;
 const record = recordLocale(locale);
 const content = await getContent();
 const { categories: allCategories, machines } = content;
-// Until the French family pages are approved, French cards open the English ones and say so.
-const opensEnglish = locale === 'fr' && !frenchCatalogueAvailable(content, launchReady);
 const familyOrder = new Map([
   ['cement-bulker', 0],
   ['compressors', 1],
@@ -69,9 +66,8 @@ const familyImageSizes =
     <a
       class:list={['pressure-family', { 'pressure-family-text-only': textOnly }]}
       data-family={category.id}
-      href={familyUrl(category, opensEnglish ? 'en' : locale)}
-      hreflang={opensEnglish ? 'en' : undefined}
-      aria-labelledby={textOnly || opensEnglish ? undefined : `home-family-${category.id}`}
+      href={familyUrl(category, locale)}
+      aria-labelledby={textOnly ? undefined : `home-family-${category.id}`}
     >
       {!textOnly && (
         <div class:list={['home-family-visual', { 'home-family-visual-drawing': !imageSrc }]}>
@@ -91,10 +87,9 @@ const familyImageSizes =
       )}
       <div class="home-family-title">
         <h3 id={`home-family-${category.id}`}>{familyName(category, locale)}</h3>
-        {opensEnglish && <span class="sr-only">(en anglais)</span>}
         <span aria-hidden="true">→</span>
       </div>
-      {textOnly && locale !== 'fr' && (
+      {textOnly && (
         <p class="home-family-description">
           {l(
             locale,

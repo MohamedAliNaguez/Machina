@@ -59,8 +59,9 @@ export function initCatalogue() {
     const current = root!.querySelector('[data-filter-current]');
     if (current)
       current.textContent = categories.length
-        ? `${categories.length} ${tr ? 'ürün grubu seçildi' : 'product types selected'}`
-        : root!.dataset.fixedCategoryName || (tr ? 'Tüm ürünler' : 'All products');
+        ? `${categories.length} ${tr ? 'ürün grubu seçildi' : fr ? (categories.length > 1 ? 'familles sélectionnées' : 'famille sélectionnée') : 'product types selected'}`
+        : root!.dataset.fixedCategoryName ||
+          (tr ? 'Tüm ürünler' : fr ? 'Tous les produits' : 'All products');
     root!.querySelector<HTMLButtonElement>('.filter-reset')!.hidden = !query && !categories.length;
     clear.hidden = !search.value;
     if (persist) {

@@ -1,11 +1,5 @@
 import { frenchFamilyNames } from './french-copy';
 
-/**
- * The owner approved the French products list and family pages on 27 December 2026. Setting this to
- * false keeps them in local previews only: release builds leave them out and link to English.
- */
-export const frenchCatalogueApproved: boolean = true;
-
 export interface FrenchFamily {
   slug: string;
   name: string;
@@ -28,7 +22,7 @@ export const frenchSpacing = (text: string) =>
     .replace(/« /g, '«\u00a0')
     .replace(/(?<=\d) (?=\d{3}(?!\d))/g, '\u202f')
     .replace(
-      /(?<=\d) (?=(?:t|m³|kW|kg|tonnes|min|minutes|h|heures|mois|bar|MPa|kPa|psi|€)(?![\p{L}\d]))/gu,
+      /(?<=\d) (?=(?:t|m³|m²|mm|cm|m|kW|kWh|kg|km|L|tonnes|min|minutes|h|heures|mois|bar|MPa|kPa|psi|€|ch|jours|ans|essieux|trémies)(?![\p{L}\d]))/gu,
       '\u00a0',
     );
 

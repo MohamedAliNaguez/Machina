@@ -37,7 +37,10 @@ test('fuel equipment shows its galleries and carries the product into the quote 
 test('English product routes and the six catalogue filters work', async ({ page }) => {
   await page.goto('/en/products/bnb-72-e/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('.languages a')).toHaveCount(0);
+  await expect(page.locator('.languages a')).toHaveAttribute(
+    'href',
+    '/fr/produits/compresseur-electrique-bnb-72-e/',
+  );
   await page.goto('/en/products/?category=cement-bulker,lpg-catalog');
   await expect(page.locator('[data-machine-card]:visible')).toHaveCount(
     await page

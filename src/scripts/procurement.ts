@@ -120,26 +120,38 @@ export function initProcurementTools() {
           if (!value) {
             result.textContent = tr
               ? 'Katar sınırı, çekici ve römork çalışma darası toplamından büyük olmalıdır.'
-              : 'The combination limit must exceed the combined tractor and trailer operating tare.';
+              : fr
+                ? 'La limite de poids de l’ensemble doit dépasser les tares cumulées du tracteur et de la semi-remorque.'
+                : 'The combination limit must exceed the combined tractor and trailer operating tare.';
             return;
           }
           result.replaceChildren();
           const label = document.createElement('span');
-          label.textContent = tr ? 'Ön değerlendirme tavanı' : 'Screening ceiling';
+          label.textContent = tr
+            ? 'Ön değerlendirme tavanı'
+            : fr
+              ? 'Charge maximale estimée'
+              : 'Screening ceiling';
           const total = document.createElement('strong');
           total.textContent = number.format(value.ceiling) + ' t';
           const details = document.createElement('p');
           details.textContent =
-            (tr ? 'Hacme göre: ' : 'By volume: ') +
+            (tr ? 'Hacme göre: ' : fr ? 'Selon le volume\u00a0: ' : 'By volume: ') +
             number.format(value.volumeMass) +
             ' t · ' +
-            (tr ? 'Brüt ağırlığa göre: ' : 'By gross weight: ') +
+            (tr
+              ? 'Brüt ağırlığa göre: '
+              : fr
+                ? 'Selon le poids total\u00a0: '
+                : 'By gross weight: ') +
             number.format(value.weightMass) +
             ' t';
           const limit = document.createElement('p');
           limit.textContent = tr
             ? 'Küçük tahmin gösterilir. Aks ve diğer sınırlar sonucu daha da düşürebilir.'
-            : 'The smaller estimate is shown. Axle and other limits may reduce it further.';
+            : fr
+              ? 'Le résultat retient la plus faible des deux estimations. Les charges à l’essieu et d’autres limites peuvent encore la réduire.'
+              : 'The smaller estimate is shown. Axle and other limits may reduce it further.';
           result.append(label, total, details, limit);
         } else {
           const minutes = estimateUnloading(values.payload, values.rate, values.handling);
@@ -211,13 +223,17 @@ export function initProcurementTools() {
           .map((option) => {
             const group = selects.filter((s) => s.dataset.coverage === option);
             return (
-              (tr ? 'Seçenek ' : 'Option ') +
+              (tr ? 'Seçenek ' : fr ? 'Offre ' : 'Option ') +
               option +
               ': ' +
               group.filter((s) => s.value === 'confirmed').length +
               '/' +
               group.length +
-              (tr ? ' kapsam kalemi açıkça dahil.' : ' scope items explicitly included.')
+              (tr
+                ? ' kapsam kalemi açıkça dahil.'
+                : fr
+                  ? ' éléments explicitement inclus.'
+                  : ' scope items explicitly included.')
             );
           })
           .join(' ');
@@ -238,14 +254,18 @@ export function initProcurementTools() {
           [
             tr
               ? 'TEKLİF KAPSAMI — SEÇENEK A | SEÇENEK B'
-              : 'QUOTATION COVERAGE — OPTION A | OPTION B',
+              : fr
+                ? 'CONTENU DES DEVIS — OFFRE A | OFFRE B'
+                : 'QUOTATION COVERAGE — OPTION A | OPTION B',
             ...rows,
             describe(),
             tr
               ? 'Kalite veya uygunluk puanı değildir.'
-              : 'This is not a quality or compliance score.',
+              : fr
+                ? 'Ce résultat ne note ni la qualité ni la conformité.'
+                : 'This is not a quality or compliance score.',
           ].join('\n'),
-          'technicsan-quotation-worksheet.txt',
+          fr ? 'technicsan-comparaison-devis.txt' : 'technicsan-quotation-worksheet.txt',
         );
       });
     }
@@ -253,13 +273,21 @@ export function initProcurementTools() {
       const inputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-rfq-field]'));
       const preview = root.querySelector<HTMLElement>('[data-rfq-preview]')!;
       const brief = () =>
-        buildRfq(Object.fromEntries(inputs.map((i) => [i.dataset.rfqField!, i.value])), tr);
+        buildRfq(
+          Object.fromEntries(inputs.map((i) => [i.dataset.rfqField!, i.value])),
+          tr ? 'tr' : fr ? 'fr' : 'en',
+        );
       const update = () => (preview.textContent = brief());
       inputs.forEach((i) => i.addEventListener('input', update));
       update();
       root
         .querySelector('[data-download-rfq]')
-        ?.addEventListener('click', () => download(brief(), 'technicsan-cement-bulker-rfq.txt'));
+        ?.addEventListener('click', () =>
+          download(
+            brief(),
+            fr ? 'technicsan-demande-devis-citerne-ciment.txt' : 'technicsan-cement-bulker-rfq.txt',
+          ),
+        );
       root.querySelector('[data-use-brief]')?.addEventListener('click', () => {
         const message = root.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
         if (!message) return;
@@ -267,7 +295,9 @@ export function initProcurementTools() {
         if (message.value.trim() && message.value !== message.dataset.generatedBrief) {
           root.querySelector<HTMLElement>('[data-rfq-status]')!.textContent = tr
             ? 'Satış mesajınızda değişiklik var. Özeti indirip mesajla birleştirin veya mesaj alanını temizleyerek yeniden aktarın.'
-            : 'Your sales message has edits. Download the brief and combine it with your message, or clear the message before transferring again.';
+            : fr
+              ? 'Votre message a été modifié. Téléchargez le récapitulatif et ajoutez-le à votre message, ou videz le message avant de le transférer à nouveau.'
+              : 'Your sales message has edits. Download the brief and combine it with your message, or clear the message before transferring again.';
           message.focus();
           return;
         }
@@ -276,7 +306,9 @@ export function initProcurementTools() {
         message.dispatchEvent(new Event('input', { bubbles: true }));
         root.querySelector<HTMLElement>('[data-rfq-status]')!.textContent = tr
           ? 'Özet mesaja aktarıldı. İletişim bilgilerinizi tamamlayın ve göndermeden önce inceleyin.'
-          : 'Brief added to the message. Complete your contact details and review before sending.';
+          : fr
+            ? 'Récapitulatif ajouté au message. Complétez vos coordonnées et relisez-le avant l’envoi.'
+            : 'Brief added to the message. Complete your contact details and review before sending.';
         message.scrollIntoView({
           behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
           block: 'center',

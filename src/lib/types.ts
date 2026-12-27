@@ -121,11 +121,6 @@ export interface Article extends SeoFields {
   published: Locale[];
 }
 export interface Settings {
-  frenchReleaseReviewed?: boolean;
-  /** Overrides the approval recorded in french-catalogue.ts, which applies when this is absent. */
-  frenchCatalogueApproved?: boolean;
-  /** Overrides the approval recorded in french-guides.ts, which applies when this is absent. */
-  frenchGuidesApproved?: boolean;
   searchReleaseMode?: 'brand-only' | 'company';
   featuredGuideId?: string;
   name: string;

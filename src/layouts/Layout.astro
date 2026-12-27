@@ -21,11 +21,13 @@ import '@fontsource/anton/latin-400.css';
 import '@fontsource/anton/latin-ext-400.css';
 import { getContent, launchReady, isDraftPreview } from '../lib/content';
 import { seoHeadState } from '../lib/seo-head';
-import { frenchCatalogueAvailable, frenchEnglishEquivalent } from '../lib/french-release';
+import { frenchLink, frenchRoutes, languageAlternate } from '../lib/french-routes';
+import { frenchHtml } from '../lib/french-html';
+import { frenchText, frenchValues } from '../lib/french-text';
 import { localeNames } from '../lib/site-locales';
 import SearchMeasurement from '../components/SearchMeasurement.astro';
 import headingFont from '@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2?url';
-import { labels, l, url, type Section } from '../lib/i18n';
+import { isFrenchPath, labels, l, url, type Section } from '../lib/i18n';
 import type { EnquiryLocale } from '../lib/types';
 interface Props {
   locale: EnquiryLocale;
@@ -41,24 +43,38 @@ interface Props {
   socialImageAlt?: string;
 }
 const {
-  locale,
-  title,
-  description,
+  locale: writtenIn,
   section,
-  breadcrumbs = [],
-  schema = [],
   noindex = false,
   appearance = 'steel',
   desktopIntroOnly = false,
   socialImage,
-  socialImageAlt,
 } = Astro.props;
+let { title, description, breadcrumbs = [], schema = [], socialImageAlt } = Astro.props;
 const content = await getContent();
+// French pages reuse the English components: their text, links and data are translated here.
+const locale: EnquiryLocale = isFrenchPath(Astro.url.pathname) ? 'fr' : writtenIn;
+let frenchBody: string | undefined;
+if (locale === 'fr') {
+  const link = frenchLink(frenchRoutes(content));
+  // Components with their own French text already use French number formats.
+  const options = { link, figures: writtenIn !== 'fr' };
+  const text = (english: string) => frenchText(english, options) ?? english;
+  frenchBody = frenchHtml(await Astro.slots.render('default'), options);
+  title = text(title);
+  description = text(description);
+  socialImageAlt = socialImageAlt && text(socialImageAlt);
+  breadcrumbs = breadcrumbs.map(({ name, href }) => ({
+    name: text(name),
+    href: href && link(href),
+  }));
+  schema = schema.map((item) => frenchValues(item, options));
+}
 const { settings, brands } = content;
 const copy = labels(locale);
 const origin = new URL(import.meta.env.PUBLIC_SITE_URL || 'http://localhost:4321');
 const canonical = new URL(Astro.url.pathname, origin).href;
-const alternate = frenchEnglishEquivalent(content, Astro.url.pathname, locale, launchReady);
+const alternate = languageAlternate(content, Astro.url.pathname);
 const alternateLocale = locale === 'fr' ? 'en' : 'fr';
 const {
   page,
@@ -85,18 +101,13 @@ const fullTitle =
 const socialImageUrl = new URL(withBase(socialImage || '/brand/technicsan-social.png'), origin)
   .href;
 const socialAlt = socialImage ? socialImageAlt || pageTitle : settings.name;
-const nav: ('machines' | 'brands' | 'guides' | 'about' | 'contact')[] =
-  locale === 'fr'
-    ? frenchCatalogueAvailable(content, launchReady)
-      ? ['machines', 'contact']
-      : ['contact']
-    : [
-        'machines',
-        ...(brands.some((b) => b.verified) ? ['brands' as const] : []),
-        'guides',
-        'about',
-        'contact',
-      ];
+const nav: ('machines' | 'brands' | 'guides' | 'about' | 'contact')[] = [
+  'machines',
+  ...(brands.some((b) => b.verified) ? ['brands' as const] : []),
+  'guides',
+  'about',
+  'contact',
+];
 const baseSchema = indexing
   ? [
       {
@@ -316,7 +327,7 @@ const crumbSchema = breadcrumbs.length
       </div>
     </header>
     <main id="main">
-      <slot />
+      {frenchBody === undefined ? <slot /> : <Fragment set:html={frenchBody} />}
     </main>
     <footer class="contact-reference">
       <div class="container">

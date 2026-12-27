@@ -132,8 +132,6 @@ for (const [file, html] of documents) {
   assert.match(robotsTags[0][1], /^(?:no)?index,follow$/, `Unexpected robots directive: ${file}`);
   const isIndexed = robotsTags[0][1] === 'index,follow';
   if (isIndexed) indexed.add(canonical);
-  if (/dist\/(en\/products|tr\/urunler)\/index.html$/.test(file))
-    assert.ok(!isIndexed, `Interactive catalogue must stay noindex: ${file}`);
   for (const script of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g))
     JSON.parse(script[1]);
   for (const [, reference] of html.matchAll(/(?:href|src)="(\/[^"#]*)"/g))

@@ -1,20 +1,21 @@
 import { frenchSpacing } from './french-catalogue';
+import type { FrenchPage } from './french-products';
 
-export interface FrenchGuide {
-  slug: string;
-  /** Search result title and description. */
-  title: string;
-  description: string;
-  /** Images with French labels, in the order the English figures appear. */
-  figures: string[];
-  /**
-   * Set this to the release date once the owner approves the French text. Without it the guide stays
-   * in local previews: release builds leave it out and link to the English guide.
-   */
-  publishedAt?: string;
+export interface FrenchGuide extends FrenchPage {
+  /** French figure for each English figure, by its repository path and its published Sanity path. */
+  figures: Record<string, string>;
 }
 
-/** French guide pages. Their headings are in french-copy.ts and their text in french-guides/. */
+/** Uploading a new English figure to Sanity changes its asset, and the French check then asks for a new one. */
+const figure = (english: string, asset: string, french: string) => {
+  const file = `/images/guides/fr/${french}.webp`;
+  return {
+    [`/images/guides/${english}.webp`]: file,
+    [`/images/orvo6y9t/production/${asset}-2400x1600.webp`]: file,
+  };
+};
+
+/** French guide pages. Their text is in french-guides/. Keep slugs stable. */
 export const frenchGuides: Partial<Record<string, FrenchGuide>> = {
   'guide-cement-bulker-unloading': {
     slug: 'depotage-citerne-ciment-choix-compresseur',
@@ -22,11 +23,54 @@ export const frenchGuides: Partial<Record<string, FrenchGuide>> = {
     description: frenchSpacing(
       'Dépotage pneumatique du ciment : comparez les compresseurs à la pression de service et calculez le temps de dépotage et son coût pour votre flotte.',
     ),
-    publishedAt: '2026-12-27',
-    figures: [
-      '/images/guides/fr/systeme-depotage-pneumatique-ciment.webp',
-      '/images/guides/fr/temps-depotage-citerne-ciment.webp',
-      '/images/guides/fr/temps-libere-flotte-citernes.webp',
-    ],
+    figures: {
+      ...figure(
+        'pneumatic-unloading-system',
+        '469605df33eb7c01940a36deb3fb74779e735266',
+        'systeme-depotage-pneumatique-ciment',
+      ),
+      ...figure(
+        'discharge-rate-turnaround',
+        '6fe83ecb242428de488ce4d92b43c1a9aee3f9f5',
+        'temps-depotage-citerne-ciment',
+      ),
+      ...figure(
+        'annual-fleet-time',
+        'cca1072ba21ed5da87d21286b1f3808e67a619ac',
+        'temps-libere-flotte-citernes',
+      ),
+    },
+  },
+  'guide-cement-bulker-enquiry': {
+    slug: 'acheter-citerne-a-ciment-devis',
+    title: frenchSpacing('Acheter une citerne à ciment : guide et devis'),
+    description: frenchSpacing(
+      'Estimez la charge utile, comparez les citernes à ciment et préparez votre demande de devis : tracteur, chargement, dépotage et livraison.',
+    ),
+    figures: {},
+  },
+  'guide-cement-silo-capacity': {
+    slug: 'capacite-silo-a-ciment-calcul',
+    title: frenchSpacing('Capacité d’un silo à ciment : guide et calcul'),
+    description: frenchSpacing(
+      'Calculez votre consommation de ciment, planifiez les livraisons et comparez les silos, le stock utile et l’installation pour votre centrale à béton.',
+    ),
+    figures: {
+      ...figure(
+        'silo-usable-inventory',
+        'b4860bbc38387db46e6207e258fd2a565bd38eeb',
+        'stock-utile-silo-ciment',
+      ),
+      ...figure(
+        'silo-demand-delivery',
+        '173ac44a5670542a1c8749ab6e790a4ca09c034f',
+        'stock-cible-livraison-silo',
+      ),
+      ...figure(
+        'silo-density-sensitivity',
+        'e9b467a9086586b81fd61552da32d1f6d397c148',
+        'densite-ciment-capacite-silo',
+      ),
+    },
   },
 };

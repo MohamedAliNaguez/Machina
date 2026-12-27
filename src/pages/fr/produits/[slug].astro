@@ -1,0 +1,18 @@
+---
+import ProductDetail from '../../../components/ProductDetail.astro';
+import { frenchProductPages } from '../../../data/french-products';
+import { getContent } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const { machines } = await getContent();
+  return machines
+    .filter((machine) => machine.published.includes('en') && frenchProductPages[machine.id])
+    .map((machine) => ({
+      params: { slug: frenchProductPages[machine.id]!.slug },
+      props: { machine },
+    }));
+}
+const { machine } = Astro.props;
+---
+
+<ProductDetail locale="en" {machine} />

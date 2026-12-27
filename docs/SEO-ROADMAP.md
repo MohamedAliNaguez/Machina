@@ -4,10 +4,10 @@
 
 ## Status · 26 December 2026
 
-- The live sitemap contains twenty-four canonical pages: English Home, Contact, the six category pages, the cement bulker unloading guide, five LPG products (semi-trailer, bobtail, domestic tank, bulk tank and vaporiser) and the V-type cement bulker, plus French Home, Contact, the French unloading guide and the six French family pages (live since 27 December 2026). The live audit passed.
+- Since 27 December 2026 the sitemap lists 88 pages: the whole site in English and French, with the owner’s standing approval.
 - The release records show the eight earlier pages indexed by 18 December and the unloading guide indexed after its 23 December release. Confirm them again in Search Console at the next weekly review.
-- All 29 product pages remain `noindex` under the latest owner instruction. French product pages, the other two guides, About and Privacy are not translated yet.
-- Fuel Tankers & Storage Tanks was approved on 16 December. Cement silo sizing is published and still needs its author, technical review and search approval.
+- All 29 product pages are open to search. Real photographs and confirmed specifications are the main content still missing on some of them.
+- Fuel Tankers & Storage Tanks was approved on 16 December. Cement silo sizing is open to search and still has no named author or technical reviewer.
 
 ## Starting point · 14 December 2026
 

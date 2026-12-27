@@ -8,7 +8,9 @@ const { blocks, locale } = Astro.props as { blocks: GuideBlock[]; locale: Enquir
 const record = recordLocale(locale);
 const guideCopy = (text: string | undefined) =>
   text
-    ?.replace(/\billustrative calculation input\b/gi, 'assumption used in the calculation')
+    // Sanity text can carry Markdown emphasis around a closing note.
+    ?.replace(/^_(.+)_$/, '$1')
+    .replace(/\billustrative calculation input\b/gi, 'assumption used in the calculation')
     .replace(/\billustrative (?:simple payback|annual contribution margin)\b/gi, (value) =>
       value.replace(/^illustrative/i, 'estimated'),
     )

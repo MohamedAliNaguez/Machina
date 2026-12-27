@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { frenchFamilyNames, frenchGuideLinks, frenchGuideTitles } from '../src/data/french-copy';
 import { frenchGuides } from '../src/data/french-guides';
-import { frenchArticle } from '../src/lib/french-guides';
+import { frenchProductPages, frenchPageSearch } from '../src/data/french-products';
+import { frenchHtml, visibleText } from '../src/lib/french-html';
+import { frenchText } from '../src/lib/french-text';
 import {
   frenchFamilies,
   frenchLpgGroups,
   frenchProducts,
   frenchSpacing,
 } from '../src/data/french-catalogue';
-import { cementUnloadingGuide } from '../src/data/cement-unloading';
 import { lpgGroups } from '../src/data/lpg-buying';
 import { productTypeIds } from '../src/data/product-types';
 import { repositoryContent } from '../src/data/repository';
@@ -41,52 +42,61 @@ test('every catalogue product and LPG group has French card text', () => {
   for (const { id } of lpgGroups) assert.ok(frenchLpgGroups[id], id);
 });
 
-/** The unloading manuscript, with the three texts that were edited in Sanity after import. */
-function publishedUnloadingGuide() {
-  const edits: Record<string, string> = {
-    'Cement bulker equipment':
-      'Illustrative configuration: TECHNICSAN V-type cement bulker — rear three-quarter view',
-    'Pressure represents the force exerted by the compressed air. It must be sufficient to support the intended conveying application while remaining within the approved operating limits of the equipment.':
-      'Pressure is force per unit area. It must be sufficient to support the intended conveying application while remaining within the approved operating limits of the equipment.',
-    'Duty-point air delivery per kW': 'Duty-point airflow per kW ((m³/h)/kW)',
-  };
-  return JSON.parse(JSON.stringify(cementUnloadingGuide()), (_, value) =>
-    typeof value === 'string' ? (edits[value] ?? value) : value,
-  ) as ReturnType<typeof cementUnloadingGuide>;
-}
-
-test('every French guide translates the whole English guide', () => {
-  const guides = [publishedUnloadingGuide()];
-  assert.deepEqual(
-    Object.keys(frenchGuides),
-    guides.map((guide) => guide.id),
-  );
-  for (const english of guides) {
-    const { id } = english;
-    const guide = frenchGuides[id];
-    const french = frenchArticle(english);
-    assert.match(guide!.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-    assert.ok(`${guide!.title} | TECHNICSAN`.length <= 60, guide!.title);
-    assert.ok(guide!.description.length >= 110 && guide!.description.length <= 155);
-    assert.ok(frenchGuideTitles[id] && frenchGuideLinks[id], id);
-    for (const figure of guide!.figures) assert.ok(existsSync(`public${figure}`), figure);
-    assert.deepEqual(
-      french.sections.map((section) => [section.tool, section.blocks?.map((block) => block.kind)]),
-      english.sections.map((section) => [section.tool, section.blocks?.map((block) => block.kind)]),
-    );
-    for (const { href } of french.sections
-      .flatMap((s) => s.blocks ?? [])
-      .flatMap((b) => b.links ?? []))
-      assert.match(href, /^\/fr\//);
-
-    // A later edit to the English text must be noticed, not published in English on a French page.
-    const edited = structuredClone(english);
-    edited.sections[0].heading.en += ' (edited)';
-    assert.throws(
-      () => frenchArticle(edited),
-      /Translate the changed English text.*\n.*\(edited\)/,
-    );
+test('every product, guide and page has French search text of a usable length', () => {
+  const products = repositoryContent.machines.filter((machine) => machine.id !== 'silo-tank');
+  for (const { id } of products) assert.ok(frenchProductPages[id], id);
+  const pages = [
+    ...Object.values(frenchProductPages),
+    ...Object.values(frenchGuides),
+    ...Object.values(frenchPageSearch),
+  ].map((page) => page!);
+  for (const field of ['title', 'description'] as const)
+    assert.equal(new Set(pages.map((page) => page[field])).size, pages.length, field);
+  for (const page of pages) {
+    assert.ok(`${page.title} | TECHNICSAN`.length <= 65, page.title);
+    // The owner approved the shorter Contact text.
+    assert.ok(page.description.length >= 70 && page.description.length <= 160, page.description);
   }
+  for (const group of [frenchProductPages, frenchGuides]) {
+    const slugs = Object.values(group).map((page) => page!.slug);
+    assert.equal(new Set(slugs).size, slugs.length);
+    for (const slug of slugs) assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  }
+});
+
+test('every French guide has a title, a link label and its own figures', () => {
+  for (const [id, guide] of Object.entries(frenchGuides)) {
+    assert.ok(frenchGuideTitles[id] && frenchGuideLinks[id], id);
+    for (const [english, french] of Object.entries(guide!.figures)) {
+      if (english.startsWith('/images/guides/')) assert.ok(existsSync(`public${english}`), english);
+      assert.ok(existsSync(`public${french}`), french);
+    }
+  }
+});
+
+test('text without a translation is reported, never guessed', () => {
+  assert.equal(frenchText('A sentence nobody has translated yet.'), undefined);
+  assert.equal(frenchText('Available · A sentence nobody has translated yet.'), undefined);
+  assert.equal(frenchText('Reviewed: 1 May 2031'), 'Version anglaise relue le 1er mai 2031');
+  assert.equal(frenchText('View all 1,250 images'), 'Voir les 1\u202f250 photos');
+  assert.equal(frenchText('1,500 × 1,000 mm'), '1\u202f500 × 1\u202f000\u00a0mm');
+  assert.equal(frenchText('2.5 or 3 bar'), '2,5 ou 3\u00a0bar');
+  assert.equal(frenchText('BNB 72-E'), 'BNB 72-E');
+});
+
+test('French pages translate text, attributes and links but keep marked English and scripts', () => {
+  const options = {
+    link: (href: string) => (href === '/en/contact/' ? '/fr/contact/' : href),
+    figures: true,
+  };
+  const html = frenchHtml(
+    '<a href="/en/contact/" hreflang="en" aria-label="Close">Close</a><span lang="en">Close</span><script>const a = "Close";</script>',
+    options,
+  );
+  assert.match(html, /<a href="\/fr\/contact\/"[^>]*aria-label="Fermer"[^>]*>Fermer<\/a>/);
+  assert.doesNotMatch(html, /hreflang/);
+  assert.match(html, /<span lang="en">Close<\/span><script>const a = "Close";<\/script>/);
+  assert.ok(visibleText(html).includes('Fermer'));
 });
 
 test('French spacing keeps punctuation, numbers and units together', () => {

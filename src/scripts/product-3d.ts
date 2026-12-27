@@ -2,6 +2,7 @@ import type { ModelViewerElement } from '@google/model-viewer';
 
 for (const root of document.querySelectorAll<HTMLElement>('[data-product-3d]')) {
   const tr = root.dataset.locale === 'tr';
+  const fr = root.dataset.locale === 'fr';
   const load = root.querySelector<HTMLButtonElement>('[data-3d-load]')!;
   const poster = root.querySelector<HTMLElement>('[data-3d-poster]')!;
   const host = root.querySelector<HTMLElement>('[data-3d-host]')!;
@@ -27,17 +28,23 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-product-3d]')) 
     poster.hidden = false;
     toolbar.hidden = true;
     load.disabled = false;
-    load.textContent = tr ? 'Yeniden deneyin' : 'Try again';
+    load.textContent = tr ? 'Yeniden deneyin' : fr ? 'Réessayer' : 'Try again';
     status.textContent = tr
       ? '3D model yüklenemedi. Referans görseli görüntüleniyor.'
-      : 'The 3D model could not load. The reference image is still available.';
+      : fr
+        ? 'Le modèle 3D n’a pas pu être chargé. L’image de référence reste affichée.'
+        : 'The 3D model could not load. The reference image is still available.';
   };
   load.addEventListener('click', async () => {
     if (loading || viewer) return;
     loading = true;
     load.disabled = true;
-    load.textContent = tr ? 'Yükleniyor…' : 'Loading…';
-    status.textContent = tr ? '3D model hazırlanıyor' : 'Preparing the 3D model';
+    load.textContent = tr ? 'Yükleniyor…' : fr ? 'Chargement…' : 'Loading…';
+    status.textContent = tr
+      ? '3D model hazırlanıyor'
+      : fr
+        ? 'Préparation du modèle 3D'
+        : 'Preparing the 3D model';
     try {
       await import('@google/model-viewer');
       viewer = document.createElement('model-viewer') as ModelViewerElement;
@@ -45,7 +52,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-product-3d]')) 
         'alt',
         tr
           ? 'TECHNICSAN çimento silobası 3D görsel çalışması'
-          : '3D visual study of the TECHNICSAN cement bulker',
+          : fr
+            ? 'Modèle 3D illustratif de la citerne à ciment TECHNICSAN'
+            : '3D visual study of the TECHNICSAN cement bulker',
       );
       viewer.setAttribute('camera-controls', '');
       viewer.setAttribute('touch-action', 'pan-y');
@@ -59,7 +68,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-product-3d]')) 
         const progress = Math.round(
           (event as unknown as CustomEvent<{ totalProgress: number }>).detail.totalProgress * 100,
         );
-        load.textContent = `${tr ? 'Yükleniyor' : 'Loading'} ${progress}%`;
+        load.textContent = `${tr ? 'Yükleniyor' : fr ? 'Chargement' : 'Loading'} ${progress}${fr ? '\u00a0' : ''}%`;
       });
       viewer.addEventListener(
         'load',
@@ -69,7 +78,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-product-3d]')) 
           toolbar.hidden = false;
           status.textContent = tr
             ? 'Döndürmek için sürükleyin · Yakınlaştırmak için kaydırın veya sıkıştırın'
-            : 'Drag to rotate · Scroll or pinch to zoom';
+            : fr
+              ? 'Faites glisser pour pivoter · Molette ou pincement pour zoomer'
+              : 'Drag to rotate · Scroll or pinch to zoom';
           viewer?.focus({ preventScroll: true });
         },
         { once: true },
@@ -114,9 +125,13 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-product-3d]')) 
       document.fullscreenElement === stage
         ? tr
           ? 'Tam ekrandan çık'
-          : 'Exit fullscreen'
+          : fr
+            ? 'Quitter le plein écran'
+            : 'Exit fullscreen'
         : tr
           ? 'Tam ekran'
-          : 'Fullscreen';
+          : fr
+            ? 'Plein écran'
+            : 'Fullscreen';
   });
 }

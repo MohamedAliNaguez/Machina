@@ -1,47 +1,37 @@
 ---
 import GuidesHub from '../../../components/GuidesHub.astro';
 import Catalogue from '../../../components/Catalogue.astro';
+import FrenchContact from '../../../components/FrenchContact.astro';
 import InformationPage from '../../../components/InformationPage.astro';
-import FrenchLanding from '../../../components/FrenchLanding.astro';
-import { getContent, launchReady } from '../../../lib/content';
-import { frenchCatalogueAvailable, frenchPagesAvailable } from '../../../lib/french-release';
-import { paths, type Section } from '../../../lib/i18n';
-export async function getStaticPaths() {
-  const content = await getContent();
+import { paths, url, type Section } from '../../../lib/i18n';
+export function getStaticPaths() {
+  const sections = (Object.keys(paths) as Section[]).filter((section) => section !== 'categories');
   return [
-    ...(Object.keys(paths) as Section[])
-      .filter((section) => section !== 'categories')
+    ...sections.map((section) => ({
+      params: { locale: 'en', section: paths[section].en },
+      props: { section },
+    })),
+    // Brands has nothing to show yet, so it has no French address.
+    ...sections
+      .filter((section) => section !== 'brands')
       .map((section) => ({
-        params: { locale: 'en', section: paths[section].en },
+        params: { locale: 'fr', section: url('fr', section).split('/').at(-2) },
         props: { section },
       })),
-    ...(frenchPagesAvailable(content, launchReady)
-      ? [{ params: { locale: 'fr', section: 'contact' }, props: { section: 'contact' as const } }]
-      : []),
-    ...(frenchCatalogueAvailable(content, launchReady)
-      ? [
-          {
-            params: { locale: 'fr', section: 'produits' },
-            props: { section: 'machines' as const },
-          },
-        ]
-      : []),
   ];
 }
 const { locale } = Astro.params;
 const { section } = Astro.props as { section: Section };
+const french = locale === 'fr';
 ---
 
-{locale === 'fr' ? (
-  section === 'machines' ? (
-    <Catalogue locale="fr" />
-  ) : (
-    <FrenchLanding contact />
-  )
-) : section === 'machines' ? (
-  <Catalogue locale="en" />
+{/* The layout translates English components on French pages. */}
+{section === 'machines' ? (
+  <Catalogue locale={french ? 'fr' : 'en'} />
 ) : section === 'guides' ? (
   <GuidesHub locale="en" />
+) : section === 'contact' && french ? (
+  <FrenchContact />
 ) : (
   <InformationPage locale="en" section={section} />
 )}

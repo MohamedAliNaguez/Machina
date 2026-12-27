@@ -1,0 +1,208 @@
+/**
+ * Publishes the website when its content or code has changed: build, test, push to GitHub, deploy and
+ * check the live site. Any failure stops the release and leaves the live site as it is.
+ *
+ *   npm run site:publish             publish if something changed
+ *   npm run site:publish -- --check  build and report what would change, without publishing
+ *
+ * Exit codes: 0 done or nothing to do, 2 French text missing, 1 anything else.
+ */
+import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+
+const checkOnly = process.argv.includes('--check');
+const edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const env = {
+  ...process.env,
+  PLAYWRIGHT_CHROMIUM_EXECUTABLE:
+    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || (existsSync(edge) ? edge : ''),
+};
+const git = (...args) => {
+  const result = spawnSync('git', args, { encoding: 'utf8', windowsHide: true });
+  if (result.status !== 0) throw new Error(`git ${args.join(' ')}: ${result.stderr.trim()}`);
+  return result.stdout.trim();
+};
+const primary = dirname(git('rev-parse', '--path-format=absolute', '--git-common-dir'));
+const releases = join(primary, '.local', 'releases');
+await mkdir(releases, { recursive: true });
+
+/** Run a project command and keep its output in .local/releases. */
+function run(name, args, extra = {}) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, args, {
+      env: { ...env, ...extra },
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let output = '';
+    for (const stream of [child.stdout, child.stderr])
+      stream.on('data', (data) => (output += data));
+    child.on('exit', async (code) => {
+      await writeFile(join(releases, `${name}.log`), output);
+      resolve({ name, code: code ?? 1, output });
+    });
+  });
+}
+const stop = (message, code = 1) => {
+  console.error(`Stopped, nothing published: ${message}`);
+  process.exit(code);
+};
+const must = (result) => {
+  if (result.code !== 0)
+    stop(`${result.name} failed.\n${result.output.trim().split('\n').slice(-40).join('\n')}`);
+  return result;
+};
+const tsx = 'node_modules/tsx/dist/cli.mjs';
+const build = async () => {
+  const result = await run('build', ['scripts/cloudflare-pages.mjs', 'build']);
+  const missing = result.output.indexOf('French is incomplete');
+  if (missing !== -1) stop(result.output.slice(missing).trim(), 2);
+  must(result);
+};
+async function manifest() {
+  const files = (await readdir('dist', { recursive: true, withFileTypes: true }))
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name).replaceAll('\\', '/'))
+    .sort();
+  return Object.fromEntries(
+    await Promise.all(
+      files.map(async (file) => [
+        file.slice('dist/'.length),
+        createHash('sha256')
+          .update(await readFile(file))
+          .digest('hex')
+          .slice(0, 16),
+      ]),
+    ),
+  );
+}
+
+if (git('branch', '--show-current') !== 'claude/technicsan')
+  stop('run this from the claude/technicsan worktree.');
+if (git('status', '--porcelain')) stop('commit or remove the uncommitted changes first.');
+git('fetch', 'origin', 'main');
+if (spawnSync('git', ['merge-base', '--is-ancestor', 'origin/main', 'HEAD']).status !== 0)
+  stop('GitHub main has commits that this branch does not. Merge them first.');
+
+console.log('Building from the published Sanity content…');
+await build();
+const record = join(releases, 'latest.json');
+const latest = JSON.parse(await readFile(record, 'utf8').catch(() => '{"files":{}}'));
+const files = await manifest();
+const changed = [...new Set([...Object.keys(files), ...Object.keys(latest.files)])].filter(
+  (file) => files[file] !== latest.files[file],
+);
+const unpushed = git('rev-list', '--count', 'origin/main..HEAD') !== '0';
+const changedPages = changed.filter((file) => file.endsWith('.html'));
+console.log(
+  changed.length
+    ? `${changed.length} files differ from the last release, including ${changedPages.length} pages:\n${changedPages.slice(0, 60).join('\n')}`
+    : 'The website matches the last release.',
+);
+if (checkOnly || (!changed.length && !unpushed)) {
+  console.log(checkOnly ? 'Check only: nothing published.' : 'Nothing to publish.');
+  process.exit(0);
+}
+
+must(await run('dates', ['scripts/page-dates.mjs']));
+if (git('status', '--porcelain')) {
+  must(
+    await run('format', [
+      'node_modules/prettier/bin/prettier.cjs',
+      '--write',
+      'src/data/page-dates.json',
+    ]),
+  );
+  console.log('Sitemap dates changed. Building again…');
+  await build();
+}
+
+console.log('Testing…');
+const server = spawn(
+  process.execPath,
+  ['scripts/astro.mjs', 'dev', '--host', '127.0.0.1', '--port', '4331', '--ignore-lock'],
+  {
+    env: { ...env, SANITY_PIN_PUBLISHED_CONTENT: 'true' },
+    stdio: 'ignore',
+    windowsHide: true,
+  },
+);
+const stopServer = () =>
+  process.platform === 'win32'
+    ? spawnSync('taskkill', ['/pid', String(server.pid), '/T', '/F'], { stdio: 'ignore' })
+    : server.kill();
+process.on('exit', stopServer);
+const baseURL = 'http://127.0.0.1:4331';
+let ready = false;
+for (let attempt = 0; attempt < 90 && !ready; attempt++) {
+  ready = await fetch(`${baseURL}/fr/`).then(
+    (response) => response.ok,
+    () => false,
+  );
+  if (!ready) await new Promise((resolve) => setTimeout(resolve, 1000));
+}
+if (!ready) stop('the local test server did not start.');
+const units = (await readdir('tests')).filter((file) => file.endsWith('.test.ts'));
+const results = await Promise.all([
+  run('format', ['node_modules/prettier/bin/prettier.cjs', '--check', '.']),
+  run('unit-tests', [tsx, '--test', ...units.map((file) => `tests/${file}`)]),
+  ...[1, 2, 3, 4].map((shard) =>
+    run(
+      `browser-tests-${shard}`,
+      [
+        'node_modules/@playwright/test/cli.js',
+        'test',
+        `--shard=${shard}/4`,
+        '--output',
+        join(releases, `browser-tests-${shard}`),
+      ],
+      { PLAYWRIGHT_BASE_URL: baseURL },
+    ),
+  ),
+]);
+stopServer();
+results.forEach(must);
+console.log(must(await run('page-check', ['scripts/check-pages.mjs'])).output.trim());
+
+if (git('status', '--porcelain')) {
+  git('add', 'src/data/page-dates.json');
+  git('commit', '-m', 'Update sitemap dates for changed pages');
+  if (git('status', '--porcelain')) stop('the tests left unexpected changes in the project.');
+}
+const commit = git('rev-parse', 'HEAD');
+git('-C', primary, 'merge', '--ff-only', commit);
+git('push', 'origin', `${commit}:refs/heads/main`);
+console.log(`Pushed ${commit.slice(0, 7)} to GitHub main. Publishing…`);
+const deployed = must(
+  await run('deploy', ['scripts/cloudflare-pages.mjs', 'deploy', '--skip-build']),
+);
+const address = deployed.output.match(/https:\/\/[a-z0-9]+\.[a-z0-9-]+\.pages\.dev/)?.[0];
+await writeFile(
+  record,
+  JSON.stringify({ commit, address, previous: latest.address, files: await manifest() }, null, 2),
+);
+await rm(join(releases, 'live-problem.txt'), { force: true });
+
+// Cloudflare can take a moment to serve the new version everywhere.
+let live;
+for (let attempt = 0; attempt < 6; attempt++) {
+  await new Promise((resolve) => setTimeout(resolve, 10000));
+  live = await run('live-audit', ['scripts/verify-launch.mjs', '--audit', '--live']);
+  if (live.code === 0) break;
+}
+const pages = await run('live-page-check', ['scripts/check-pages.mjs', '--live']);
+const failed = [live, pages].filter((result) => result.code !== 0);
+if (failed.length) {
+  const problem = failed.map((result) => result.output.trim().slice(-3000)).join('\n\n');
+  await writeFile(join(releases, 'live-problem.txt'), problem);
+  console.error(
+    `Published, but the live check failed. Roll back to ${latest.address ?? 'the previous deployment'} if visitors are affected.\n${problem}`,
+  );
+  process.exit(1);
+}
+console.log(
+  `${pages.output.trim()}\nPublished ${address ?? commit}. Previous: ${latest.address ?? 'see Cloudflare'}.`,
+);

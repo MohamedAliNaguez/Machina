@@ -1,185 +1,149 @@
 import type { Content, EnquiryLocale, SeoFields } from './types';
-import { companyHistory } from '../data/history';
+import { ownerApproval } from '../data/owner-approval';
 import { frenchFamilies } from '../data/french-catalogue';
 import { frenchGuides } from '../data/french-guides';
+import { frenchPageSearch, frenchProductPages } from '../data/french-products';
+import { frenchRoutes, languageAlternate } from './french-routes';
 import { paths, url } from './i18n';
-import { siteLocales } from './site-locales';
 import {
   companySearchIssues,
   brandSearchIssues,
-  seoIssues,
-  frenchReleaseIssues,
-  frenchCatalogueIssues,
-  frenchGuideIssues,
   categorySearchIssues,
   productSearchIssues,
-  isProductSearchCandidate,
-  isBrandGuideCandidate,
-  supplierProductSearchIssues,
   articleSearchIssues,
 } from './seo-policy';
 export * from './seo-policy';
-const text = (value: unknown): value is string => typeof value === 'string' && !!value.trim();
 export type SeoPage = {
   locale: EnquiryLocale;
   kind: string;
+  /** Record behind a product, family or guide page. */
+  id?: string;
   seo?: SeoFields;
   issues: string[];
   family?: string;
 };
+
+/** French search text. Home and Contact text approved in Sanity comes first. */
+function frenchSearch(content: Content, { kind, id = '' }: SeoPage): SeoFields | undefined {
+  const edited =
+    kind === 'home' || kind === 'contact' ? content.settings.pageSeo?.[kind] : undefined;
+  if (
+    edited?.seoApproval?.fr === 'approved' &&
+    edited.seoTitle?.fr?.trim() &&
+    edited.seoDescription?.fr?.trim()
+  )
+    return edited;
+  const copy =
+    kind === 'product'
+      ? frenchProductPages[id]
+      : kind === 'category'
+        ? frenchFamilies[id]
+        : kind === 'article'
+          ? frenchGuides[id]
+          : frenchPageSearch[kind];
+  return (
+    copy && {
+      seoTitle: { fr: copy.title },
+      seoDescription: { fr: copy.description },
+      seoApproval: { fr: 'approved' },
+    }
+  );
+}
+
+/**
+ * What a page is and what still keeps it out of search. The owner approved every page on
+ * 27 December 2026, so only missing content or an entry in ownerApproval.closedPages closes one.
+ */
 export function resolveSeoPage(content: Content, pathname: string): SeoPage {
   const parts = pathname.split('/').filter(Boolean);
   const start = parts.findIndex((p) => p === 'en' || p === 'tr' || p === 'fr');
-  const locale = parts[start] === 'tr' || parts[start] === 'fr' ? parts[start] : 'en';
   const [section, slug] = parts.slice(start + 1);
-  const brandOnly = content.settings.searchReleaseMode === 'brand-only';
-  const common = brandOnly ? brandSearchIssues(content) : companySearchIssues(content);
-  if (locale === 'fr') {
-    const category =
-      section === 'categories'
-        ? content.categories.find((c) => frenchFamilies[c.id]?.slug === slug)
-        : undefined;
-    if (category) {
-      const { title, description } = frenchFamilies[category.id];
-      const approval = frenchCatalogueIssues(content.settings);
-      // A French family page is only as ready for search as the English page it translates.
-      const english = resolveSeoPage(content, url('en', 'categories', category.slug.en));
-      return {
-        locale,
-        kind: 'category',
-        family: category.id,
-        seo: {
-          seoTitle: { fr: title },
-          seoDescription: { fr: description },
-          seoApproval: { fr: approval.length ? 'pending' : 'approved' },
-        },
-        issues: [...english.issues, ...frenchReleaseIssues(content.settings), ...approval],
-      };
-    }
-    const guide =
-      section === 'guides'
-        ? content.articles.find((a) => slug && frenchGuides[a.id]?.slug === slug)
-        : undefined;
-    if (guide) {
-      const { title, description } = frenchGuides[guide.id]!;
-      const approval = frenchGuideIssues(content.settings, guide.id);
-      const english = resolveSeoPage(content, url('en', 'guides', guide.slug.en));
-      return {
-        locale,
-        kind: 'article',
-        family: guide.categoryId,
-        seo: {
-          seoTitle: { fr: title },
-          seoDescription: { fr: description },
-          seoApproval: { fr: approval.length ? 'pending' : 'approved' },
-        },
-        issues: [...english.issues, ...frenchReleaseIssues(content.settings), ...approval],
-      };
-    }
-    const kind = !section ? 'home' : section === 'contact' && !slug ? 'contact' : 'excluded';
+  if (parts[start] === 'fr') {
+    const english = languageAlternate(content, pathname);
+    if (!english)
+      return { locale: 'fr', kind: 'excluded', issues: ['This route has no French publication'] };
+    // A French page is only as ready for search as the English page it translates.
+    const page = resolveSeoPage(content, english);
+    const seo = frenchSearch(content, page);
     return {
-      locale,
-      kind,
-      seo: kind === 'excluded' ? undefined : content.settings.pageSeo?.[kind],
-      issues:
-        kind === 'excluded'
-          ? ['This route has no French publication']
-          : [...common, ...frenchReleaseIssues(content.settings)],
+      ...page,
+      locale: 'fr',
+      seo,
+      issues: [...page.issues, ...(seo ? [] : ['Add the French search title and description'])],
     };
   }
-  if (locale === 'tr') return { locale, kind: 'excluded', issues: ['Turkish URLs are retired'] };
-  if (!brandOnly && !text(content.settings.about?.[locale]))
-    common.push(`Approve the ${locale} company description`);
-  if (!brandOnly && !text(content.settings.privacyNotice?.[locale]))
-    common.push(`Approve the ${locale} privacy notice`);
-  let kind = 'excluded';
-  let seo: SeoFields | undefined;
-  let issues: string[] = ['This route is not an editorial search landing page'];
-  let family: string | undefined;
-  let referenceCatalogue = false;
-  let supplierProduct = false;
-  let brandGuide = false;
-  if (
-    start >= 0 &&
-    (!section || section === paths.about[locale] || section === paths.contact[locale])
-  ) {
-    kind = !section ? 'home' : section === paths.about[locale] ? 'about' : 'contact';
-    seo = content.settings.pageSeo?.[kind as 'home' | 'about' | 'contact'];
-    issues = seoIssues(seo, locale);
-    if (kind === 'about' && !companyHistory.approved && !content.settings.historyApproved)
-      issues.push('Review the visible company history');
-  } else if (section === paths.categories[locale] && slug) {
-    const category = content.categories.find((c) => c.slug[locale] === slug);
-    if (category) {
-      kind = 'category';
-      seo = category;
-      family = category.id;
-      referenceCatalogue = brandOnly && category.referenceSearchApproved === true;
-      issues = categorySearchIssues(category, locale, referenceCatalogue);
-    }
-  } else if (section === paths.machines[locale] && slug) {
-    const product = content.machines.find((p) => p.slug[locale] === slug);
-    if (product) {
-      kind = 'product';
-      seo = product;
-      family = product.categoryId;
-      issues = productSearchIssues(product, locale);
-      supplierProduct = brandOnly && product.kind === 'new' && isProductSearchCandidate(product.id);
-      if (supplierProduct) issues.push(...supplierProductSearchIssues(product));
-    }
-  } else if (section === paths.guides[locale]) {
-    if (slug) {
-      const article = content.articles.find((a) => a.slug[locale] === slug);
-      if (article) {
-        kind = 'article';
-        seo = article;
-        family = article.categoryId;
-        brandGuide = brandOnly && isBrandGuideCandidate(article.id);
-        issues = articleSearchIssues(article, locale);
-      }
-    } else {
-      kind = 'guides';
-      issues = content.articles.some((a) => !articleSearchIssues(a, locale).length)
-        ? []
-        : ['Publish at least one approved guide'];
-    }
+  if (parts[start] === 'tr')
+    return { locale: 'tr', kind: 'excluded', issues: ['Turkish URLs are retired'] };
+  const locale = 'en';
+  const common =
+    content.settings.searchReleaseMode === 'brand-only'
+      ? brandSearchIssues(content)
+      : companySearchIssues(content);
+  if (ownerApproval.closedPages.some((path) => pathname.endsWith(path)))
+    common.push('The owner keeps this page out of search');
+  const page = (kind: string, issues: string[], rest: Partial<SeoPage> = {}): SeoPage => ({
+    locale,
+    kind,
+    ...rest,
+    issues: [...common, ...issues],
+  });
+  const settings = content.settings;
+  if (start >= 0 && !section) return page('home', [], { seo: settings.pageSeo?.home });
+  if (!slug) {
+    if (section === paths.about.en) return page('about', [], { seo: settings.pageSeo?.about });
+    if (section === paths.contact.en)
+      return page('contact', [], { seo: settings.pageSeo?.contact });
+    if (section === paths.machines.en) return page('machines', []);
+    if (section === paths.privacy.en) return page('privacy', []);
+    if (section === paths.guides.en)
+      return page(
+        'guides',
+        content.articles.some((a) => !articleSearchIssues(a, locale).length)
+          ? []
+          : ['Publish at least one guide'],
+      );
   }
-  if (
-    brandOnly &&
-    !referenceCatalogue &&
-    !supplierProduct &&
-    !brandGuide &&
-    !['home', 'contact'].includes(kind)
-  )
-    common.push('This page is outside the current brand search release');
-  return { locale, kind, seo, family, issues: [...common, ...issues] };
+  const category =
+    section === paths.categories.en && content.categories.find((c) => c.slug.en === slug);
+  if (category)
+    return page('category', categorySearchIssues(category, locale), {
+      id: category.id,
+      seo: category,
+      family: category.id,
+    });
+  const product = section === paths.machines.en && content.machines.find((p) => p.slug.en === slug);
+  if (product)
+    return page('product', productSearchIssues(product, locale), {
+      id: product.id,
+      seo: product,
+      family: product.categoryId,
+    });
+  const article = section === paths.guides.en && content.articles.find((a) => a.slug.en === slug);
+  if (article)
+    return page('article', articleSearchIssues(article, locale), {
+      id: article.id,
+      seo: article,
+      family: article.categoryId,
+    });
+  return page('excluded', ['This route is not an editorial search landing page']);
 }
+
 export function searchReleasePages(content: Content) {
-  return siteLocales.flatMap((locale) =>
-    (locale === 'fr'
-      ? [
-          url(locale),
-          url(locale, 'contact'),
-          ...content.categories.flatMap((c) =>
-            frenchFamilies[c.id] ? [url(locale, 'categories', frenchFamilies[c.id].slug)] : [],
-          ),
-          ...content.articles.flatMap((a) =>
-            frenchGuides[a.id] ? [url(locale, 'guides', frenchGuides[a.id]!.slug)] : [],
-          ),
-        ]
-      : [
-          url(locale),
-          url(locale, 'about'),
-          url(locale, 'contact'),
-          url(locale, 'guides'),
-          ...content.categories.map((c) => url(locale, 'categories', c.slug[locale])),
-          ...content.machines
-            .filter((p) => p.published.includes(locale))
-            .map((p) => url(locale, 'machines', p.slug[locale])),
-          ...content.articles
-            .filter((a) => a.published.includes(locale))
-            .map((a) => url(locale, 'guides', a.slug[locale])),
-        ]
-    ).map((path) => ({ path, ...resolveSeoPage(content, path) })),
-  );
+  const english = [
+    ...([undefined, 'machines', 'guides', 'about', 'contact', 'privacy'] as const).map((section) =>
+      url('en', section),
+    ),
+    ...content.categories.map((c) => url('en', 'categories', c.slug.en)),
+    ...content.machines
+      .filter((p) => p.published.includes('en'))
+      .map((p) => url('en', 'machines', p.slug.en)),
+    ...content.articles
+      .filter((a) => a.published.includes('en'))
+      .map((a) => url('en', 'guides', a.slug.en)),
+  ];
+  const french = frenchRoutes(content);
+  return [...english, ...english.flatMap((path) => french.get(path) ?? [])].map((path) => ({
+    path,
+    ...resolveSeoPage(content, path),
+  }));
 }

@@ -16,6 +16,7 @@ export function directContactLinks(
         locale,
         `Merhaba, ${product.name} ürünü hakkında bilgi almak istiyorum.\n${product.url}`,
         `Hello, I would like information about ${product.name}.\n${product.url}`,
+        `Bonjour, je souhaite des informations sur ce produit\u00a0: ${product.name}.\n${product.url}`,
       )
     : undefined;
   const emailQuery = product

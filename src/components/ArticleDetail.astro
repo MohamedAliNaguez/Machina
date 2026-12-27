@@ -5,39 +5,33 @@ import GuideTool from './GuideTool.astro';
 import { readingMinutes } from '../lib/guides';
 import { guidePresentation } from '../lib/guide-presentation';
 import { guideSearchTitles } from '../data/english-search-copy';
-import { frenchGuides } from '../data/french-guides';
 import '../styles/guides.css';
 import Layout from '../layouts/Layout.astro';
 
 import MachineCard from './MachineCard.astro';
-import { getContent, launchReady } from '../lib/content';
+import { getContent } from '../lib/content';
 import { labels, l, url } from '../lib/i18n';
-import { frenchArticle } from '../lib/french-guides';
-import { localizedGuideLink } from '../lib/french-release';
-import { familyName, familyUrl, recordLocale } from '../lib/localized-catalogue';
-import type { Article, EnquiryLocale } from '../lib/types';
+import { familyName, familyUrl } from '../lib/localized-catalogue';
+import type { Article, Locale } from '../lib/types';
 interface Props {
-  locale: EnquiryLocale;
+  locale: Locale;
   article: Article;
 }
-const { locale, article: original } = Astro.props;
-const record = recordLocale(locale);
-const french = locale === 'fr' ? frenchGuides[original.id] : undefined;
-const article = locale === 'fr' ? frenchArticle(original) : original;
-const cover = guidePresentation(article, record);
+const { locale, article } = Astro.props;
+const cover = guidePresentation(article, locale);
 const content = await getContent();
 const { categories, machines, articles, settings } = content;
 const relatedGuides = articles.filter(
   (a) =>
     a.id !== article.id &&
-    a.published.includes(record) &&
+    a.published.includes(locale) &&
     (a.categoryId === article.categoryId ||
       article.relatedGuideIds?.includes(a.id) ||
       a.relatedGuideIds?.includes(article.id)),
 );
 const category = categories.find((c) => c.id === article.categoryId);
 const related = (article.relatedProductIds || []).flatMap((id) =>
-  machines.filter((m) => m.id === id && m.published.includes(record)),
+  machines.filter((m) => m.id === id && m.published.includes(locale)),
 );
 const enquiryHref =
   url(locale, 'contact') +
@@ -52,13 +46,13 @@ const schema = article.sample
       {
         '@context': 'https://schema.org',
         '@type': 'Article',
-        '@id': new URL(url(locale, 'guides', article.slug[record]), origin).href + '#article',
+        '@id': new URL(url(locale, 'guides', article.slug[locale]), origin).href + '#article',
         mainEntityOfPage: {
-          '@id': new URL(url(locale, 'guides', article.slug[record]), origin).href + '#webpage',
+          '@id': new URL(url(locale, 'guides', article.slug[locale]), origin).href + '#webpage',
         },
         datePublished: article.publishedAt,
-        headline: article.title[record],
-        description: article.excerpt[record],
+        headline: article.title[locale],
+        description: article.excerpt[locale],
         image: new URL(withBase(cover.image), origin).href,
         author: article.author
           ? article.author === settings.name
@@ -85,16 +79,11 @@ const schema = article.sample
             : { '@type': 'Person', name: article.reviewer }
           : undefined,
         inLanguage: locale,
-        ...(locale === 'fr' && {
-          translationOfWork: {
-            '@id': new URL(url('en', 'guides', original.slug.en), origin).href + '#article',
-          },
-        }),
         publisher: { '@id': new URL('/#organization', origin).href },
       },
     ];
 
-const answer = article.excerpt[record];
+const answer = article.excerpt[locale];
 const shortcuts = article.sections.flatMap((section, index) => {
   if (!section.tool || section.tool === 'components') return [];
   const names = {
@@ -122,22 +111,15 @@ const shortcuts = article.sections.flatMap((section, index) => {
   };
   return [{ href: '#guide-tool-' + index, label: names[section.tool] }];
 });
-// French has no guide list yet, so a French guide belongs to its equipment family.
-const parent =
-  locale === 'fr' && category
-    ? { name: familyName(category, locale), href: familyUrl(category, locale) }
-    : { name: labels(locale).guides, href: url(locale, 'guides') };
-const back = locale === 'fr' ? parent.name : l(locale, 'Tüm rehberler', 'All guides');
+const parent = { name: labels(locale).guides, href: url(locale, 'guides') };
 ---
 
 <Layout
   locale={locale}
-  title={
-    french?.title ?? ((locale === 'en' && guideSearchTitles[article.id]) || article.title[record])
-  }
-  description={french?.description ?? article.excerpt[record]}
+  title={(locale === 'en' && guideSearchTitles[article.id]) || article.title[locale]}
+  description={article.excerpt[locale]}
   section="guides"
-  breadcrumbs={[parent, { name: article.title[record] }]}
+  breadcrumbs={[parent, { name: article.title[locale] }]}
   schema={schema}
   socialImage={cover.image}
   socialImageAlt={cover.alt}
@@ -148,18 +130,18 @@ const back = locale === 'fr' ? parent.name : l(locale, 'Tüm rehberler', 'All gu
   <header class="guide-article-hero">
     <div class="container guide-cover-bar">
       <a class="guide-back" href={parent.href}>
-        {back}
+        {l(locale, 'Tüm rehberler', 'All guides')}
       </a>
     </div>
     <div class="container guide-hero-grid">
       <div class="guide-hero-copy">
         <div class="guide-hero-label">
-          <span>{category ? familyName(category, locale) : article.tag[record]}</span>
+          <span>{category ? familyName(category, locale) : article.tag[locale]}</span>
           <span class="guide-reading-time">
-            {readingMinutes(article, record)} {l(locale, 'dk', 'min read', 'min de lecture')}
+            {readingMinutes(article, locale)} {l(locale, 'dk', 'min read', 'min de lecture')}
           </span>
         </div>
-        <h1>{article.title[record]}</h1>
+        <h1>{article.title[locale]}</h1>
         <p class="guide-hero-deck">{answer}</p>
       </div>
       <figure class="guide-hero-visual">
@@ -195,7 +177,7 @@ const back = locale === 'fr' ? parent.name : l(locale, 'Tüm rehberler', 'All gu
           {article.sections.map((section, index) => (
             <a href={'#article-section-' + index}>
               <span>{String(index + 1).padStart(2, '0')}</span>
-              {section.heading[record]}
+              {section.heading[locale]}
             </a>
           ))}
         </nav>
@@ -229,7 +211,7 @@ const back = locale === 'fr' ? parent.name : l(locale, 'Tüm rehberler', 'All gu
             'ALLEZ À L’ESSENTIEL',
           )}
         </span>
-        <p>{article.excerpt[record]}</p>
+        <p>{article.excerpt[locale]}</p>
         {shortcuts.length > 0 && (
           <nav aria-label={l(locale, 'Rehber araçları', 'Guide tools', 'Outils du guide')}>
             {shortcuts.map((shortcut) => (
@@ -256,7 +238,10 @@ const back = locale === 'fr' ? parent.name : l(locale, 'Tüm rehberler', 'All gu
         <p>
           {l(locale, 'Yayımlanma: ', 'Published: ', 'Publié le ')}
           <time datetime={article.publishedAt}>
-            {new Date(article.publishedAt).toLocaleDateString(locale)}
+            {new Intl.DateTimeFormat(l(locale, 'tr-TR', 'en-GB'), {
+              dateStyle: 'long',
+              timeZone: 'Europe/Istanbul',
+            }).format(new Date(article.publishedAt))}
           </time>
         </p>
       )}
@@ -266,12 +251,12 @@ const back = locale === 'fr' ? parent.name : l(locale, 'Tüm rehberler', 'All gu
             <span class="guide-section-no" aria-hidden="true">
               {String(index + 1).padStart(2, '0')}
             </span>
-            {section.heading[record]}
+            {section.heading[locale]}
           </h2>
           {section.blocks?.length ? (
             <GuideBlocks blocks={section.blocks} locale={locale} />
           ) : (
-            section.text[record].split('\n\n').map((paragraph) => <p>{paragraph}</p>)
+            section.text[locale].split('\n\n').map((paragraph) => <p>{paragraph}</p>)
           )}
           {section.tool && (
             <div class="guide-tool-anchor" id={'guide-tool-' + index}>
@@ -283,17 +268,12 @@ const back = locale === 'fr' ? parent.name : l(locale, 'Tüm rehberler', 'All gu
       {relatedGuides.length > 0 && (
         <section class="guide-related-reading">
           <h2>{l(locale, 'Okumaya devam edin', 'Continue reading', 'Pour aller plus loin')}</h2>
-          {relatedGuides
-            .map((guide) => ({
-              guide,
-              link: localizedGuideLink(content, guide, locale, launchReady),
-            }))
-            .map(({ guide, link }) => (
-              <a href={link.href} hreflang={link.hreflang}>
-                <span>{locale === 'fr' ? link.french : guide.title[record]}</span>
-                {locale !== 'fr' && <small>{guide.excerpt[record]}</small>}
-              </a>
-            ))}
+          {relatedGuides.map((guide) => (
+            <a href={url(locale, 'guides', guide.slug[locale])}>
+              <span>{guide.title[locale]}</span>
+              <small>{guide.excerpt[locale]}</small>
+            </a>
+          ))}
         </section>
       )}
       {related.length > 0 && (

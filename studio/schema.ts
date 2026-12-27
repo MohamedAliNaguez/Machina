@@ -3,7 +3,6 @@ import { toolSupportsCategory } from '../src/lib/procurement';
 import { defineType, defineField, defineArrayMember } from 'sanity';
 import { productTypes } from '../src/data/product-types';
 import { localeNames, siteLocales } from '../src/lib/site-locales';
-import { isProductSearchCandidate } from '../src/lib/seo-policy';
 const required = (rule: any) => rule.required();
 const localeFields = (type: string) =>
   ['tr', 'en'].map((code) =>
@@ -391,12 +390,9 @@ const machineFields = (used: boolean) => [
   defineField({
     name: 'supplierSearchApproved',
     title: 'Owner approved this product for English search',
-    description:
-      'Enable after documenting the owner’s approval and confirming TECHNICSAN offers this exact configuration. Keep the evidence in the private product file.',
+    description: 'No longer used: the owner approved every page for search on 27 December 2026.',
     type: 'boolean',
-    hidden: ({ document }) =>
-      document?._type !== 'newModel' ||
-      !isProductSearchCandidate(typeof document.id === 'string' ? document.id : ''),
+    hidden: true,
   }),
   defineField({
     name: 'technicalReview',
@@ -459,8 +455,8 @@ const category = defineType({
       name: 'referenceSearchApproved',
       title: 'Allow search with the brand release',
       type: 'boolean',
-      description:
-        'For a factual reference catalogue category. Requires SEO approval for each locale. Does not release individual products or imply manufacturing approval.',
+      description: 'No longer used: the owner approved every page for search on 27 December 2026.',
+      hidden: true,
     }),
     published(),
     defineField({
@@ -810,7 +806,7 @@ const siteSettings = defineType({
         ],
       },
       description:
-        'Brand presence uses confirmed brand/contact facts only. It does not verify legal identity, manufacturing, privacy review, products, guides or history.',
+        'Brand presence needs confirmed brand and contact facts. The company release also needs the legal name, address and manufacturing evidence.',
     }),
 
     defineField({
@@ -824,8 +820,8 @@ const siteSettings = defineType({
       title: 'French Home, Contact and enquiry flow reviewed',
       type: 'boolean',
       initialValue: false,
-      description:
-        'Enable after reviewing both French pages and the enquiry flow. Complete the French SEO fields and approvals for both pages before rebuilding.',
+      description: 'No longer used: the owner approved every page for search on 27 December 2026.',
+      hidden: true,
     }),
     defineField({
       name: 'pageSeo',

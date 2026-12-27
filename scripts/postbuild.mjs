@@ -67,9 +67,9 @@ const inlineScriptHashes = new Set();
 for (const file of files.filter((f) => f.endsWith('.html'))) {
   let html = await readFile(file, 'utf8');
   const hasRemotePhotoPreload =
-    /^dist\/en\/(?:categories|products)\//.test(file) &&
+    /^dist\/(?:en\/(?:categories|products)|fr\/(?:categories|produits))\//.test(file) &&
     /<link rel="preload" as="image" imagesrcset="https:\/\/cdn\.sanity\.io\/images\//.test(html);
-  if (file === 'dist/en/index.html' || hasRemotePhotoPreload) {
+  if (/^dist\/(?:en|fr)\/index\.html$/.test(file) || hasRemotePhotoPreload) {
     // Parallelize the remote lead photo with the rest of the initial render.
     // Astro emits base-prefixed asset URLs, so these styles retain their font and image paths.
     for (const [tag, filename] of html.matchAll(

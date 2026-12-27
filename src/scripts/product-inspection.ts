@@ -4,7 +4,9 @@ const dialog = document.querySelector<HTMLDialogElement>('[data-product-inspecti
 if (dialog) {
   const root = dialog;
   const tr = root.dataset.locale === 'tr';
-  const text = (a: string, b: string) => (tr ? a : b);
+  const fr = root.dataset.locale === 'fr';
+  const text = (turkish: string, english: string, french: string) =>
+    tr ? turkish : fr ? french : english;
   const host = root.querySelector<HTMLElement>('[data-inspection-host]')!;
   const reference = root.querySelector<HTMLElement>('[data-inspection-reference]')!;
   const status = root.querySelector<HTMLElement>('[data-inspection-status]')!;
@@ -138,6 +140,7 @@ if (dialog) {
     root.querySelector('[data-inspection-label]')!.textContent = text(
       'REFERANS GÖRSEL',
       'REFERENCE IMAGE',
+      'IMAGE DE RÉFÉRENCE',
     );
     root
       .querySelectorAll<HTMLButtonElement>(
@@ -147,11 +150,12 @@ if (dialog) {
     if (load) {
       load.hidden = false;
       load.disabled = false;
-      load.textContent = text('Yeniden deneyin', 'Try again');
+      load.textContent = text('Yeniden deneyin', 'Try again', 'Réessayer');
     }
     status.textContent = text(
       '3D model yüklenemedi. Referans görseli görüntüleniyor.',
       'The model could not load. The reference image remains available.',
+      'Le modèle n’a pas pu être chargé. L’image de référence reste affichée.',
     );
   };
   // No library or model is downloaded unless an approved model is registered and the buyer requests it.
@@ -159,7 +163,11 @@ if (dialog) {
     if (viewer || !root.dataset.modelSrc) return;
     load.disabled = true;
     const attempt = ++loadAttempt;
-    status.textContent = text('3D model hazırlanıyor…', 'Preparing the 3D model…');
+    status.textContent = text(
+      '3D model hazırlanıyor…',
+      'Preparing the 3D model…',
+      'Préparation du modèle 3D…',
+    );
     timeout = setTimeout(fail, 30000);
     try {
       await import('@google/model-viewer');
@@ -198,10 +206,15 @@ if (dialog) {
           load.hidden = true;
           if (selected >= 0) focusCamera(selected);
           else root.querySelector('[data-inspection-view]')?.setAttribute('aria-pressed', 'true');
-          root.querySelector('[data-inspection-label]')!.textContent = text('3D MODEL', '3D MODEL');
+          root.querySelector('[data-inspection-label]')!.textContent = text(
+            '3D MODEL',
+            '3D MODEL',
+            'MODÈLE 3D',
+          );
           status.textContent = text(
             'Döndürmek için sürükleyin · Yakınlaştırmak için kaydırın veya sıkıştırın',
             'Drag to rotate · Scroll or pinch to zoom',
+            'Faites glisser pour pivoter · Molette ou pincement pour zoomer',
           );
           root
             .querySelectorAll<HTMLButtonElement>(
@@ -243,10 +256,12 @@ if (dialog) {
         ? text(
             'Kaydırmak için Shift tuşuyla sürükleyin veya iki parmağınızı kullanın',
             'Shift-drag or use two fingers to pan',
+            'Faites glisser avec la touche Maj ou deux doigts pour déplacer',
           )
         : text(
             'Döndürmek için sürükleyin · Yakınlaştırmak için kaydırın',
             'Drag to rotate · Scroll to zoom',
+            'Faites glisser pour pivoter · Molette pour zoomer',
           );
     }),
   );

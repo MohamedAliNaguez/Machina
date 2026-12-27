@@ -27,13 +27,15 @@ test('unloading arithmetic remains an assumed rate calculation and rejects inval
   assert.equal(estimateUnloading(NaN, 20, 5), undefined);
 });
 test('RFQ briefs preserve unknowns, bound input lengths and localise the actual message', () => {
-  const en = buildRfq({ material: 'Portland cement', destination: 'Kenya' }, false);
+  const en = buildRfq({ material: 'Portland cement', destination: 'Kenya' }, 'en');
   assert.ok(en.includes('Material and bulk density: Portland cement'));
   assert.ok(en.includes('Tractor details: To confirm'));
   assert.ok(
-    buildRfq({ destination: 'Türkiye' }, true).includes('Hedef ülke / teslim yeri: Türkiye'),
+    buildRfq({ destination: 'Türkiye' }, 'tr').includes('Hedef ülke / teslim yeri: Türkiye'),
   );
-  assert.ok(buildRfq({ material: 'x'.repeat(10000) }, false).length < 4000);
+  assert.ok(buildRfq({ material: 'x'.repeat(10000) }, 'en').length < 4000);
+  assert.ok(buildRfq({ destination: 'Maroc' }, 'fr').includes('Maroc'));
+  assert.doesNotMatch(buildRfq({}, 'fr'), /To confirm|Tractor/);
 });
 import { validateContent } from '../src/lib/content';
 import { repositoryContent } from '../src/data/repository';

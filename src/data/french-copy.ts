@@ -10,11 +10,15 @@ export const frenchFamilyNames: Record<string, string> = {
 
 /** Guide headings, also used by the enquiry form. Without one, the form shows the family instead. */
 export const frenchGuideTitles: Record<string, string> = {
+  'guide-cement-bulker-enquiry':
+    'Acheter une citerne à ciment : charge utile, configuration et demande de devis',
+  'guide-cement-silo-capacity':
+    'Capacité d’un silo à ciment : calcul du stock, des livraisons et du volume',
   'guide-cement-bulker-unloading':
     'Déchargement des citernes à ciment : choix du compresseur, débit et coûts d’exploitation',
 };
 
-/** What French links to a guide say. English guides add "(en anglais)". */
+/** What French links to a guide say. */
 export const frenchGuideLinks: Record<string, string> = {
   'guide-cement-bulker-unloading':
     'Guide du dépotage des citernes à ciment et du choix du compresseur',

@@ -1,7 +1,11 @@
 {
   "/en/": {
-    "lastmod": "2026-12-14",
-    "content": "e73adf8333a4e9d8"
+    "lastmod": "2026-12-27",
+    "content": "a18a354e79e005e3"
+  },
+  "/en/about/": {
+    "lastmod": "2026-12-27",
+    "content": "131cb6edd0f2d392"
   },
   "/en/categories/cement-bulker/": {
     "lastmod": "2026-12-27",
@@ -31,68 +35,320 @@
     "lastmod": "2026-12-18",
     "content": "adc87e830d8ce349"
   },
+  "/en/guides/": {
+    "lastmod": "2026-12-27",
+    "content": "572757a7f697b076"
+  },
+  "/en/guides/cement-bulker-quotation-checklist/": {
+    "lastmod": "2026-12-27",
+    "content": "2d6a5936ceae75cc"
+  },
   "/en/guides/cement-bulker-unloading-compressor-selection/": {
-    "lastmod": "2026-12-23",
-    "content": "a74c24ce75d48917"
+    "lastmod": "2026-12-27",
+    "content": "f41e754609065312"
+  },
+  "/en/guides/cement-silo-capacity-selection-guide/": {
+    "lastmod": "2026-12-27",
+    "content": "43fbb9a3b4fba731"
+  },
+  "/en/privacy/": {
+    "lastmod": "2026-12-27",
+    "content": "70a8f1d18a2ab276"
+  },
+  "/en/products/": {
+    "lastmod": "2026-12-27",
+    "content": "2590ff7da6869245"
+  },
+  "/en/products/bnb-102-diesel/": {
+    "lastmod": "2026-12-27",
+    "content": "f7b86ccaff4d1114"
+  },
+  "/en/products/bnb-102-electric/": {
+    "lastmod": "2026-12-27",
+    "content": "9993a2aca78aefe7"
+  },
+  "/en/products/bnb-72-d/": {
+    "lastmod": "2026-12-27",
+    "content": "ea46701b48674e28"
+  },
+  "/en/products/bnb-72-e/": {
+    "lastmod": "2026-12-27",
+    "content": "2a06b347a9dce689"
+  },
+  "/en/products/custom-mixer/": {
+    "lastmod": "2026-12-27",
+    "content": "3515273bceff8b71"
+  },
+  "/en/products/double-wall-fuel-storage-tank/": {
+    "lastmod": "2026-12-27",
+    "content": "a462ded4b1d260c0"
+  },
+  "/en/products/fuel-tanker-trailer/": {
+    "lastmod": "2026-12-27",
+    "content": "c1b54a93df2d2cf1"
+  },
+  "/en/products/lightweight/": {
+    "lastmod": "2026-12-27",
+    "content": "957c3daff691f576"
   },
   "/en/products/lpg-bobtail/": {
     "lastmod": "2026-12-27",
-    "content": "c9e7f1091ee8f0a2"
+    "content": "7b1493ea0cf6f9eb"
   },
   "/en/products/lpg-bulk-storage-tank/": {
     "lastmod": "2026-12-27",
     "content": "3bcd17c755d19668"
   },
+  "/en/products/lpg-dispenser-skid-system/": {
+    "lastmod": "2026-12-27",
+    "content": "d798c78b1974ad26"
+  },
   "/en/products/lpg-domestic-tank/": {
     "lastmod": "2026-12-27",
     "content": "d952ff98cb18b56f"
   },
+  "/en/products/lpg-scale-skid-system/": {
+    "lastmod": "2026-12-27",
+    "content": "7ce423157539a016"
+  },
   "/en/products/lpg-semi-trailer/": {
     "lastmod": "2026-12-27",
-    "content": "6bffd2833f1d5796"
+    "content": "64d39c482690fa85"
   },
   "/en/products/lpg-vaporiser/": {
     "lastmod": "2026-12-27",
     "content": "e70707c73b44575f"
   },
+  "/en/products/semi-trailer-mixer/": {
+    "lastmod": "2026-12-27",
+    "content": "5541fbb0c4636499"
+  },
+  "/en/products/silos-1000-2000/": {
+    "lastmod": "2026-12-27",
+    "content": "105d2eab68ffb2f7"
+  },
+  "/en/products/silos-150-200-250/": {
+    "lastmod": "2026-12-27",
+    "content": "66f8b349c0a51f99"
+  },
+  "/en/products/silos-2000-2500-3000/": {
+    "lastmod": "2026-12-27",
+    "content": "96c84c3dc97d8313"
+  },
+  "/en/products/silos-25-30-50/": {
+    "lastmod": "2026-12-27",
+    "content": "c9ad433f669b3916"
+  },
+  "/en/products/silos-300-500/": {
+    "lastmod": "2026-12-27",
+    "content": "cf0d2082ae950c19"
+  },
+  "/en/products/silos-500-1000/": {
+    "lastmod": "2026-12-27",
+    "content": "6ad5e79958f26631"
+  },
+  "/en/products/silos-75-100-125/": {
+    "lastmod": "2026-12-27",
+    "content": "fd20e92fb13beb38"
+  },
+  "/en/products/single-wall-fuel-storage-tank/": {
+    "lastmod": "2026-12-27",
+    "content": "c339b5d78bdeeb71"
+  },
+  "/en/products/standard-concrete-mixer/": {
+    "lastmod": "2026-12-27",
+    "content": "69899381f6595a3d"
+  },
+  "/en/products/tunnel-mixer/": {
+    "lastmod": "2026-12-27",
+    "content": "69c5eaeb91ff7d84"
+  },
   "/en/products/v-type-silobas/": {
     "lastmod": "2026-12-27",
     "content": "dce457a312f5f6ba"
   },
+  "/en/products/w-type-silobas/": {
+    "lastmod": "2026-12-27",
+    "content": "e813576383de5799"
+  },
+  "/en/products/wet-system/": {
+    "lastmod": "2026-12-27",
+    "content": "c88a1e3a3464b1ba"
+  },
   "/fr/": {
     "lastmod": "2026-12-27",
-    "content": "01857b4fab9bc9cc"
+    "content": "97688aad7dc7e6f7"
+  },
+  "/fr/a-propos/": {
+    "lastmod": "2026-12-27",
+    "content": "a5bcf03edc6fd180"
   },
   "/fr/categories/camions-malaxeurs-beton/": {
     "lastmod": "2026-12-27",
-    "content": "12cca244e30be438"
+    "content": "d5cd93e836d9fce5"
   },
   "/fr/categories/citernes-a-ciment/": {
     "lastmod": "2026-12-27",
-    "content": "949d388841149a89"
+    "content": "ffa2ab66661224e0"
   },
   "/fr/categories/citernes-cuves-carburant/": {
     "lastmod": "2026-12-27",
-    "content": "6b5a6b7d85751f8a"
+    "content": "4483def4ac144707"
   },
   "/fr/categories/citernes-reservoirs-gpl/": {
     "lastmod": "2026-12-27",
-    "content": "b915e7cec47014d0"
+    "content": "6d1db3218bf094ca"
   },
   "/fr/categories/compresseurs-citerne-ciment/": {
     "lastmod": "2026-12-27",
-    "content": "4d007124bd643bfe"
+    "content": "050f9016dfbc32d4"
   },
   "/fr/categories/silos-a-ciment/": {
     "lastmod": "2026-12-27",
-    "content": "e0378afec2206197"
+    "content": "b7b8cc1f121c4faf"
+  },
+  "/fr/confidentialite/": {
+    "lastmod": "2026-12-27",
+    "content": "1966954101a9e0f1"
   },
   "/fr/contact/": {
     "lastmod": "2026-12-27",
-    "content": "9b5078bc402c8582"
+    "content": "927a60d36a7c881a"
+  },
+  "/fr/guides/": {
+    "lastmod": "2026-12-27",
+    "content": "4dcee354c9f32ce1"
+  },
+  "/fr/guides/acheter-citerne-a-ciment-devis/": {
+    "lastmod": "2026-12-27",
+    "content": "a33759f74e3afeaa"
+  },
+  "/fr/guides/capacite-silo-a-ciment-calcul/": {
+    "lastmod": "2026-12-27",
+    "content": "92d27f29fabb4ec2"
   },
   "/fr/guides/depotage-citerne-ciment-choix-compresseur/": {
     "lastmod": "2026-12-27",
-    "content": "1129d23ad061d9c3"
+    "content": "bf73bfb7493bf3de"
+  },
+  "/fr/produits/": {
+    "lastmod": "2026-12-27",
+    "content": "0d71e824079ea4b8"
+  },
+  "/fr/produits/camion-citerne-gpl-bobtail/": {
+    "lastmod": "2026-12-27",
+    "content": "ec0d0b9011741394"
+  },
+  "/fr/produits/camion-malaxeur-beton-allege/": {
+    "lastmod": "2026-12-27",
+    "content": "a681ca56bd3867fa"
+  },
+  "/fr/produits/camion-malaxeur-beton-standard/": {
+    "lastmod": "2026-12-27",
+    "content": "4eff6f6cbd3b5bf0"
+  },
+  "/fr/produits/camion-malaxeur-beton-voie-humide/": {
+    "lastmod": "2026-12-27",
+    "content": "7363d2bcfd7cfa62"
+  },
+  "/fr/produits/citerne-a-ciment-type-v/": {
+    "lastmod": "2026-12-27",
+    "content": "f6c3eff60bb533b7"
+  },
+  "/fr/produits/citerne-a-ciment-type-w/": {
+    "lastmod": "2026-12-27",
+    "content": "60b3362e9aa49f98"
+  },
+  "/fr/produits/citerne-gpl-domestique/": {
+    "lastmod": "2026-12-27",
+    "content": "bacb1a47fab46b4e"
+  },
+  "/fr/produits/compresseur-diesel-bnb-102-d/": {
+    "lastmod": "2026-12-27",
+    "content": "7409d6d65af3f910"
+  },
+  "/fr/produits/compresseur-diesel-bnb-72-d/": {
+    "lastmod": "2026-12-27",
+    "content": "3f8863979a737bc9"
+  },
+  "/fr/produits/compresseur-electrique-bnb-102-e/": {
+    "lastmod": "2026-12-27",
+    "content": "51a0b4845b4b590d"
+  },
+  "/fr/produits/compresseur-electrique-bnb-72-e/": {
+    "lastmod": "2026-12-27",
+    "content": "6e6894388b4beacd"
+  },
+  "/fr/produits/cuve-carburant-double-paroi/": {
+    "lastmod": "2026-12-27",
+    "content": "c67a262a07d659a9"
+  },
+  "/fr/produits/cuve-carburant-simple-paroi/": {
+    "lastmod": "2026-12-27",
+    "content": "424b735f70320f69"
+  },
+  "/fr/produits/malaxeur-beton-sur-mesure/": {
+    "lastmod": "2026-12-27",
+    "content": "b351da5db9d68bf5"
+  },
+  "/fr/produits/malaxeur-beton-tunnel/": {
+    "lastmod": "2026-12-27",
+    "content": "f73d4ceb3ecde224"
+  },
+  "/fr/produits/reservoir-stockage-gpl/": {
+    "lastmod": "2026-12-27",
+    "content": "cf0ea9ea768d545d"
+  },
+  "/fr/produits/semi-remorque-citerne-carburant/": {
+    "lastmod": "2026-12-27",
+    "content": "dc6f61fef2e788ed"
+  },
+  "/fr/produits/semi-remorque-citerne-gpl/": {
+    "lastmod": "2026-12-27",
+    "content": "377866b803485e65"
+  },
+  "/fr/produits/semi-remorque-malaxeur-beton/": {
+    "lastmod": "2026-12-27",
+    "content": "f4689718b34006ce"
+  },
+  "/fr/produits/silo-a-ciment-1000-tonnes/": {
+    "lastmod": "2026-12-27",
+    "content": "a5c8e824c656d2cb"
+  },
+  "/fr/produits/silo-a-ciment-2000-tonnes/": {
+    "lastmod": "2026-12-27",
+    "content": "f1512d73e9a6b5fb"
+  },
+  "/fr/produits/silos-a-ciment-150-200-250-tonnes/": {
+    "lastmod": "2026-12-27",
+    "content": "94e154b229902ccc"
+  },
+  "/fr/produits/silos-a-ciment-25-30-50-tonnes/": {
+    "lastmod": "2026-12-27",
+    "content": "58802452422e2641"
+  },
+  "/fr/produits/silos-a-ciment-2500-3000-tonnes/": {
+    "lastmod": "2026-12-27",
+    "content": "13cd151b727ab0a2"
+  },
+  "/fr/produits/silos-a-ciment-300-500-tonnes/": {
+    "lastmod": "2026-12-27",
+    "content": "83c1f01497705ed0"
+  },
+  "/fr/produits/silos-a-ciment-75-100-125-tonnes/": {
+    "lastmod": "2026-12-27",
+    "content": "90ac4a1df4003d31"
+  },
+  "/fr/produits/skid-gpl-distributeur/": {
+    "lastmod": "2026-12-27",
+    "content": "4c7a6b681d606381"
+  },
+  "/fr/produits/skid-gpl-remplissage-bouteilles-bascule/": {
+    "lastmod": "2026-12-27",
+    "content": "77347b5dc3bc031e"
+  },
+  "/fr/produits/vaporiseur-gpl/": {
+    "lastmod": "2026-12-27",
+    "content": "1f407f9eff6c82db"
   }
 }

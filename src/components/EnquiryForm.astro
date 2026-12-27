@@ -6,6 +6,8 @@ import { l, url } from '../lib/i18n';
 import type { EnquiryLocale } from '../lib/types';
 import { hostedEnquiryEndpoint, enquiryProvider } from '../lib/sales-email';
 import { getProductBuying } from '../data/product-buying';
+import { productName } from '../lib/localized-catalogue';
+import { frenchText } from '../lib/french-text';
 import { frenchFamilyNames, frenchGuideTitles } from '../data/french-copy';
 import { getCountries, getCountryCallingCode } from 'libphonenumber-js/min';
 interface Props {
@@ -25,7 +27,11 @@ const guideOptions = articles
   );
 const selected = machines.find((machine) => machine.id === machineId);
 const enquiryHint = (id?: string) =>
-  id && locale !== 'fr' ? getProductBuying(id, locale)?.enquiry.join(' · ') : undefined;
+  id
+    ? getProductBuying(id, catalogueLocale)
+        ?.enquiry.map((item) => (locale === 'fr' && frenchText(item)) || item)
+        .join(' · ')
+    : undefined;
 const initialHint = enquiryHint(selected?.id);
 const staticHosting = enquiryProvider === 'formspree';
 const emailDelivery = !!hostedEnquiryEndpoint;
@@ -76,11 +82,7 @@ const phoneCountries = getCountries()
       </button>
     </div>
   </div>
-  <div
-    class="form-field machine-chooser"
-    data-machine-chooser
-    hidden={!!selected || locale === 'fr'}
-  >
+  <div class="form-field machine-chooser" data-machine-chooser hidden={!!selected}>
     <label for="enquiry-machine">
       {l(locale, 'İlgilendiğiniz ürün', 'Product of interest', 'Produit recherché')}{' '}
       <span>{l(locale, '(isteğe bağlı)', '(optional)', '(facultatif)')}</span>
@@ -99,15 +101,14 @@ const phoneCountries = getCountries()
             .map((m) => (
               <option
                 value={m.id}
-                lang={locale === 'fr' ? catalogueLocale : undefined}
                 selected={m.id === machineId}
-                data-model={m.model}
+                data-model={locale === 'fr' ? productName(m, locale) : m.model}
                 data-family={m.categoryId}
                 data-image={m.images[0] ? withBase(m.images[0].src) : undefined}
                 data-sample={m.sample}
                 data-enquiry-hint={enquiryHint(m.id)}
               >
-                {m.name[catalogueLocale]}
+                {productName(m, locale)}
               </option>
             ))}
         </optgroup>
@@ -235,7 +236,7 @@ const phoneCountries = getCountries()
       </>
     )}
     {l(locale, 'Göndermeden önce ', 'Read our ', 'Consultez notre ')}
-    <a href={locale === 'fr' ? '#confidentialite' : url(locale, 'privacy')}>
+    <a href={url(locale, 'privacy')}>
       {l(locale, 'gizlilik bildirimini', 'privacy notice', 'notice de confidentialité')}
     </a>
     {l(locale, ' okuyun', ' before submitting', ' avant l’envoi')}
@@ -287,28 +288,6 @@ const phoneCountries = getCountries()
     </p>
   </noscript>
 </form>
-{locale === 'fr' && (
-  <section id="confidentialite" class="privacy-help">
-    <h3>Confidentialité de votre demande</h3>
-    <p>Vos coordonnées et votre message servent à traiter votre demande commerciale.</p>
-    {emailDelivery && (
-      <p>
-        Les demandes sont conservées par notre prestataire de formulaire et dans la boîte de
-        réception du service commercial. Consultez la{' '}
-        <a href="https://formspree.io/legal/privacy-policy/">
-          politique de confidentialité du prestataire
-        </a>{' '}
-        (en anglais).
-      </p>
-    )}
-    {settings.email && (
-      <p>
-        Pour toute question sur vos données, écrivez à{' '}
-        <a href={'mailto:' + settings.email}>{settings.email}</a>.
-      </p>
-    )}
-  </section>
-)}
 <style>
   .product-enquiry-hint {
     margin: 0;
@@ -340,7 +319,7 @@ const phoneCountries = getCountries()
       const option = select.selectedOptions[0],
         has = !!select.value;
       context.hidden = !has;
-      chooser.hidden = has || form.dataset.locale === 'fr';
+      chooser.hidden = has;
       const hintText = option?.dataset.enquiryHint || '';
       hint.textContent = hintText;
       hint.hidden = !hintText;
@@ -357,9 +336,7 @@ const phoneCountries = getCountries()
     form.querySelector('[data-remove-machine]')?.addEventListener('click', () => {
       select.value = '';
       update();
-      // The French form has no product list to return to, so keep focus at the top of the form.
-      if (chooser.hidden) form.querySelector<HTMLElement>('[data-enquiry-heading]')?.focus();
-      else select.focus();
+      select.focus();
       const params = new URLSearchParams(location.search);
       params.delete('product');
       params.delete('machine');

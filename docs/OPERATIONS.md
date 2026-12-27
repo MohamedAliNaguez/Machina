@@ -2,11 +2,13 @@
 
 ## Current Cloudflare deployment
 
-The live site is the Cloudflare Pages project `technicsan`, served at https://technicsan.com with managed HTTPS. The domain is registered at Namecheap, and Cloudflare manages its DNS. [Company email](#company-email) runs on Zoho Mail. Formspree handles sales enquiries. Approved pages are open to search and every other page is `noindex`. See [SEO release](SEO-RELEASE.md) for the search rules and the [migration record](CLOUDFLARE-MIGRATION.md) for the hosting history.
+The live site is the Cloudflare Pages project `technicsan`, served at https://technicsan.com with managed HTTPS. The domain is registered at Namecheap, and Cloudflare manages its DNS. [Company email](#company-email) runs on Zoho Mail. Formspree handles sales enquiries. Complete pages are open to search in English and French. See [SEO release](SEO-RELEASE.md) for the search rules and the [migration record](CLOUDFLARE-MIGRATION.md) for the hosting history.
 
-Nothing deploys automatically. Pushing to GitHub runs the **Verify website** checks only, and publishing in Sanity does not rebuild the site. Every deployment needs the owner's approval.
+A daily Claude task publishes Sanity and code changes with `npm run site:publish`. See [Automatic translating and publishing](PUBLISHING.md). Pushing to GitHub on its own runs the **Verify website** checks only.
 
-### Deploy
+### Deploy by hand
+
+Use these steps only if `npm run site:publish` cannot run.
 
 1. Run the checks in [SEO release](SEO-RELEASE.md#verification) and note the current production deployment ID, so you can roll back to it.
 2. Run `npm run cloudflare:build`. It reads published Sanity content, checks the approved search paths and builds `dist`.
@@ -97,7 +99,7 @@ The retry job removes expired rate-limit hashes. Enquiry retention/deletion must
 
 ## Publishing and authenticated previews
 
-Sanity content is read when the site is built, so a published change appears on the website only after the next approved deployment. There is no deployment hook or automatic publishing. The site never exposes a CMS token to the browser. If a build fails, the last successful deployment stays live.
+Sanity content is read when the site is built, so a published change appears on the website after the next daily publishing run. The site never exposes a CMS token to the browser. If a build fails, the last successful deployment stays live.
 
 The Studio Bilingual preview reads the authenticated displayed document; it does not publicly fetch drafts. For full-site draft builds use `SANITY_PREVIEW=true`, a least-privilege server/build `SANITY_READ_TOKEN`, and `PUBLIC_LAUNCH_READY=false`. Restrict the preview host with Cloudflare Access before deployment. Never put draft builds on the production domain. Search directives do not provide confidentiality.
 

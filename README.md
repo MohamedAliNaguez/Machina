@@ -1,10 +1,10 @@
 # TECHNICSAN
 
-An English Astro product catalogue for TECHNICSAN with six equipment families: **Cement bulkers, LPG, Compressors, Mixers, Silos, and Fuel Tankers & Storage Tanks**. Sanity holds 27 published products, and the site builds 29 product pages because the electric and diesel BNB 102 pages come from the repository. The site also has galleries, family and search filters, three published guides and a sales enquiry form. French Home and Contact are in review, and the Turkish site is retired. Products and guides are edited in the company's free Sanity project. Product pages stay out of search until their technical facts and photographs are approved. Shared branding is documented in `DESIGN.md`; scalable logo assets live in `public/brand/`.
+An English Astro product catalogue for TECHNICSAN with six equipment families: **Cement bulkers, LPG, Compressors, Mixers, Silos, and Fuel Tankers & Storage Tanks**. Sanity holds 27 published products, and the site builds 29 product pages because the electric and diesel BNB 102 pages come from the repository. The site also has galleries, family and search filters, three published guides and a sales enquiry form. The whole site is in English and French, and the Turkish site is retired. Products and guides are edited in the company's free Sanity project. Shared branding is documented in `DESIGN.md`; scalable logo assets live in `public/brand/`.
 
 ## Cloudflare Pages hosting
 
-The live website is hosted on [Cloudflare Pages](https://technicsan.com/en/). The domain stays registered at Namecheap; Cloudflare manages DNS and valid HTTPS for the apex and www. Company email runs on Zoho Mail, and enquiries go through Formspree. Search indexing is on for approved pages only: Home, Contact, the six category pages and the cement bulker unloading guide. Every other page, including all product pages, is `noindex`.
+The live website is hosted on [Cloudflare Pages](https://technicsan.com/en/). The domain stays registered at Namecheap; Cloudflare manages DNS and valid HTTPS for the apex and www. Company email runs on Zoho Mail, and enquiries go through Formspree. The whole site is published in English and French and open to search. See [Automatic translating and publishing](docs/PUBLISHING.md).
 
 Use `npm run cloudflare:build` to validate and build published Sanity content, and `npm run cloudflare:deploy` to publish using the owner account. The manual-only GitHub workflow runs the same deployment. See [migration status](docs/CLOUDFLARE-MIGRATION.md) for the hosting history. Pushes and Sanity edits do not automatically publish.
 
@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:4321/en/** (the default) or the French review pages at **http://127.0.0.1:4321/fr/**. The development API automatically creates `.local/enquiries.sqlite` using Node's built-in SQLite. It stores example submissions locally and never sends real emails. Use invented contact details while testing.
+Open **http://127.0.0.1:4321/en/** (the default) or the French site at **http://127.0.0.1:4321/fr/**. The development API automatically creates `.local/enquiries.sqlite` using Node's built-in SQLite. It stores example submissions locally and never sends real emails. Use invented contact details while testing.
 
 ```sh
 npm run check
@@ -50,12 +50,12 @@ See [design rules](DESIGN.md), [content/launch requirements](docs/CONTENT.md), [
 
 ## Preview and launch
 
-`npm run build` creates a review build that is entirely **noindex**, has an empty sitemap and uses sample labels. `npm run cloudflare:build` creates the production build, which releases approved pages to search. No sales contact destinations are invented.
+`npm run build` creates a review build that is entirely **noindex**, has an empty sitemap and uses sample labels. `npm run cloudflare:build` creates the production build, which opens complete pages to search. `npm run site:publish` builds, tests and releases it. No sales contact destinations are invented.
 
-Production requires genuine company copy, approved machine images/specifications, reviewed translations and privacy copy, actual contact details, and provider configuration. `PUBLIC_LAUNCH_READY=true` requires valid production HTTPS and approved company details. Individual pages additionally need language-specific SEO and evidence approval; pending products can coexist with approved company/category pages. See the launch preflight in the operations guide. All accounts should belong to the company. The old GitHub Pages address redirects to technicsan.com. No paid provider plan has been enabled.
+Production requires genuine company copy, approved machine images/specifications, reviewed translations and privacy copy, actual contact details, and provider configuration. `PUBLIC_LAUNCH_READY=true` requires valid production HTTPS and approved company details. Individual pages also need complete content and French text. See the launch preflight in the operations guide. All accounts should belong to the company. The old GitHub Pages address redirects to technicsan.com. No paid provider plan has been enabled.
 
 The approved steel interior screen family is implemented across the public templates. See [visual and functional review](design-qa.md) for comparison evidence, tested journeys and remaining launch inputs.
 
 ## SEO release workflow
 
-See [SEO release and measurement](docs/SEO-RELEASE.md) for the export-language rollout, Search readiness checklist and deployment checks. `npm run seo:audit` reports missing approvals. The manual Cloudflare deployment workflow defaults to releasing approved pages to search and runs production preflight. Turn off `search_release` to create a fully excluded review deployment.
+See [SEO release and measurement](docs/SEO-RELEASE.md) for the export-language rollout, Search readiness checklist and deployment checks. `npm run seo:audit` reports pages with missing content. The manual Cloudflare deployment workflow defaults to opening complete pages to search and runs production preflight. Turn off `search_release` to create a fully excluded review deployment.

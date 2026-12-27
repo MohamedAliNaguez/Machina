@@ -208,26 +208,24 @@ const privacySections = [
           <p>{settings.privacyNotice[locale]}</p>
         ) : (
           <>
-            <div class="draft-notice">
-              <strong>
-                {l(
-                  locale,
-                  'TASLAK DÜZEN · İÇERİK İNCELEME BEKLİYOR',
-                  'DRAFT LAYOUT · CONTENT PENDING REVIEW',
-                )}
-              </strong>
-              <p>
-                {l(
-                  locale,
-                  hostedEnquiryEndpoint
-                    ? 'Şirketin tam gizlilik bildirimi inceleme aşamasındadır. Aşağıdaki bilgiler, etkin satış talep formunun nasıl çalıştığını açıklar.'
-                    : 'Şirketin onaylı gizlilik bildirimi yayımdan önce tamamlanacaktır. Bu önizlemede yalnızca örnek bilgiler kullanın.',
-                  hostedEnquiryEndpoint
-                    ? 'The full company notice is under review. The information below explains how the active sales enquiry form works.'
-                    : 'The company notice must be completed before launch. Use sample information only in this preview.',
-                )}
-              </p>
-            </div>
+            {!hostedEnquiryEndpoint && (
+              <div class="draft-notice">
+                <strong>
+                  {l(
+                    locale,
+                    'TASLAK DÜZEN · İÇERİK İNCELEME BEKLİYOR',
+                    'DRAFT LAYOUT · CONTENT PENDING REVIEW',
+                  )}
+                </strong>
+                <p>
+                  {l(
+                    locale,
+                    'Şirketin onaylı gizlilik bildirimi yayımdan önce tamamlanacaktır. Bu önizlemede yalnızca örnek bilgiler kullanın.',
+                    'The company notice must be completed before launch. Use sample information only in this preview.',
+                  )}
+                </p>
+              </div>
+            )}
             {hostedEnquiryEndpoint && (
               <section>
                 <h2>{l(locale, 'Satış talep formu', 'Sales enquiry form')}</h2>

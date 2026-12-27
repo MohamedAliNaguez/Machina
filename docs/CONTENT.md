@@ -31,7 +31,7 @@ The TECHNICSAN name/logo, Ankara location and the original five product types we
 
 Legal company details, exact address, represented brands, certifications, history, customer names and business claims remain unverified. Do not infer these from reference sites.
 
-Three guides are published: the cement bulker quotation checklist, cement bulker unloading and cement silo capacity. Only the unloading guide is approved for search. Four private drafts remain in Sanity for LPG enquiries, compressor selection, mixer and chassis matching, and silo enquiries. Complete actual authorship, sources, image descriptions and technical review before publishing. Search approval also requires real publication and review dates. Do not invent operating parameters, certificates, reviews, prices or endorsements.
+Three guides are published: the cement bulker quotation checklist, cement bulker unloading and cement silo capacity. All three are open to search in English and French. Four private drafts remain in Sanity for LPG enquiries, compressor selection, mixer and chassis matching, and silo enquiries. Complete actual authorship, sources, image descriptions and technical review before publishing. Search approval also requires real publication and review dates. Do not invent operating parameters, certificates, reviews, prices or endorsements.
 
 ## Search and publishing
 

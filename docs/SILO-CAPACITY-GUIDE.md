@@ -14,6 +14,6 @@ The capacity planner is implemented in `src/lib/silo-planner.ts` and the corresp
 
 Interactive tools are restricted to their supported family: this planner belongs to Silos; existing procurement tools remain restricted to Cement bulker. The editor exposes the planner in each section's tool menu and allows explicit related-guide references. Related links work in both directions and only display a guide if that language is published.
 
-The article is English only. The Turkish slug is reserved but not published. SEO approval remains pending; no author, reviewer or review date is invented. Existing Home/Contact search eligibility and the independent Online/Maintenance control remain unchanged.
+The article is published in English and French and open to search. The Turkish slug is reserved but not published; no author, reviewer or review date is invented. Existing Home/Contact search eligibility and the independent Online/Maintenance control remain unchanged.
 
 Validation covers the complete manuscript, the worked calculations, density scenarios, invalid inputs, loaded figure assets, related links, calculator controls, mobile overflow and automated accessibility. Existing guide browsing and procurement calculators are checked alongside the new guide.

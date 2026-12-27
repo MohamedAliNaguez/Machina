@@ -42,9 +42,7 @@ const copy = labels(locale);
 const { categories } = await getContent();
 const category = categories.find((item) => item.id === machine.categoryId)!;
 const family = familyName(category, locale);
-// Product pages are in English only, so French cards open those and say so.
 const href = url(locale, 'machines', machine.slug[record]);
-const hreflang = locale === 'fr' ? 'en' : undefined;
 const cover =
   machine.images.find((image) => image.alt.en === buying?.cardImageAlt) ?? machine.images[0];
 const modelBadge =
@@ -84,10 +82,7 @@ const portraitSiloCover =
           : undefined
       }
       href={href}
-      hreflang={hreflang}
-      aria-label={[name, modelBadge, pendingLabel, hreflang && 'en anglais']
-        .filter(Boolean)
-        .join(' · ')}
+      aria-label={[name, modelBadge, pendingLabel].filter(Boolean).join(' · ')}
     >
       {modelBadge && <span class="product-model-badge">{modelBadge}</span>}
       {pendingLabel ? (
@@ -109,17 +104,15 @@ const portraitSiloCover =
   <div class="machine-card-body">
     {!grouped && <span class="pressure-product-type">{family}</span>}
     <Heading>
-      <a href={href} hreflang={hreflang}>
-        {name}
-      </a>
+      <a href={href}>{name}</a>
     </Heading>
     <p class="machine-category">{summary}</p>
     {!machine.sample && machine.status !== 'available' && (
       <span class:list={['card-stock', machine.status]}>{copy[machine.status]}</span>
     )}
     {relationship && <p class="equipment-relationship">{relationship}</p>}
-    <a class="text-link card-view" href={href} hreflang={hreflang}>
-      {l(locale, 'Ürünü inceleyin', 'View product', 'Voir le produit (en anglais)')}
+    <a class="text-link card-view" href={href}>
+      {l(locale, 'Ürünü inceleyin', 'View product', 'Voir le produit')}
     </a>
   </div>
 </article>

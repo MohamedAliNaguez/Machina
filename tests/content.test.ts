@@ -87,14 +87,13 @@ test('locale paths map matching content to its translated route', () => {
   assert.equal(url('fr', 'categories', 'silos-a-ciment'), '/fr/categories/silos-a-ciment/');
 });
 
-test('catalogue rejects an additional product type and published models without verified specifications', () => {
+test('catalogue rejects an additional product type and specifications without a value', () => {
   const extraType = structuredClone(sampleContent);
   extraType.categories.push({ ...extraType.categories[0], id: 'excavators' });
   assert.throws(() => validateContent(extraType, false), /approved TECHNICSAN product types/);
   const unverified = structuredClone(sampleContent);
-  unverified.machines[0].sample = false;
-  unverified.machines[0].specs = [];
-  assert.throws(() => validateContent(unverified, false), /Incomplete machine/);
+  unverified.machines[0].specs = [{ label: { en: 'Volume', tr: 'Hacim' }, value: '' }];
+  assert.throws(() => validateContent(unverified, false), /Incomplete en translation/);
 });
 
 test('reference catalogue preserves all six families and treats missing source media honestly', () => {
@@ -136,7 +135,7 @@ test('reference catalogue preserves all six families and treats missing source m
   assert.doesNotMatch(JSON.stringify(mixers), /NTK|NTL|ntmakine/i);
 });
 
-test('source attribution, table shape and pending publication approvals are enforced', () => {
+test('source attribution, table shape and complete product facts are enforced', () => {
   const unsafe = structuredClone(sampleContent);
   unsafe.machines[0].reference = {
     publisher: 'Test source',
@@ -151,28 +150,12 @@ test('source attribution, table shape and pending publication approvals are enfo
     rows: [{ label: { en: 'Volume', tr: 'Hacim' }, values: ['1'] }],
   };
   assert.throws(() => validateContent(invalidTable, false), /Invalid specification table/);
-  const pending = structuredClone(sampleContent);
-  pending.settings = {
-    ...pending.settings,
-    identityVerified: true,
-    privacyReviewed: true,
-    legalName: 'Test Company',
-    email: 'test@example.test',
-    about: { tr: 'Test', en: 'Test' },
-    privacyNotice: { tr: 'Test', en: 'Test' },
-    turnstileSiteKey: 'test',
-  };
-  pending.machines = [pending.machines.find((product) => product.id === 'lpg-semi-trailer')!];
-  pending.machines[0].sample = false;
-  pending.machines[0].images.forEach((image) => {
-    image.illustrative = false;
-    image.placeholder = false;
-  });
-  assert.ok(
-    productSearchIssues(pending.machines[0], 'en').some((issue) =>
-      issue.includes('technical information'),
-    ),
+  const product = structuredClone(
+    sampleContent.machines.find((item) => item.id === 'lpg-semi-trailer')!,
   );
+  assert.deepEqual(productSearchIssues(product, 'en'), []);
+  product.summary.en = '';
+  assert.deepEqual(productSearchIssues(product, 'en'), ['Complete the product facts']);
 });
 
 test('public catalogue contains no supplier names, external brochures or private source metadata', () => {

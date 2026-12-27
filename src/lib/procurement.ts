@@ -1,3 +1,4 @@
+import type { EnquiryLocale } from './types';
 export type GuideTool =
   'payload' | 'components' | 'unloading' | 'fleet' | 'comparison' | 'rfq' | 'silo';
 export function toolSupportsCategory(tool: string, category: string) {
@@ -97,36 +98,70 @@ export const rfqFields = [
   'power',
   'documents',
 ] as const;
-export function buildRfq(values: Partial<Record<(typeof rfqFields)[number], string>>, tr: boolean) {
-  const titles = tr
-    ? [
-        'Malzeme ve yoğunluk',
-        'Hedef ülke / teslim yeri',
-        'Adet ve zamanlama',
-        'Hedef yük / hacim',
-        'Çekici bilgileri',
-        'Dolum ve boşaltma sahası',
-        'Güç beslemesi',
-        'Belgeler ve açık sorular',
-      ]
-    : [
-        'Material and bulk density',
-        'Destination / delivery place',
-        'Quantity and timing',
-        'Target payload / volume',
-        'Tractor details',
-        'Loading and receiving site',
-        'Power supply',
-        'Documents and open questions',
-      ];
+const rfqText = {
+  tr: {
+    titles: [
+      'Malzeme ve yoğunluk',
+      'Hedef ülke / teslim yeri',
+      'Adet ve zamanlama',
+      'Hedef yük / hacim',
+      'Çekici bilgileri',
+      'Dolum ve boşaltma sahası',
+      'Güç beslemesi',
+      'Belgeler ve açık sorular',
+    ],
+    heading: 'ÇİMENTO SİLOBASI — TEKLİF TALEBİ',
+    separator: ': ',
+    missing: 'Teyit edilecek',
+    closing:
+      'Lütfen önerilen konfigürasyonu, dahil ekipmanı, istisnaları ve teslim sorumluluklarını belirtin.',
+  },
+  en: {
+    titles: [
+      'Material and bulk density',
+      'Destination / delivery place',
+      'Quantity and timing',
+      'Target payload / volume',
+      'Tractor details',
+      'Loading and receiving site',
+      'Power supply',
+      'Documents and open questions',
+    ],
+    heading: 'CEMENT BULKER — REQUEST FOR QUOTATION',
+    separator: ': ',
+    missing: 'To confirm',
+    closing:
+      'Please identify the proposed configuration, included equipment, exclusions and delivery responsibilities.',
+  },
+  fr: {
+    titles: [
+      'Produit et densité apparente',
+      'Pays / lieu de livraison',
+      'Quantité et délai',
+      'Charge utile / volume visés',
+      'Tracteur',
+      'Sites de chargement et de réception',
+      'Alimentation électrique ou moteur',
+      'Documents et questions en suspens',
+    ],
+    heading: 'CITERNE À CIMENT — DEMANDE DE DEVIS',
+    separator: '\u00a0: ',
+    missing: 'À confirmer',
+    closing:
+      'Merci de préciser la configuration proposée, les équipements inclus, les exclusions et les responsabilités de livraison.',
+  },
+};
+export function buildRfq(
+  values: Partial<Record<(typeof rfqFields)[number], string>>,
+  locale: EnquiryLocale,
+) {
+  const text = rfqText[locale];
   return [
-    tr ? 'ÇİMENTO SİLOBASI — TEKLİF TALEBİ' : 'CEMENT BULKER — REQUEST FOR QUOTATION',
+    text.heading,
     ...rfqFields.map(
       (key, i) =>
-        `${titles[i]}: ${values[key]?.trim().slice(0, 300) || (tr ? 'Teyit edilecek' : 'To confirm')}`,
+        text.titles[i] + text.separator + (values[key]?.trim().slice(0, 300) || text.missing),
     ),
-    tr
-      ? 'Lütfen önerilen konfigürasyonu, dahil ekipmanı, istisnaları ve teslim sorumluluklarını belirtin.'
-      : 'Please identify the proposed configuration, included equipment, exclusions and delivery responsibilities.',
+    text.closing,
   ].join('\n\n');
 }

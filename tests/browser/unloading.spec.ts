@@ -108,10 +108,7 @@ test('the French guide pairs with English, stays in French and reaches a French 
   for (const link of await links.all()) {
     const href = (await link.getAttribute('href'))!;
     expect((await page.request.get(href)).status(), href).toBe(200);
-    if (href.startsWith('/en/')) {
-      await expect(link).toHaveAttribute('hreflang', 'en');
-      await expect(link).toContainText('(en anglais)');
-    }
+    expect(href).toMatch(/^\/fr\//);
   }
   await page.getByRole('link', { name: 'Parler de votre projet' }).click();
   await expect(page).toHaveURL(/\/fr\/contact\/\?guide=guide-cement-bulker-unloading/);
