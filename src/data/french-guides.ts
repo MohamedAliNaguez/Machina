@@ -22,6 +22,7 @@ export const frenchGuides: Partial<Record<string, FrenchGuide>> = {
     description: frenchSpacing(
       'Dépotage pneumatique du ciment : comparez les compresseurs à la pression de service et calculez le temps de dépotage et son coût pour votre flotte.',
     ),
+    publishedAt: '2026-12-27',
     figures: [
       '/images/guides/fr/systeme-depotage-pneumatique-ciment.webp',
       '/images/guides/fr/temps-depotage-citerne-ciment.webp',

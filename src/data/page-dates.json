@@ -45,7 +45,7 @@
   },
   "/fr/categories/citernes-a-ciment/": {
     "lastmod": "2026-12-27",
-    "content": "323a00c19313dc45"
+    "content": "949d388841149a89"
   },
   "/fr/categories/citernes-cuves-carburant/": {
     "lastmod": "2026-12-27",
@@ -57,7 +57,7 @@
   },
   "/fr/categories/compresseurs-citerne-ciment/": {
     "lastmod": "2026-12-27",
-    "content": "6e4a512961d14c8e"
+    "content": "4d007124bd643bfe"
   },
   "/fr/categories/silos-a-ciment/": {
     "lastmod": "2026-12-27",
@@ -66,5 +66,9 @@
   "/fr/contact/": {
     "lastmod": "2026-12-27",
     "content": "9b5078bc402c8582"
+  },
+  "/fr/guides/depotage-citerne-ciment-choix-compresseur/": {
+    "lastmod": "2026-12-27",
+    "content": "1129d23ad061d9c3"
   }
 }

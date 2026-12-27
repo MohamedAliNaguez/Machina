@@ -11,7 +11,7 @@ The English guide is published in Sanity as `article-guide-cement-bulker-unloadi
 - Heading and internal resource-link blocks, captions, sources and calculator selection are editable in Studio. The new fleet calculator is also available in the section tool menu.
 - Shared category membership and explicit related-guide references connect relevant guides through “Continue reading”, including the silo capacity guide. Neither existing guide's original body is overwritten.
 
-A French version at `/fr/guides/depotage-citerne-ciment-choix-compresseur/` awaits owner approval; `docs/SEO-RELEASE.md` explains how to release it. Its figures are in `public/images/guides/fr/`. Recreate them from the English SVG files with `node scripts/draw-french-unloading-figures.mjs`.
+A French version at `/fr/guides/depotage-citerne-ciment-choix-compresseur/` has been live since 27 December 2026; `docs/SEO-RELEASE.md` explains how to take it out of a release. Its figures are in `public/images/guides/fr/`. Recreate them from the English SVG files with `node scripts/draw-french-unloading-figures.mjs`.
 
 In Sanity the guide is English only. Its reserved Turkish slug is unpublished. The first publication date is recorded in Sanity and in the original publication receipt. The English article can enter the brand search release once its author, technical reviewer, review date and completed review are recorded and all article checks pass.
 
