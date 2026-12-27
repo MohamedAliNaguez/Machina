@@ -6,6 +6,7 @@ import { l, url } from '../lib/i18n';
 import type { EnquiryLocale } from '../lib/types';
 import { hostedEnquiryEndpoint, enquiryProvider } from '../lib/sales-email';
 import { getProductBuying } from '../data/product-buying';
+import { frenchFamilyNames, frenchGuideTitles } from '../data/french-copy';
 import { getCountries, getCountryCallingCode } from 'libphonenumber-js/min';
 interface Props {
   locale: EnquiryLocale;
@@ -16,6 +17,12 @@ interface Props {
 const { locale, machineId, heading, guideId } = Astro.props;
 const catalogueLocale = locale === 'fr' ? 'en' : locale;
 const { machines, settings, categories, articles } = await getContent();
+const guideOptions = articles
+  .filter((a) => !a.sample && a.published.includes(catalogueLocale))
+  .map((a) => guideContext(articles, a.id, catalogueLocale)!)
+  .map((guide) =>
+    locale === 'fr' ? { ...guide, title: frenchGuideTitles[guide.guideId] || '' } : guide,
+  );
 const selected = machines.find((machine) => machine.id === machineId);
 const enquiryHint = (id?: string) =>
   id && locale !== 'fr' ? getProductBuying(id, locale)?.enquiry.join(' · ') : undefined;
@@ -39,11 +46,7 @@ const phoneCountries = getCountries()
   data-enquiry-form
   data-locale={locale}
   data-default-guide={guideId}
-  data-guide-options={JSON.stringify(
-    articles
-      .filter((a) => !a.sample && a.published.includes(catalogueLocale))
-      .map((a) => guideContext(articles, a.id, catalogueLocale)),
-  )}
+  data-guide-options={JSON.stringify(guideOptions)}
   data-preview={!settings.identityVerified}
   data-static-hosting={staticHosting}
   data-delivery={emailDelivery ? 'formspree' : 'local'}
@@ -87,12 +90,16 @@ const phoneCountries = getCountries()
         {l(locale, 'Genel bilgi talebi', 'General enquiry', 'Demande générale')}
       </option>
       {categories.map((category) => (
-        <optgroup label={category.name[catalogueLocale]} lang={catalogueLocale}>
+        <optgroup
+          label={locale === 'fr' ? frenchFamilyNames[category.id] : category.name[catalogueLocale]}
+          lang={locale}
+        >
           {machines
             .filter((m) => m.published.includes(catalogueLocale) && m.categoryId === category.id)
             .map((m) => (
               <option
                 value={m.id}
+                lang={locale === 'fr' ? catalogueLocale : undefined}
                 selected={m.id === machineId}
                 data-model={m.model}
                 data-family={m.categoryId}
@@ -350,7 +357,9 @@ const phoneCountries = getCountries()
     form.querySelector('[data-remove-machine]')?.addEventListener('click', () => {
       select.value = '';
       update();
-      select.focus();
+      // The French form has no product list to return to, so keep focus at the top of the form.
+      if (chooser.hidden) form.querySelector<HTMLElement>('[data-enquiry-heading]')?.focus();
+      else select.focus();
       const params = new URLSearchParams(location.search);
       params.delete('product');
       params.delete('machine');

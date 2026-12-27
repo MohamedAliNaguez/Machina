@@ -32,26 +32,29 @@ export function initEnquiryForm() {
     (g) => g.guideId === (params.get('guide') || form.dataset.defaultGuide),
   );
   const context = form.querySelector<HTMLElement>('[data-guide-context]');
-  if (guide && context) {
+  if (guide?.title && context) {
     context.hidden = false;
-    context.textContent = (tr ? 'İlgili rehber: ' : 'Related guide: ') + guide.title;
+    context.textContent =
+      l(locale, 'İlgili rehber: ', 'Related guide: ', 'Guide associé\u00a0: ') + guide.title;
   }
 
   const selected = params.get('product') || params.get('machine');
   const select = form.elements.namedItem('machineId') as HTMLSelectElement;
   if (selected && [...select.options].some((o) => o.value === selected)) select.value = selected;
-  const family = params.get('family');
+  // A guide without a translated title still tells the visitor which family it covers.
+  const family = params.get('family') || (guide && !guide.title ? guide.family : null);
   const capacityGroup = family === 'silos' ? params.get('siloCapacity') : null;
   const siloCapacity = siloCapacityGroups.find(
     ({ id }) => select.value === `silos-${id}` || id === capacityGroup,
   );
   const familyOption = [...select.options].find((item) => item.dataset.family === family);
   const familyId = familyOption?.dataset.family;
-  if (!selected && family && !guide) {
+  if (!selected && family && !guide?.title) {
     const familyName = familyOption?.closest('optgroup')?.label;
     if (familyName && context) {
       context.hidden = false;
-      context.textContent = (tr ? 'Ürün grubu: ' : 'Product family: ') + familyName;
+      context.textContent =
+        l(locale, 'Ürün grubu: ', 'Product family: ', 'Famille d’équipements\u00a0: ') + familyName;
     }
   }
   if (location.hash === '#sales-enquiry' && (select.value || familyId || guide)) {

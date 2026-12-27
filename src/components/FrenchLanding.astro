@@ -3,6 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import ContactPressure from './ContactPressure.astro';
 import { getContent } from '../lib/content';
 import { url } from '../lib/i18n';
+import { frenchFamilyNames } from '../data/french-copy';
+import { productTypeIds } from '../data/product-types';
 import '../styles/home-refined.css';
 
 interface Props {
@@ -10,13 +12,7 @@ interface Props {
 }
 const { contact = false } = Astro.props;
 const { settings } = await getContent();
-const families = [
-  'Citernes pour ciment en vrac',
-  'Équipements pour GPL',
-  'Compresseurs',
-  'Mélangeurs',
-  'Silos',
-];
+const families = productTypeIds.map((id) => frenchFamilyNames[id]);
 ---
 
 <Layout
