@@ -1,6 +1,6 @@
 ---
 import '../styles/product-card.css';
-import type { Locale, Machine } from '../lib/types';
+import type { EnquiryLocale, Machine } from '../lib/types';
 import { labels, l, url } from '../lib/i18n';
 import ProductVisual from './ProductVisual.astro';
 import { catalogueCardImageSizes } from '../lib/image-delivery';
@@ -9,9 +9,11 @@ import { getProductModel } from '../lib/product-models';
 import { cataloguePhotoDescription, catalogueSummary } from '../lib/catalogue-copy';
 import { getProductBuying } from '../data/product-buying';
 import { hasReviewedSupplierProduct } from '../lib/seo-policy';
+import { frenchFamilies, frenchProducts } from '../data/french-catalogue';
+import { familyName, productName, recordLocale } from '../lib/localized-catalogue';
 interface Props {
   machine: Machine;
-  locale: Locale;
+  locale: EnquiryLocale;
   priority?: boolean;
   compact?: boolean;
   relationship?: string;
@@ -26,20 +28,31 @@ const {
   grouped = false,
 } = Astro.props;
 const Heading = grouped ? 'h4' : 'h3';
-const buying = getProductBuying(machine.id, locale);
-const reviewedSupplierProduct = locale === 'en' && hasReviewedSupplierProduct(machine);
-const summary = reviewedSupplierProduct
-  ? machine.summary[locale]
-  : (buying?.summary ?? catalogueSummary(machine.summary[locale], locale));
+const record = recordLocale(locale);
+const french = locale === 'fr' ? frenchProducts[machine.id] : undefined;
+const buying = getProductBuying(machine.id, record);
+const reviewedSupplierProduct = locale !== 'tr' && hasReviewedSupplierProduct(machine);
+const summary =
+  french?.summary ??
+  (reviewedSupplierProduct
+    ? machine.summary[record]
+    : (buying?.summary ?? catalogueSummary(machine.summary[record], record)));
+const name = productName(machine, locale);
 const copy = labels(locale);
 const { categories } = await getContent();
 const category = categories.find((item) => item.id === machine.categoryId)!;
-const href = url(locale, 'machines', machine.slug[locale]);
+const family = familyName(category, locale);
+// Product pages are in English only, so French cards open those and say so.
+const href = url(locale, 'machines', machine.slug[record]);
+const hreflang = locale === 'fr' ? 'en' : undefined;
 const cover =
   machine.images.find((image) => image.alt.en === buying?.cardImageAlt) ?? machine.images[0];
-const modelBadge = !reviewedSupplierProduct && getProductModel(machine.id) ? '3D model' : undefined;
+const modelBadge =
+  !reviewedSupplierProduct && getProductModel(machine.id)
+    ? l(locale, '3D model', '3D model', 'Modèle 3D')
+    : undefined;
 const pendingLabel = cover?.placeholder
-  ? l(locale, 'Fotoğraf bekleniyor', 'Photo pending')
+  ? l(locale, 'Fotoğraf bekleniyor', 'Photo pending', 'Photo à venir')
   : undefined;
 const portraitSiloCover =
   machine.categoryId === 'silos' &&
@@ -57,7 +70,7 @@ const portraitSiloCover =
   ]}
   data-machine-card
   data-id={machine.id}
-  data-search={`${machine.model} ${machine.name[locale]} ${category.name[locale]} ${machine.summary[locale]} ${summary}`}
+  data-search={`${machine.model} ${machine.name[record]} ${category.name[record]} ${machine.summary[record]} ${summary}${french ? ` ${name} ${family} ${frenchFamilies[category.id]?.heading}` : ''}`}
   data-category={machine.categoryId}
 >
   {cover && (
@@ -71,7 +84,10 @@ const portraitSiloCover =
           : undefined
       }
       href={href}
-      aria-label={[machine.name[locale], modelBadge, pendingLabel].filter(Boolean).join(' · ')}
+      hreflang={hreflang}
+      aria-label={[name, modelBadge, pendingLabel, hreflang && 'en anglais']
+        .filter(Boolean)
+        .join(' · ')}
     >
       {modelBadge && <span class="product-model-badge">{modelBadge}</span>}
       {pendingLabel ? (
@@ -80,7 +96,7 @@ const portraitSiloCover =
         <ProductVisual
           sizes={grouped ? '(max-width: 640px) 90vw, 44vw' : catalogueCardImageSizes}
           src={cover.src}
-          alt={cataloguePhotoDescription(cover.alt[locale])}
+          alt={french ? name : cataloguePhotoDescription(cover.alt[record])}
           dimensions={cover.dimensions}
           locale={locale}
           placeholder={cover.placeholder}
@@ -91,17 +107,19 @@ const portraitSiloCover =
     </a>
   )}
   <div class="machine-card-body">
-    {!grouped && <span class="pressure-product-type">{category.name[locale]}</span>}
+    {!grouped && <span class="pressure-product-type">{family}</span>}
     <Heading>
-      <a href={href}>{machine.name[locale]}</a>
+      <a href={href} hreflang={hreflang}>
+        {name}
+      </a>
     </Heading>
     <p class="machine-category">{summary}</p>
     {!machine.sample && machine.status !== 'available' && (
       <span class:list={['card-stock', machine.status]}>{copy[machine.status]}</span>
     )}
     {relationship && <p class="equipment-relationship">{relationship}</p>}
-    <a class="text-link card-view" href={href}>
-      {l(locale, 'Ürünü inceleyin', 'View product')}
+    <a class="text-link card-view" href={href} hreflang={hreflang}>
+      {l(locale, 'Ürünü inceleyin', 'View product', 'Voir le produit (en anglais)')}
     </a>
   </div>
 </article>

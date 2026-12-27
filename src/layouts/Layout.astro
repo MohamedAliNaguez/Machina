@@ -21,7 +21,7 @@ import '@fontsource/anton/latin-400.css';
 import '@fontsource/anton/latin-ext-400.css';
 import { getContent, launchReady, isDraftPreview } from '../lib/content';
 import { seoHeadState } from '../lib/seo-head';
-import { frenchEnglishEquivalent } from '../lib/french-release';
+import { frenchCatalogueAvailable, frenchEnglishEquivalent } from '../lib/french-release';
 import { localeNames } from '../lib/site-locales';
 import SearchMeasurement from '../components/SearchMeasurement.astro';
 import headingFont from '@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2?url';
@@ -87,7 +87,9 @@ const socialImageUrl = new URL(withBase(socialImage || '/brand/technicsan-social
 const socialAlt = socialImage ? socialImageAlt || pageTitle : settings.name;
 const nav: ('machines' | 'brands' | 'guides' | 'about' | 'contact')[] =
   locale === 'fr'
-    ? ['contact']
+    ? frenchCatalogueAvailable(content, launchReady)
+      ? ['machines', 'contact']
+      : ['contact']
     : [
         'machines',
         ...(brands.some((b) => b.verified) ? ['brands' as const] : []),

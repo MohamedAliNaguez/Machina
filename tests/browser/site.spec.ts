@@ -181,6 +181,8 @@ test('representative pages have no serious accessibility violations', async ({ p
     '/fr/',
     '/en/contact/',
     '/fr/contact/',
+    '/fr/produits/',
+    '/fr/categories/silos-a-ciment/',
     '/en/categories/cement-bulker/',
   ]) {
     await page.goto(path);

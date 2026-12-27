@@ -1,5 +1,6 @@
 import type { Content, EnquiryLocale, SeoFields } from './types';
 import { companyHistory } from '../data/history';
+import { frenchFamilies } from '../data/french-catalogue';
 import { paths, url } from './i18n';
 import { siteLocales } from './site-locales';
 import {
@@ -7,6 +8,7 @@ import {
   brandSearchIssues,
   seoIssues,
   frenchReleaseIssues,
+  frenchCatalogueIssues,
   categorySearchIssues,
   productSearchIssues,
   isSupplierProductCandidate,
@@ -31,6 +33,27 @@ export function resolveSeoPage(content: Content, pathname: string): SeoPage {
   const brandOnly = content.settings.searchReleaseMode === 'brand-only';
   const common = brandOnly ? brandSearchIssues(content) : companySearchIssues(content);
   if (locale === 'fr') {
+    const category =
+      section === 'categories'
+        ? content.categories.find((c) => frenchFamilies[c.id]?.slug === slug)
+        : undefined;
+    if (category) {
+      const { title, description } = frenchFamilies[category.id];
+      const approval = frenchCatalogueIssues(content.settings);
+      // A French family page is only as ready for search as the English page it translates.
+      const english = resolveSeoPage(content, url('en', 'categories', category.slug.en));
+      return {
+        locale,
+        kind: 'category',
+        family: category.id,
+        seo: {
+          seoTitle: { fr: title },
+          seoDescription: { fr: description },
+          seoApproval: { fr: approval.length ? 'pending' : 'approved' },
+        },
+        issues: [...english.issues, ...frenchReleaseIssues(content.settings), ...approval],
+      };
+    }
     const kind = !section ? 'home' : section === 'contact' && !slug ? 'contact' : 'excluded';
     return {
       locale,
@@ -113,7 +136,13 @@ export function resolveSeoPage(content: Content, pathname: string): SeoPage {
 export function searchReleasePages(content: Content) {
   return siteLocales.flatMap((locale) =>
     (locale === 'fr'
-      ? [url(locale), url(locale, 'contact')]
+      ? [
+          url(locale),
+          url(locale, 'contact'),
+          ...content.categories.flatMap((c) =>
+            frenchFamilies[c.id] ? [url(locale, 'categories', frenchFamilies[c.id].slug)] : [],
+          ),
+        ]
       : [
           url(locale),
           url(locale, 'about'),

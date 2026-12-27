@@ -8,42 +8,58 @@ import { familyProducts } from '../lib/family-products';
 import MachineCard from './MachineCard.astro';
 import { getContent } from '../lib/content';
 import { l, labels, url } from '../lib/i18n';
-import type { Category, Locale } from '../lib/types';
+import { familyName, recordLocale } from '../lib/localized-catalogue';
+import type { Category, EnquiryLocale } from '../lib/types';
 
 interface Props {
-  locale: Locale;
+  locale: EnquiryLocale;
   category?: Category;
   brandId?: string;
 }
 const { locale, category, brandId } = Astro.props;
+const record = recordLocale(locale);
 const { machines, categories: allCategories, articles } = await getContent();
-const categories = allCategories.filter((c) => (c.published ?? ['en', 'tr']).includes(locale));
+const categories = allCategories.filter((c) => (c.published ?? ['en', 'tr']).includes(record));
 const copy = labels(locale);
 const availableProducts = machines.filter(
   (product) =>
-    product.published.includes(locale) &&
+    product.published.includes(record) &&
     (!category || product.categoryId === category.id) &&
     (!brandId || product.brandId === brandId),
 );
 const visible = categories.flatMap((family) =>
-  familyProducts(availableProducts, family.id, locale),
+  familyProducts(availableProducts, family.id, record),
 );
-const title = category?.name[locale] || copy.machines;
+const title = category ? familyName(category, locale) : copy.machines;
 const description =
-  category?.description[locale] ||
-  l(locale, 'Ekipman kataloğuna göz atın', 'Browse equipment by family or search by application.');
+  category?.description[record] ||
+  l(
+    locale,
+    'Ekipman kataloğuna göz atın',
+    'Browse equipment by family or search by application.',
+    'Recherchez et filtrez le catalogue TECHNICSAN : citernes à ciment, citernes et réservoirs GPL, compresseurs, camions malaxeurs, silos et cuves à carburant.',
+  );
 const crumbs = category
   ? [{ name: copy.machines, href: url(locale, 'machines') }, { name: title }]
   : [];
 const guide = articles.find(
-  (article) => article.categoryId === category?.id && article.published.includes(locale),
+  (article) => article.categoryId === category?.id && article.published.includes(record),
 );
 ---
 
 <Layout
   noindex={true}
   locale={locale}
-  title={locale === 'en' && !category ? 'Industrial Equipment Product Catalogue' : title}
+  title={
+    category
+      ? title
+      : l(
+          locale,
+          title,
+          'Industrial Equipment Product Catalogue',
+          'Catalogue d’équipements industriels',
+        )
+  }
   description={
     locale === 'en' && !category
       ? 'Search and filter the TECHNICSAN catalogue for cement bulker trailers, LPG tanks and skids, electric and diesel compressors, concrete mixers and cement silos.'
@@ -56,7 +72,7 @@ const guide = articles.find(
     locale={locale}
     items={crumbs.length ? crumbs : [{ name: title }]}
     title={title}
-    description={category?.description[locale]}
+    description={category?.description[record]}
   />
   <FamilyNavigation {locale} {categories} current={category?.id} />
   <div
@@ -64,43 +80,57 @@ const guide = articles.find(
     data-catalogue
     data-locale={locale}
     data-fixed-category={category?.id || ''}
-    data-fixed-category-name={category?.name[locale] || ''}
+    data-fixed-category-name={category ? title : ''}
   >
     <div class="showroom-toolbar">
       <div class="catalogue-search search-box">
         <img src={withBase('/icons/magnifying-glass.svg')} alt="" width="20" height="20" />
         <label for="machine-search" class="sr-only">
-          {l(locale, 'Ürün veya ürün grubu arayın', 'Search products or product types')}
+          {l(
+            locale,
+            'Ürün veya ürün grubu arayın',
+            'Search products or product types',
+            'Rechercher un produit ou une famille',
+          )}
         </label>
         <input
           id="machine-search"
           type="search"
-          placeholder={l(locale, 'Model, ürün grubu veya uygulama arayın', 'Search products')}
+          placeholder={l(
+            locale,
+            'Model, ürün grubu veya uygulama arayın',
+            'Search products',
+            'Rechercher',
+          )}
           autocomplete="off"
         />
         <button
           type="button"
           data-clear-search
           hidden
-          aria-label={l(locale, 'Aramayı temizle', 'Clear search')}
+          aria-label={l(locale, 'Aramayı temizle', 'Clear search', 'Effacer la recherche')}
         >
-          {l(locale, 'Temizle', 'Clear')}
+          {l(locale, 'Temizle', 'Clear', 'Effacer')}
         </button>
       </div>
       <aside
         id="machine-filters"
         class="catalogue-filters"
-        aria-label={l(locale, 'Ürün filtreleri', 'Product filters')}
+        aria-label={l(locale, 'Ürün filtreleri', 'Product filters', 'Filtres des produits')}
       >
         {!category && (
           <details class="catalogue-filter-options">
-            <summary>{l(locale, 'Ürün grubuna göre filtrele', 'Filter by family')}</summary>
+            <summary>
+              {l(locale, 'Ürün grubuna göre filtrele', 'Filter by family', 'Filtrer par famille')}
+            </summary>
             <fieldset>
-              <legend class="sr-only">{l(locale, 'Ürün grupları', 'Product families')}</legend>
+              <legend class="sr-only">
+                {l(locale, 'Ürün grupları', 'Product families', 'Familles de produits')}
+              </legend>
               {categories.map((type) => (
                 <label>
                   <input type="checkbox" data-filter="category" value={type.id} />
-                  {type.name[locale]}
+                  {familyName(type, locale)}
                 </label>
               ))}
             </fieldset>
@@ -108,16 +138,19 @@ const guide = articles.find(
         )}
       </aside>
     </div>
-    <section class="catalogue-results" aria-label={l(locale, 'Ürün sonuçları', 'Product results')}>
+    <section
+      class="catalogue-results"
+      aria-label={l(locale, 'Ürün sonuçları', 'Product results', 'Résultats')}
+    >
       <h2 class="sr-only" tabindex="-1">
-        {l(locale, 'Katalogdaki ürünler', 'Products in the catalogue')}
+        {l(locale, 'Katalogdaki ürünler', 'Products in the catalogue', 'Produits du catalogue')}
       </h2>
       <div class="showroom-results-bar">
         <p class="results-count" aria-live="polite" aria-atomic="true" data-results-count>
-          {visible.length} {l(locale, 'ürün', 'products')}
+          {visible.length} {l(locale, 'ürün', 'products', 'produits')}
         </p>
         <button type="button" class="filter-reset" data-reset hidden>
-          {l(locale, 'Filtreleri temizle', 'Reset filters')}
+          {l(locale, 'Filtreleri temizle', 'Reset filters', 'Réinitialiser les filtres')}
         </button>
       </div>
       <div class="machine-grid">
@@ -126,19 +159,27 @@ const guide = articles.find(
         ))}
       </div>
       <div class="empty-state" data-empty hidden>
-        <h2>{l(locale, 'Eşleşen ürün bulunamadı', 'No products match these filters')}</h2>
+        <h2>
+          {l(
+            locale,
+            'Eşleşen ürün bulunamadı',
+            'No products match these filters',
+            'Aucun produit ne correspond à ces filtres',
+          )}
+        </h2>
         <p>
           {l(
             locale,
             'Başka bir ürün arayın veya filtreleri temizleyin.',
             'Try another product or reset the filters.',
+            'Essayez un autre produit ou réinitialisez les filtres.',
           )}
         </p>
         <button type="button" class="button button-outline" data-reset>
-          {l(locale, 'Filtreleri temizle', 'Reset filters')}
+          {l(locale, 'Filtreleri temizle', 'Reset filters', 'Réinitialiser les filtres')}
         </button>
         <a class="text-link" href={url(locale, 'contact')}>
-          {l(locale, 'Satış ekibiyle görüşün', 'Contact sales')}
+          {l(locale, 'Satış ekibiyle görüşün', 'Contact sales', 'Contacter le service commercial')}
         </a>
       </div>
 
@@ -148,6 +189,7 @@ const guide = articles.find(
             locale,
             'Tüm ürünler listelenmiştir. Arama ve filtreler için JavaScript gereklidir.',
             'All products are listed. Search and filters require JavaScript.',
+            'Tous les produits sont affichés. La recherche et les filtres nécessitent JavaScript.',
           )}
         </p>
       </noscript>
@@ -158,10 +200,10 @@ const guide = articles.find(
       <div class="container">
         <div>
           <span class="eyebrow">{l(locale, 'ÜRÜN NOTLARI', 'PRODUCT NOTES')}</span>
-          <h2>{guide.title[locale]}</h2>
-          <p>{guide.excerpt[locale]}</p>
+          <h2>{guide.title[record]}</h2>
+          <p>{guide.excerpt[record]}</p>
         </div>
-        <a class="button" href={url(locale, 'guides', guide.slug[locale])}>
+        <a class="button" href={url(locale, 'guides', guide.slug[record])}>
           {l(locale, 'Rehberi okuyun', 'Read the guide')}
         </a>
       </div>

@@ -2,16 +2,24 @@ export function initCatalogue() {
   const root = document.querySelector<HTMLElement>('[data-catalogue]');
   if (!root) return;
   const tr = root.dataset.locale === 'tr';
+  const fr = root.dataset.locale === 'fr';
   const search = root.querySelector<HTMLInputElement>('#machine-search')!;
   const clear = root.querySelector<HTMLButtonElement>('[data-clear-search]')!;
   const filters = [...root.querySelectorAll<HTMLInputElement>('[data-filter="category"]')];
   const cards = [...root.querySelectorAll<HTMLElement>('[data-machine-card]')];
   const toggle = root.querySelector<HTMLButtonElement>('[data-filter-toggle]');
   const panel = root.querySelector<HTMLElement>('.filter-panel');
+  const thousands = tr
+    ? /(?<=\d)\.(?=\d{3}\b)/g
+    : fr
+      ? /(?<=\d)\s(?=\d{3}\b)/g
+      : /(?<=\d),(?=\d{3}\b)/g;
   const fold = (value: string) =>
     value
       .toLocaleLowerCase(tr ? 'tr-TR' : 'en-GB')
-      .replace(tr ? /(?<=\d)\.(?=\d{3}\b)/g : /(?<=\d),(?=\d{3}\b)/g, '')
+      .replace(thousands, '')
+      .replace(/\s+/g, ' ')
+      .replace(/’/g, "'")
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/ı/g, 'i');
@@ -37,7 +45,16 @@ export function initCatalogue() {
     const displayed = new Set(matching);
     cards.forEach((card) => (card.hidden = !displayed.has(card)));
     root!.querySelector('[data-results-count]')!.textContent =
-      count + (tr ? ' sonuç' : count === 1 ? ' result' : ' results');
+      count +
+      (tr
+        ? ' sonuç'
+        : fr
+          ? count > 1
+            ? ' résultats'
+            : ' résultat'
+          : count === 1
+            ? ' result'
+            : ' results');
     root!.querySelector<HTMLElement>('[data-empty]')!.hidden = count !== 0;
     const current = root!.querySelector('[data-filter-current]');
     if (current)

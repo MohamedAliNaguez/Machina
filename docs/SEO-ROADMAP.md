@@ -6,7 +6,7 @@
 
 - The live sitemap contains eleven canonical pages: English Home, Contact, the six category pages and the cement bulker unloading guide, plus French Home and Contact (live since 27 December 2026). The live audit passed.
 - The release records show the eight earlier pages indexed by 18 December and the unloading guide indexed after its 23 December release. Confirm them again in Search Console at the next weekly review.
-- All 29 product pages remain `noindex` under the latest owner instruction. French Home, Contact and the enquiry flow are still in review.
+- All 29 product pages remain `noindex` under the latest owner instruction. The French products list and six French family pages are ready for owner review and are not live.
 - Fuel Tankers & Storage Tanks was approved on 16 December. Cement silo sizing is published and still needs its author, technical review and search approval.
 
 ## Starting point · 14 December 2026

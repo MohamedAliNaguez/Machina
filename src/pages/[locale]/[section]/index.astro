@@ -4,9 +4,10 @@ import Catalogue from '../../../components/Catalogue.astro';
 import InformationPage from '../../../components/InformationPage.astro';
 import FrenchLanding from '../../../components/FrenchLanding.astro';
 import { getContent, launchReady } from '../../../lib/content';
-import { frenchPagesAvailable } from '../../../lib/french-release';
+import { frenchCatalogueAvailable, frenchPagesAvailable } from '../../../lib/french-release';
 import { paths, type Section } from '../../../lib/i18n';
 export async function getStaticPaths() {
+  const content = await getContent();
   return [
     ...(Object.keys(paths) as Section[])
       .filter((section) => section !== 'categories')
@@ -14,8 +15,16 @@ export async function getStaticPaths() {
         params: { locale: 'en', section: paths[section].en },
         props: { section },
       })),
-    ...(frenchPagesAvailable(await getContent(), launchReady)
+    ...(frenchPagesAvailable(content, launchReady)
       ? [{ params: { locale: 'fr', section: 'contact' }, props: { section: 'contact' as const } }]
+      : []),
+    ...(frenchCatalogueAvailable(content, launchReady)
+      ? [
+          {
+            params: { locale: 'fr', section: 'produits' },
+            props: { section: 'machines' as const },
+          },
+        ]
       : []),
   ];
 }
@@ -24,7 +33,11 @@ const { section } = Astro.props as { section: Section };
 ---
 
 {locale === 'fr' ? (
-  <FrenchLanding contact />
+  section === 'machines' ? (
+    <Catalogue locale="fr" />
+  ) : (
+    <FrenchLanding contact />
+  )
 ) : section === 'machines' ? (
   <Catalogue locale="en" />
 ) : section === 'guides' ? (

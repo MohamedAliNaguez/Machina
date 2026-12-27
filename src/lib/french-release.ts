@@ -1,9 +1,18 @@
+import { frenchFamilies } from '../data/french-catalogue';
 import { url } from './i18n';
-import { resolveSeoPage } from './seo';
+import { frenchCatalogueIssues, resolveSeoPage } from './seo';
 import type { Content, EnquiryLocale } from './types';
 
 export function frenchPagesAvailable(content: Content, releaseReady: boolean) {
   return !releaseReady || !resolveSeoPage(content, url('fr')).issues.length;
+}
+
+/** The French products list and family pages need their own approval before a release includes them. */
+export function frenchCatalogueAvailable(content: Content, releaseReady: boolean) {
+  return (
+    frenchPagesAvailable(content, releaseReady) &&
+    (!releaseReady || !frenchCatalogueIssues(content.settings).length)
+  );
 }
 
 export function frenchEnglishEquivalent(
@@ -13,7 +22,19 @@ export function frenchEnglishEquivalent(
   releaseReady: boolean,
 ) {
   if (locale === 'tr' || !frenchPagesAvailable(content, releaseReady)) return undefined;
-  const section =
-    pathname === url(locale) ? undefined : pathname === url(locale, 'contact') ? 'contact' : null;
-  return section === null ? undefined : url(locale === 'en' ? 'fr' : 'en', section);
+  const other = locale === 'en' ? 'fr' : 'en';
+  if (pathname === url(locale)) return url(other);
+  if (pathname === url(locale, 'contact')) return url(other, 'contact');
+  if (!frenchCatalogueAvailable(content, releaseReady)) return undefined;
+  if (pathname === url(locale, 'machines')) return url(other, 'machines');
+  for (const category of content.categories) {
+    const french = frenchFamilies[category.id];
+    if (!french) continue;
+    const pages = {
+      en: url('en', 'categories', category.slug.en),
+      fr: url('fr', 'categories', french.slug),
+    };
+    if (pathname === pages[locale]) return pages[other];
+  }
+  return undefined;
 }

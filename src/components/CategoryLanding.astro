@@ -9,25 +9,43 @@ import { catalogueCardImageSizes } from '../lib/image-delivery';
 import { getContent } from '../lib/content';
 import { cataloguePhotoDescription } from '../lib/catalogue-copy';
 import { l, labels, url } from '../lib/i18n';
-import type { Category, Locale } from '../lib/types';
+import { familyName, familyUrl, productName, recordLocale } from '../lib/localized-catalogue';
+import type { Category, EnquiryLocale } from '../lib/types';
 import { familyProducts } from '../lib/family-products';
 import { lpgGroups, lpgStorageQuoteLabels } from '../data/lpg-buying';
 import { categorySearchCopy } from '../data/english-search-copy';
 import { englishCategoryIntroductions } from '../data/seo-editorial';
 import { unloadingSelection } from '../data/product-buying';
 import { fuelCategoryId } from '../data/fuel-products';
+import { frenchFamilies, frenchLpgGroups, frenchLpgStorage } from '../data/french-catalogue';
+import { frenchGuideTitles } from '../data/french-copy';
 import '../styles/category-editorial.css';
 interface Props {
   category: Category;
-  locale: Locale;
+  locale: EnquiryLocale;
 }
 const { category, locale } = Astro.props;
+const record = recordLocale(locale);
+const french = locale === 'fr' ? frenchFamilies[category.id] : undefined;
 const { categories: allCategories, machines, articles } = await getContent();
-const categories = allCategories.filter((c) => (c.published ?? ['en', 'tr']).includes(locale));
+const categories = allCategories.filter((c) => (c.published ?? ['en', 'tr']).includes(record));
 const editorial = category.editorial;
+const name = familyName(category, locale);
+const sections =
+  french?.sections ??
+  editorial?.sections.map((s) => ({ heading: s.heading[record], text: s.text[record] })) ??
+  [];
+const questions =
+  french?.questions ??
+  editorial?.questions.map((q) => ({ question: q.question[record], answer: q.answer[record] })) ??
+  [];
+const requirements = french?.requirements ?? category.requirements?.[record];
+const evidence = french ? undefined : editorial?.evidence?.[record];
+// Guides are in English only, so French links to them say so.
+const guideLanguage = locale === 'fr' ? 'en' : undefined;
 const isSilos = category.id === 'silos';
 const isLpg = category.id === 'lpg-catalog';
-const showBulkerComparison = locale === 'en' && category.id === 'cement-bulker';
+const showBulkerComparison = locale !== 'tr' && category.id === 'cement-bulker';
 const categoryTaglines: Record<string, string> = {
   compressors: 'Power for Powder.',
   'cement-bulker': 'Haul the Cement. Bring the Storm.',
@@ -36,15 +54,26 @@ const categoryTaglines: Record<string, string> = {
   'lpg-catalog': 'Under Pressure, From Tank to Fill.',
   [fuelCategoryId]: 'Fuel in Motion. Fuel in Reserve.',
 };
-const orderedProducts = familyProducts(machines, category.id, locale);
-const metadata = locale === 'en' ? categorySearchCopy[category.id] : undefined;
+const orderedProducts = familyProducts(machines, category.id, record);
+const metadata = french ?? (locale === 'en' ? categorySearchCopy[category.id] : undefined);
 const heading =
-  locale === 'en' && category.id === 'compressors'
+  french?.heading ??
+  (locale === 'en' && category.id === 'compressors'
     ? 'Cement bulker air compressors'
-    : editorial?.heading[locale] || category.name[locale];
-const selection = locale === 'en' ? unloadingSelection[category.id] : undefined;
+    : editorial?.heading[record] || category.name[record]);
+const englishSelection = locale === 'tr' ? undefined : unloadingSelection[category.id];
+const selection =
+  englishSelection && french
+    ? french.selection && {
+        heading: french.selection.heading,
+        explanation: french.selection.text,
+        linkText: french.selection.linkText,
+        linkedFamily: englishSelection.linkedFamily,
+      }
+    : englishSelection;
 const linkedFamily = selection && categories.find((item) => item.id === selection.linkedFamily);
 const introduction =
+  french?.introduction ??
   (locale === 'en' ? englishCategoryIntroductions[category.id] : undefined) ??
   (isSilos
     ? l(
@@ -52,7 +81,7 @@ const introduction =
         'Çimento depolama siloları için 25 t ile 3.000 t arasında kapasite seçenekleri.',
         'Cement storage options from 25 to 3,000 tonnes.',
       )
-    : editorial?.overview[locale] || category.description[locale]);
+    : editorial?.overview[record] || category.description[record]);
 const featuredPhoto = orderedProducts
   .flatMap((product) => product.images)
   .find((image) => !image.placeholder);
@@ -61,7 +90,7 @@ const leadPhoto = leadingPhotoFamilies.includes(category.id)
   ? orderedProducts[0]?.images[0]
   : undefined;
 const origin = import.meta.env.PUBLIC_SITE_URL || 'http://localhost:4321';
-const categoryUrl = new URL(url(locale, 'categories', category.slug[locale]), origin).href;
+const categoryUrl = new URL(familyUrl(category, locale), origin).href;
 const applicationGroups = isLpg
   ? lpgGroups
       .map((group) => ({
@@ -69,7 +98,7 @@ const applicationGroups = isLpg
         heading:
           locale === 'en' && group.id === 'storage'
             ? 'Commercial LPG storage tanks'
-            : group.title[locale],
+            : (locale === 'fr' && frenchLpgGroups[group.id]) || group.title[record],
         machines: orderedProducts.filter((product) => group.products.includes(product.id)),
       }))
       .filter((group) => group.machines.length)
@@ -84,7 +113,7 @@ if (applicationGroups.length && otherLpgProducts.length) {
   applicationGroups.push({
     id: 'other',
     title: { en: 'Other LPG equipment', tr: 'Diğer LPG ekipmanları' },
-    heading: l(locale, 'Diğer LPG ekipmanları', 'Other LPG equipment'),
+    heading: l(locale, 'Diğer LPG ekipmanları', 'Other LPG equipment', 'Autres équipements GPL'),
     products: otherLpgProducts.map((product) => product.id),
     machines: otherLpgProducts,
   });
@@ -103,13 +132,13 @@ const schema = listedProducts.length
         itemListElement: listedProducts.map((product, index) => ({
           '@type': 'ListItem',
           position: index + 1,
-          name: product.name[locale],
-          url: new URL(url(locale, 'machines', product.slug[locale]), origin).href,
+          name: productName(product, locale),
+          url: new URL(url(locale, 'machines', product.slug[record]), origin).href,
         })),
       },
     ]
   : [];
-const publishedGuides = articles.filter((guide) => guide.published.includes(locale));
+const publishedGuides = articles.filter((guide) => guide.published.includes(record));
 const guides = publishedGuides.filter((guide) => guide.categoryId === category.id);
 const sizingGuide = guides.find((guide) => guide.id === 'guide-cement-silo-capacity');
 const selectionGuides = selection
@@ -124,16 +153,15 @@ const selectionGuides = selection
 <Layout
   locale={locale}
   desktopIntroOnly
-  title={metadata?.title || editorial?.heading[locale] || category.name[locale]}
-  description={metadata?.description || category.description[locale]}
+  title={metadata?.title || editorial?.heading[record] || category.name[record]}
+  description={metadata?.description || category.description[record]}
   section="machines"
   schema={schema}
   socialImage={featuredPhoto?.src}
-  socialImageAlt={featuredPhoto && cataloguePhotoDescription(featuredPhoto.alt[locale])}
-  breadcrumbs={[
-    { name: labels(locale).machines, href: url(locale, 'machines') },
-    { name: category.name[locale] },
-  ]}
+  socialImageAlt={
+    featuredPhoto && (french ? name : cataloguePhotoDescription(featuredPhoto.alt[record]))
+  }
+  breadcrumbs={[{ name: labels(locale).machines, href: url(locale, 'machines') }, { name }]}
 >
   {leadPhoto && !leadPhoto.placeholder && (
     <ProductImagePreload
@@ -145,18 +173,15 @@ const selectionGuides = selection
   )}
   <CatalogueHeading
     locale={locale}
-    items={[
-      { name: labels(locale).machines, href: url(locale, 'machines') },
-      { name: category.name[locale] },
-    ]}
-    title={isSilos ? l(locale, 'Çimento siloları', 'Cement silos') : heading}
+    items={[{ name: labels(locale).machines, href: url(locale, 'machines') }, { name }]}
+    title={isSilos ? l(locale, 'Çimento siloları', 'Cement silos', heading) : heading}
     tagline={locale === 'en' ? categoryTaglines[category.id] : undefined}
     description={introduction}
   >
     {showBulkerComparison && (
       <div class="family-actions">
         <a class="text-link" href="#compare-cement-bulkers">
-          Compare V-type and W-type bulkers
+          {l(locale, '', 'Compare V-type and W-type bulkers', 'Comparer les types V et W')}
         </a>
       </div>
     )}
@@ -169,25 +194,35 @@ const selectionGuides = selection
   >
     <div class="section-heading">
       <h2 id="family-products-title">
-        {isSilos ? l(locale, 'Kapasite grupları', 'Capacity groups') : category.name[locale]}
+        {isSilos ? l(locale, 'Kapasite grupları', 'Capacity groups', 'Groupes de capacité') : name}
       </h2>
       <span>
         {isSilos
-          ? `${orderedProducts.length} ${l(locale, 'grup', 'groups')}`
-          : `${orderedProducts.length} ${l(locale, 'ürün', 'products')}`}
+          ? `${orderedProducts.length} ${l(locale, 'grup', 'groups', 'groupes')}`
+          : `${orderedProducts.length} ${l(locale, 'ürün', 'products', 'produits')}`}
       </span>
     </div>
     <a
       class="text-link family-browse-link"
       href={url(locale, 'machines') + '?category=' + category.id}
     >
-      {l(locale, 'Katalogda arayın ve filtreleyin', 'Search and filter the catalogue')}
+      {l(
+        locale,
+        'Katalogda arayın ve filtreleyin',
+        'Search and filter the catalogue',
+        'Rechercher et filtrer le catalogue',
+      )}
     </a>
     {isSilos && (
       <div class="silo-capacity-help">
         <details id="silo-sizing-help">
           <summary>
-            {l(locale, 'Gerekli kapasiteyi nasıl belirlerim?', 'How do I choose a capacity?')}
+            {l(
+              locale,
+              'Gerekli kapasiteyi nasıl belirlerim?',
+              'How do I choose a capacity?',
+              'Comment choisir la capacité d’un silo à ciment ?',
+            )}
           </summary>
           <ul>
             <li>
@@ -195,6 +230,7 @@ const selectionGuides = selection
                 locale,
                 'Günlük çimento tüketimini, teslimat aralığını ve stokta tutmak istediğiniz yedek miktarı belirleyin.',
                 'Start with daily cement use, time between deliveries, and the reserve you want to hold.',
+                'Partez de la consommation quotidienne de ciment, de l’intervalle entre les livraisons et de la réserve souhaitée.',
               )}
             </li>
             <li>
@@ -202,6 +238,7 @@ const selectionGuides = selection
                 locale,
                 'Teklifteki kullanılabilir depolama kütlesini, malzemenin yığın yoğunluğunu ve dolum varsayımlarını teyit edin.',
                 'Confirm the usable storage mass, material bulk density and fill assumptions in the quote.',
+                'Faites confirmer dans le devis la masse réellement stockable, la densité en vrac du matériau et les hypothèses de remplissage.',
               )}
             </li>
             <li>
@@ -209,6 +246,7 @@ const selectionGuides = selection
                 locale,
                 'Saha ölçülerini, yükseklik sınırını ve dolum ile boşaltma bağlantılarını paylaşın.',
                 'Share the available footprint, height limit, and filling and discharge connections.',
+                'Indiquez la surface disponible, la hauteur maximale et les raccords de remplissage et de vidange.',
               )}
             </li>
           </ul>
@@ -216,9 +254,15 @@ const selectionGuides = selection
         {sizingGuide && (
           <a
             class="text-link silo-sizing-link"
-            href={url(locale, 'guides', sizingGuide.slug[locale])}
+            href={url(locale, 'guides', sizingGuide.slug[record])}
+            hreflang={guideLanguage}
           >
-            {l(locale, 'Kapasite seçim rehberi', 'Cement silo capacity selection guide')}
+            {l(
+              locale,
+              'Kapasite seçim rehberi',
+              'Cement silo capacity selection guide',
+              'Guide de choix de la capacité d’un silo à ciment (en anglais)',
+            )}
           </a>
         )}
       </div>
@@ -227,7 +271,7 @@ const selectionGuides = selection
       <>
         <nav
           class="lpg-application-links"
-          aria-label={l(locale, 'LPG uygulamaları', 'LPG applications')}
+          aria-label={l(locale, 'LPG uygulamaları', 'LPG applications', 'Usages du GPL')}
         >
           {applicationGroups.map((group) => (
             <a class="text-link" href={`#lpg-${group.id}`}>
@@ -249,12 +293,15 @@ const selectionGuides = selection
                 expected LPG use, refill interval, installation country and available space.
               </p>
             )}
+            {locale === 'fr' && group.id === 'storage' && (
+              <p class="lpg-storage-summary">{frenchLpgStorage.summary}</p>
+            )}
             <div class="machine-grid">
               {group.machines.map((p) => (
                 <MachineCard machine={p} locale={locale} grouped />
               ))}
             </div>
-            {locale === 'en' && group.id === 'storage' && (
+            {locale !== 'tr' && group.id === 'storage' && (
               <div class="family-actions">
                 {group.machines.map((product) => (
                   <a
@@ -266,7 +313,11 @@ const selectionGuides = selection
                       '#sales-enquiry'
                     }
                   >
-                    {lpgStorageQuoteLabels[product.id]}
+                    {
+                      (locale === 'fr' ? frenchLpgStorage.quotes : lpgStorageQuoteLabels)[
+                        product.id
+                      ]
+                    }
                   </a>
                 ))}
               </div>
@@ -290,40 +341,56 @@ const selectionGuides = selection
       </div>
     )}
   </section>
-  {(editorial || selection) && (
+  {(french || editorial || selection) && (
     <section
       class="container family-editorial"
-      aria-label={l(locale, 'Seçim bilgileri', 'Selection information')}
+      aria-label={l(locale, 'Seçim bilgileri', 'Selection information', 'Conseils de choix')}
     >
       {selection && (
         <article id={showBulkerComparison ? 'compare-cement-bulkers' : undefined}>
           <h2>
-            {showBulkerComparison ? 'Compare V-type and W-type cement bulkers' : selection.heading}
+            {showBulkerComparison && !french
+              ? 'Compare V-type and W-type cement bulkers'
+              : selection.heading}
           </h2>
           <p>{selection.explanation}</p>
           {linkedFamily && (
-            <a class="text-link" href={url(locale, 'categories', linkedFamily.slug[locale])}>
+            <a class="text-link" href={familyUrl(linkedFamily, locale)}>
               {selection.linkText}
             </a>
           )}
           {selectionGuides.map((guide) => (
             <p>
-              <a class="text-link" href={url(locale, 'guides', guide.slug[locale])}>
+              <a
+                class="text-link"
+                href={url(locale, 'guides', guide.slug[record])}
+                hreflang={guideLanguage}
+              >
                 {guide.id === 'guide-cement-bulker-unloading'
-                  ? 'Guide to cement bulker unloading and compressor selection'
-                  : 'Cement bulker quotation checklist'}
+                  ? l(
+                      locale,
+                      '',
+                      'Guide to cement bulker unloading and compressor selection',
+                      'Guide du dépotage des citernes à ciment et du choix du compresseur (en anglais)',
+                    )
+                  : l(
+                      locale,
+                      '',
+                      'Cement bulker quotation checklist',
+                      'Liste des informations pour un devis de citerne à ciment (en anglais)',
+                    )}
               </a>
             </p>
           ))}
         </article>
       )}
-      {editorial?.sections.map((s) => (
+      {sections.map((s) => (
         <article>
-          <h2>{s.heading[locale]}</h2>
-          <p>{s.text[locale]}</p>
+          <h2>{s.heading}</h2>
+          <p>{s.text}</p>
         </article>
       ))}
-      {editorial?.evidence?.[locale] && (
+      {evidence && (
         <article class="family-evidence">
           <span class="eyebrow">{l(locale, 'ÜRETİM BİLGİLERİ', 'PRODUCTION INFORMATION')}</span>
           <h2>
@@ -333,25 +400,34 @@ const selectionGuides = selection
               'Production information for this family',
             )}
           </h2>
-          <p>{editorial.evidence[locale]}</p>
+          <p>{evidence}</p>
         </article>
       )}
     </section>
   )}
-  {editorial && (
+  {(french || editorial) && (
     <section class="container family-questions">
-      <h2>{l(locale, 'Teklif öncesi sorular', 'Before requesting a quotation')}</h2>
-      {editorial.questions.map((q) => (
+      <h2>
+        {l(
+          locale,
+          'Teklif öncesi sorular',
+          'Before requesting a quotation',
+          'Avant de demander un devis',
+        )}
+      </h2>
+      {questions.map((q) => (
         <details>
-          <summary>{q.question[locale]}</summary>
-          <p>{q.answer[locale]}</p>
+          <summary>{q.question}</summary>
+          <p>{q.answer}</p>
         </details>
       ))}
-      {category.requirements?.[locale]?.length && (
+      {!!requirements?.length && (
         <div class="family-checklist">
-          <h3>{l(locale, 'Paylaşılacak bilgiler', 'Information to share')}</h3>
+          <h3>
+            {l(locale, 'Paylaşılacak bilgiler', 'Information to share', 'Informations à préciser')}
+          </h3>
           <ul>
-            {category.requirements[locale].map((item) => (
+            {requirements.map((item) => (
               <li>{item}</li>
             ))}
           </ul>
@@ -361,8 +437,14 @@ const selectionGuides = selection
         .filter((g) => g !== sizingGuide && !selectionGuides.includes(g))
         .map((g) => (
           <p>
-            <a class="text-link" href={url(locale, 'guides', g.slug[locale])}>
-              {g.title[locale]}
+            <a
+              class="text-link"
+              href={url(locale, 'guides', g.slug[record])}
+              hreflang={guideLanguage}
+            >
+              {locale === 'fr'
+                ? `${frenchGuideTitles[g.id] || g.title.en} (en anglais)`
+                : g.title[locale]}
             </a>
           </p>
         ))}

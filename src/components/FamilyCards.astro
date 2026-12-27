@@ -1,18 +1,21 @@
 ---
 import ProductVisual from './ProductVisual.astro';
 import FamilyIllustration from './FamilyIllustration.astro';
-import { getContent } from '../lib/content';
-import { l, url } from '../lib/i18n';
+import { getContent, launchReady } from '../lib/content';
+import { l } from '../lib/i18n';
 import type { EnquiryLocale } from '../lib/types';
 import { fuelCategoryId } from '../data/fuel-products';
-import { frenchFamilyNames } from '../data/french-copy';
+import { frenchCatalogueAvailable } from '../lib/french-release';
+import { familyName, familyUrl, recordLocale } from '../lib/localized-catalogue';
 interface Props {
   locale: EnquiryLocale;
 }
 const { locale } = Astro.props;
-// French has no family pages yet, so its cards open the English ones and say so.
-const pageLocale = locale === 'fr' ? 'en' : locale;
-const { categories: allCategories, machines } = await getContent();
+const record = recordLocale(locale);
+const content = await getContent();
+const { categories: allCategories, machines } = content;
+// Until the French family pages are approved, French cards open the English ones and say so.
+const opensEnglish = locale === 'fr' && !frenchCatalogueAvailable(content, launchReady);
 const familyOrder = new Map([
   ['cement-bulker', 0],
   ['compressors', 1],
@@ -22,7 +25,7 @@ const familyOrder = new Map([
   [fuelCategoryId, 5],
 ]);
 const categories = allCategories
-  .filter((category) => (category.published ?? ['en', 'tr']).includes(pageLocale))
+  .filter((category) => (category.published ?? ['en', 'tr']).includes(record))
   .sort(
     (a, b) =>
       (familyOrder.get(a.id) ?? familyOrder.size) - (familyOrder.get(b.id) ?? familyOrder.size),
@@ -32,7 +35,7 @@ const coverAssets: Record<string, readonly string[]> = {
   compressors: ['bnb-72-e-workshop.webp'],
   silos: ['6775d2244cbb5c5818d550616c1d85723b8a56c9-1448x1086.webp'],
 };
-const publishedMachines = machines.filter((machine) => machine.published.includes(pageLocale));
+const publishedMachines = machines.filter((machine) => machine.published.includes(record));
 const publishedImages = publishedMachines.flatMap((machine) => machine.images);
 const families = categories.map((category) => {
   const cover = publishedImages.find((image) =>
@@ -66,9 +69,9 @@ const familyImageSizes =
     <a
       class:list={['pressure-family', { 'pressure-family-text-only': textOnly }]}
       data-family={category.id}
-      href={url(pageLocale, 'categories', category.slug[pageLocale])}
-      hreflang={locale === 'fr' ? 'en' : undefined}
-      aria-labelledby={textOnly || locale === 'fr' ? undefined : `home-family-${category.id}`}
+      href={familyUrl(category, opensEnglish ? 'en' : locale)}
+      hreflang={opensEnglish ? 'en' : undefined}
+      aria-labelledby={textOnly || opensEnglish ? undefined : `home-family-${category.id}`}
     >
       {!textOnly && (
         <div class:list={['home-family-visual', { 'home-family-visual-drawing': !imageSrc }]}>
@@ -87,10 +90,8 @@ const familyImageSizes =
         </div>
       )}
       <div class="home-family-title">
-        <h3 id={`home-family-${category.id}`}>
-          {locale === 'fr' ? frenchFamilyNames[category.id] : category.name[pageLocale]}
-        </h3>
-        {locale === 'fr' && <span class="sr-only">(en anglais)</span>}
+        <h3 id={`home-family-${category.id}`}>{familyName(category, locale)}</h3>
+        {opensEnglish && <span class="sr-only">(en anglais)</span>}
         <span aria-hidden="true">→</span>
       </div>
       {textOnly && locale !== 'fr' && (

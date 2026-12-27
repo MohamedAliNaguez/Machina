@@ -1,15 +1,15 @@
 ---
 import { l, url } from '../lib/i18n';
-import type { Locale } from '../lib/types';
+import type { EnquiryLocale } from '../lib/types';
 interface Props {
-  locale: Locale;
+  locale: EnquiryLocale;
   items: { name: string; href?: string }[];
 }
 const { locale, items } = Astro.props;
 ---
 
-<nav class="steel-breadcrumbs" aria-label={l(locale, 'Sayfa yolu', 'Breadcrumb')}>
-  <a href={url(locale)}>{l(locale, 'Ana sayfa', 'Home')}</a>
+<nav class="steel-breadcrumbs" aria-label={l(locale, 'Sayfa yolu', 'Breadcrumb', 'Fil d’Ariane')}>
+  <a href={url(locale)}>{l(locale, 'Ana sayfa', 'Home', 'Accueil')}</a>
   {items.map((item, index) => (
     <>
       <span aria-hidden="true">/</span>

@@ -115,7 +115,7 @@ The cleaned homepage has no eyebrow, location/inventory micro-labels or replay c
 
 All five product families appear as equal cards with aligned imagery, descriptions and actions. Phones use compact horizontal cards. Where a representative photograph is missing, `FamilyIllustration.astro` supplies a lightweight native SVG concept illustration, explicitly labelled as illustrative. These diagrams show generic equipment families rather than verified model construction. Keep real photographs where supplied, retain illustrative labels on generated product imagery and replace placeholders as approved photos arrive. Do not present generic diagrams as product photographs or technical drawings.
 
-`FamilyCards.astro` owns these cards for English and French Home. French has no family pages yet, so its cards link to the English pages and say so. French family names come from `french-copy.ts`.
+`FamilyCards.astro` owns these cards for English and French Home. French cards open the French family pages. Until the owner approves those pages, release builds link to the English ones and say so. French family names come from `french-copy.ts`; the French family pages and product cards read their text from `french-catalogue.ts`.
 
 Avoid repeating the slogan in the following section. Pair the illustrative bulker view with practical application criteria (material, capacity, working conditions and documentation), then show published guides when available and a focused contact action. Never add unverified performance, heritage or service claims. No new animation library is required; reduced motion removes card movement and retains the existing accessible hero fallback.
 

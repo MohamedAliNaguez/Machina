@@ -75,6 +75,9 @@ test('locale paths map matching content to its translated route', () => {
   assert.equal(url('tr', 'machines', 'kompresorler'), '/tr/urunler/kompresorler/');
   assert.equal(url('en', 'categories', 'compressors'), '/en/categories/compressors/');
   assert.equal(url('fr', 'contact'), '/fr/contact/');
+  assert.equal(url('fr', 'machines'), '/fr/produits/');
+  assert.equal(url('fr', 'machines', 'lpg-bobtail'), '/en/products/lpg-bobtail/');
+  assert.equal(url('fr', 'categories', 'silos-a-ciment'), '/fr/categories/silos-a-ciment/');
 });
 
 test('catalogue rejects an additional product type and published models without verified specifications', () => {

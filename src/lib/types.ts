@@ -122,6 +122,8 @@ export interface Article extends SeoFields {
 }
 export interface Settings {
   frenchReleaseReviewed?: boolean;
+  /** Overrides the approval recorded in french-catalogue.ts, which applies when this is absent. */
+  frenchCatalogueApproved?: boolean;
   searchReleaseMode?: 'brand-only' | 'company';
   featuredGuideId?: string;
   name: string;

@@ -1,3 +1,4 @@
+import { frenchCatalogueApproved } from '../data/french-catalogue';
 import { sectionComplete } from './guides';
 import type {
   Article,
@@ -75,6 +76,11 @@ export function frenchReleaseIssues(settings: Content['settings']): string[] {
       seoIssues(settings.pageSeo?.[page], 'fr').map((issue) => `${page}: ${issue}`),
     ),
   ];
+}
+export function frenchCatalogueIssues(settings: Content['settings']): string[] {
+  return (settings.frenchCatalogueApproved ?? frenchCatalogueApproved)
+    ? []
+    : ['Approve the French products list and family pages'];
 }
 export function productSearchIssues(machine: Machine, locale: Locale): string[] {
   return [

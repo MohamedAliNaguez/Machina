@@ -9,6 +9,7 @@ import {
   searchReleasePages,
   resolveSeoPage,
 } from '../src/lib/seo';
+import { frenchCatalogueAvailable, frenchEnglishEquivalent } from '../src/lib/french-release';
 import { seoHeadState } from '../src/lib/seo-head';
 import { initialGuideDrafts } from '../src/data/seo-editorial';
 import type { Content, SeoFields } from '../src/lib/types';
@@ -131,6 +132,39 @@ test('French publication requires review and both French approvals before emitti
   content.settings.pageSeo!.contact!.seoApproval!.fr = 'pending';
   assert.equal(page('/fr/', '/en/').indexing, false);
   assert.equal(page('/en/', '/fr/').indexing, true);
+});
+test('French family pages stay out of a release until the owner approves them', () => {
+  const content = approvedFixture();
+  content.settings.frenchReleaseReviewed = true;
+  for (const kind of ['home', 'contact'] as const) {
+    const seo = content.settings.pageSeo![kind]!;
+    seo.seoTitle!.fr = 'Titre de test';
+    seo.seoDescription!.fr = 'Description de test';
+    seo.seoApproval!.fr = 'approved';
+  }
+  const [en, fr] = ['/en/categories/silos/', '/fr/categories/silos-a-ciment/'];
+  const page = (path: string, alternate?: string) =>
+    seoHeadState(content, path, alternate, release);
+  content.settings.frenchCatalogueApproved = false;
+  assert.equal(frenchCatalogueAvailable(content, true), false);
+  assert.equal(frenchCatalogueAvailable(content, false), true);
+  assert.equal(frenchEnglishEquivalent(content, en, 'en', true), undefined);
+  assert.equal(page(fr, en).indexing, false);
+  assert.equal(page(en, fr).approvedAlternate, undefined);
+
+  content.settings.frenchCatalogueApproved = true;
+  assert.equal(frenchCatalogueAvailable(content, true), true);
+  assert.equal(frenchEnglishEquivalent(content, en, 'en', true), fr);
+  assert.equal(frenchEnglishEquivalent(content, fr, 'fr', true), en);
+  assert.equal(frenchEnglishEquivalent(content, '/en/products/', 'en', true), '/fr/produits/');
+  assert.equal(page(fr, en).indexing, true);
+  assert.equal(page(fr, en).englishDefault, en);
+  assert.equal(page(en, fr).approvedAlternate, fr);
+  assert.equal(page('/fr/produits/', '/en/products/').indexing, false);
+
+  // The French page follows its English original out of search.
+  content.categories.find((c) => c.id === 'silos')!.seoApproval!.en = 'pending';
+  assert.equal(page(fr, en).indexing, false);
 });
 test('catalogue, filters, empty guides, brands, design and preview pages never become indexable', () => {
   const content = approvedFixture();

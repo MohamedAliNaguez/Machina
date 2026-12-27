@@ -1,25 +1,30 @@
 import { test, expect } from './fixtures';
 
 const families = [
-  ['cement-bulker', 'Citernes pour ciment en vrac'],
-  ['compressors', 'Compresseurs'],
-  ['silos', 'Silos'],
-  ['mixers', 'Camions malaxeurs à béton'],
-  ['lpg-catalog', 'Équipements pour GPL'],
-  ['fuel-tankers-and-storage', 'Citernes routières et cuves à carburant'],
+  ['cement-bulker', 'Citernes pour ciment en vrac', 'citernes-a-ciment'],
+  ['compressors', 'Compresseurs', 'compresseurs-citerne-ciment'],
+  ['silos', 'Silos', 'silos-a-ciment'],
+  ['mixers', 'Camions malaxeurs à béton', 'camions-malaxeurs-beton'],
+  ['lpg-catalog', 'Équipements pour GPL', 'citernes-reservoirs-gpl'],
+  [
+    'fuel-tankers-and-storage',
+    'Citernes routières et cuves à carburant',
+    'citernes-cuves-carburant',
+  ],
 ];
 
-test('French Home shows a photo and an English page link for all six families', async ({
-  page,
-}) => {
+test('French Home shows a photo and a French page link for all six families', async ({ page }) => {
   await page.goto('/fr/');
   const cards = page.locator('.pressure-family');
   await expect(cards.locator('h3')).toHaveText(families.map(([, name]) => name));
-  await expect(page.getByText('Les pages détaillées sont en anglais')).toBeVisible();
-  for (const [id, name] of families) {
-    const card = page.getByRole('link', { name: `${name} (en anglais)`, exact: true });
-    await expect(card).toHaveAttribute('href', `/en/categories/${id}/`);
-    await expect(card).toHaveAttribute('hreflang', 'en');
+  await expect(page.getByText(/en anglais/)).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Voir tous les produits' })).toHaveAttribute(
+    'href',
+    '/fr/produits/',
+  );
+  for (const [, name, slug] of families) {
+    const card = page.locator('.pressure-family').filter({ hasText: name });
+    await expect(card).toHaveAttribute('href', `/fr/categories/${slug}/`);
     const photo = card.locator('img');
     await photo.scrollIntoViewIfNeeded();
     await expect
@@ -43,7 +48,7 @@ test('French Home shows a photo and an English page link for all six families', 
     ).toEqual({ overflow: false, clipped: 0 });
   }
   await cards.first().click();
-  await expect(page).toHaveURL(/\/en\/categories\/cement-bulker\/$/);
+  await expect(page).toHaveURL(/\/fr\/categories\/citernes-a-ciment\/$/);
 });
 
 test('French enquiries name the guide or family in French', async ({ page }) => {
@@ -111,4 +116,69 @@ test('removing a product keeps keyboard focus in the French form', async ({ page
   await page.goto('/en/contact/?product=v-type-silobas');
   await page.getByRole('button', { name: 'Remove product', exact: true }).press('Enter');
   await expect(page.getByLabel('Product of interest')).toBeFocused();
+});
+
+test('the language link pairs every family page and the products list', async ({ page }) => {
+  for (const [english, french] of [
+    ['/en/products/', '/fr/produits/'],
+    ...families.map(([id, , slug]) => [`/en/categories/${id}/`, `/fr/categories/${slug}/`]),
+  ]) {
+    await page.goto(english);
+    await page.getByRole('link', { name: /Français/ }).click();
+    await expect(page).toHaveURL(new RegExp(`${french}$`));
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,follow');
+    await page.getByRole('link', { name: /English/ }).click();
+    await expect(page).toHaveURL(new RegExp(`${english}$`));
+  }
+});
+
+test('French family pages lead to English product pages and a French enquiry', async ({ page }) => {
+  await page.goto('/fr/categories/citernes-a-ciment/');
+  const card = page.locator('[data-id="v-type-silobas"]');
+  await expect(card.getByRole('link', { name: 'Voir le produit (en anglais)' })).toHaveAttribute(
+    'href',
+    '/en/products/v-type-silobas/',
+  );
+  await expect(card.locator('a').first()).toHaveAttribute('hreflang', 'en');
+  await page.getByRole('link', { name: 'Comparer les compresseurs' }).click();
+  await expect(page).toHaveURL(/\/fr\/categories\/compresseurs-citerne-ciment\/$/);
+  await page.locator('.family-questions').getByRole('link', { name: 'Demander un devis' }).click();
+  await expect(page).toHaveURL(/\/fr\/contact\/\?family=compressors#sales-enquiry$/);
+});
+
+test('French product search matches buyer terms and grouped numbers', async ({ page }) => {
+  await page.goto('/fr/produits/');
+  const count = page.locator('[data-results-count]');
+  await expect(count).toHaveText(/^\d+ résultats$/);
+  const search = page.getByLabel('Rechercher un produit ou une famille');
+  for (const [query, id] of [
+    ['toupie', 'wet-system'],
+    ['silo à ciment 2000', ''],
+    ['3000 t', 'silos-2000-2500-3000'],
+    ['bobtail', 'lpg-bobtail'],
+    ['double paroi', 'double-wall-fuel-storage-tank'],
+  ]) {
+    await search.fill(query);
+    if (id) await expect(page.locator(`[data-id="${id}"]`)).toBeVisible();
+    else await expect(page.getByText('Aucun produit ne correspond à ces filtres')).toBeVisible();
+  }
+  await search.fill('BNB 72-E');
+  await expect(count).toHaveText(/^\d+ résultats?$/);
+  await page.goto('/fr/produits/?category=silos');
+  await expect(count).toHaveText('7 résultats');
+});
+
+test('French family pages and products list fit narrow and wide screens', async ({ page }) => {
+  for (const path of ['produits', ...families.map(([, , slug]) => `categories/${slug}`)]) {
+    await page.goto(`/fr/${path}/`);
+    for (const width of [320, 390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+        `${path} at ${width}px`,
+      ).toBe(false);
+    }
+  }
 });
