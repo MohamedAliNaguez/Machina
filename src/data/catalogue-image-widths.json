@@ -29,7 +29,9 @@
   "/images/products/lpg/catalogue/lpg-bobtail-3.webp": [320, 640, 800, 960, 1200],
   "/images/products/lpg/catalogue/lpg-bobtail-4.webp": [320, 640, 800, 960, 1200],
   "/images/products/lpg/catalogue/lpg-bobtail-technicsan.webp": [320, 640, 800, 960, 1536],
-  "/images/products/lpg/catalogue/lpg-bulk-storage-tank-workshop.webp": [320, 640, 800, 960, 1447],
+  "/images/products/lpg/catalogue/lpg-bulk-storage-tank-horizontal.webp": [
+    320, 640, 800, 960, 1447
+  ],
   "/images/products/lpg/catalogue/lpg-cylinder-filling-skid-illustration.webp": [
     320, 640, 800, 960, 1200
   ],
