@@ -133,19 +133,18 @@ async function load(): Promise<Content> {
       // Use the model-specific supplier tables until reviewed specifications are published in Sanity.
       if (local && machine && machine.technicalReview !== 'approved') machine.specs = local.specs;
     }
-    if (!isDraftPreview) {
-      const lpgProducts = new Map(
-        repositoryContent.machines
-          .filter((machine) => machine.categoryId === 'lpg-catalog')
-          .map((machine) => [machine.id, machine]),
-      );
-      for (const machine of result.machines) {
-        if (machine.categoryId !== 'lpg-catalog') continue;
-        const local = lpgProducts.get(machine.id);
-        if (!local) continue;
-        machine.images = local.images;
-        if (machine.technicalReview !== 'approved') machine.specs = local.specs;
-      }
+    // LPG photos live in the repository. Draft previews show photos added in Sanity instead.
+    const lpgProducts = new Map(
+      repositoryContent.machines
+        .filter((machine) => machine.categoryId === 'lpg-catalog')
+        .map((machine) => [machine.id, machine]),
+    );
+    for (const machine of result.machines) {
+      if (machine.categoryId !== 'lpg-catalog') continue;
+      const local = lpgProducts.get(machine.id);
+      if (!local) continue;
+      if (!isDraftPreview || !machine.images?.length) machine.images = local.images;
+      if (!isDraftPreview && machine.technicalReview !== 'approved') machine.specs = local.specs;
     }
   }
   validateContent(result, launchReady, { enquiryProvider: provider });
