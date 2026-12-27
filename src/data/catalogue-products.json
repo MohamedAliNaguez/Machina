@@ -2227,10 +2227,10 @@
       },
       {
         "label": {
-          "en": "Steel grade",
-          "tr": "Çelik sınıfı"
+          "en": "Listed materials",
+          "tr": "Listelenen malzemeler"
         },
-        "value": "Confirmed in the quotation"
+        "value": "ASTM A516 Grade 70"
       },
       {
         "label": {
@@ -2322,7 +2322,7 @@
           "en": "Listed materials",
           "tr": "Listelenen malzemeler"
         },
-        "value": "P355GH or P355NH, ASTM A516 Grade 70"
+        "value": "ASTM A516 Grade 70"
       },
       {
         "label": {
@@ -2541,10 +2541,10 @@
       },
       {
         "label": {
-          "en": "Steel grade",
-          "tr": "Çelik sınıfı"
+          "en": "Listed materials",
+          "tr": "Listelenen malzemeler"
         },
-        "value": "Confirmed in the quotation"
+        "value": "ASTM A516 Grade 70"
       },
       {
         "label": {
