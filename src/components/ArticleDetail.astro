@@ -5,31 +5,39 @@ import GuideTool from './GuideTool.astro';
 import { readingMinutes } from '../lib/guides';
 import { guidePresentation } from '../lib/guide-presentation';
 import { guideSearchTitles } from '../data/english-search-copy';
+import { frenchGuides } from '../data/french-guides';
 import '../styles/guides.css';
 import Layout from '../layouts/Layout.astro';
 
 import MachineCard from './MachineCard.astro';
-import { getContent } from '../lib/content';
+import { getContent, launchReady } from '../lib/content';
 import { labels, l, url } from '../lib/i18n';
-import type { Article, Locale } from '../lib/types';
+import { frenchArticle } from '../lib/french-guides';
+import { localizedGuideLink } from '../lib/french-release';
+import { familyName, familyUrl, recordLocale } from '../lib/localized-catalogue';
+import type { Article, EnquiryLocale } from '../lib/types';
 interface Props {
-  locale: Locale;
+  locale: EnquiryLocale;
   article: Article;
 }
-const { locale, article } = Astro.props;
-const cover = guidePresentation(article, locale);
-const { categories, machines, articles, settings } = await getContent();
+const { locale, article: original } = Astro.props;
+const record = recordLocale(locale);
+const french = locale === 'fr' ? frenchGuides[original.id] : undefined;
+const article = locale === 'fr' ? frenchArticle(original) : original;
+const cover = guidePresentation(article, record);
+const content = await getContent();
+const { categories, machines, articles, settings } = content;
 const relatedGuides = articles.filter(
   (a) =>
     a.id !== article.id &&
-    a.published.includes(locale) &&
+    a.published.includes(record) &&
     (a.categoryId === article.categoryId ||
       article.relatedGuideIds?.includes(a.id) ||
       a.relatedGuideIds?.includes(article.id)),
 );
 const category = categories.find((c) => c.id === article.categoryId);
 const related = (article.relatedProductIds || []).flatMap((id) =>
-  machines.filter((m) => m.id === id && m.published.includes(locale)),
+  machines.filter((m) => m.id === id && m.published.includes(record)),
 );
 const enquiryHref =
   url(locale, 'contact') +
@@ -44,13 +52,13 @@ const schema = article.sample
       {
         '@context': 'https://schema.org',
         '@type': 'Article',
-        '@id': new URL(url(locale, 'guides', article.slug[locale]), origin).href + '#article',
+        '@id': new URL(url(locale, 'guides', article.slug[record]), origin).href + '#article',
         mainEntityOfPage: {
-          '@id': new URL(url(locale, 'guides', article.slug[locale]), origin).href + '#webpage',
+          '@id': new URL(url(locale, 'guides', article.slug[record]), origin).href + '#webpage',
         },
         datePublished: article.publishedAt,
-        headline: article.title[locale],
-        description: article.excerpt[locale],
+        headline: article.title[record],
+        description: article.excerpt[record],
         image: new URL(withBase(cover.image), origin).href,
         author: article.author
           ? article.author === settings.name
@@ -77,34 +85,59 @@ const schema = article.sample
             : { '@type': 'Person', name: article.reviewer }
           : undefined,
         inLanguage: locale,
+        ...(locale === 'fr' && {
+          translationOfWork: {
+            '@id': new URL(url('en', 'guides', original.slug.en), origin).href + '#article',
+          },
+        }),
         publisher: { '@id': new URL('/#organization', origin).href },
       },
     ];
 
-const answer = article.excerpt[locale];
+const answer = article.excerpt[record];
 const shortcuts = article.sections.flatMap((section, index) => {
   if (!section.tool || section.tool === 'components') return [];
   const names = {
-    silo: l(locale, 'Silo kapasitesini hesaplayın', 'Open the silo calculator'),
-    unloading: l(locale, 'Boşaltma süresini hesaplayın', 'Calculate unloading time'),
-    fleet: l(locale, 'Filo etkisini hesaplayın', 'Calculate fleet impact'),
+    silo: l(
+      locale,
+      'Silo kapasitesini hesaplayın',
+      'Open the silo calculator',
+      'Ouvrir le calculateur de silo',
+    ),
+    unloading: l(
+      locale,
+      'Boşaltma süresini hesaplayın',
+      'Calculate unloading time',
+      'Calculer le temps de dépotage',
+    ),
+    fleet: l(
+      locale,
+      'Filo etkisini hesaplayın',
+      'Calculate fleet impact',
+      'Calculer l’effet sur la flotte',
+    ),
     payload: l(locale, 'Yük kapasitesini hesaplayın', 'Estimate payload'),
     comparison: l(locale, 'Teklifleri karşılaştırın', 'Compare quotations'),
     rfq: l(locale, 'Teklif kontrol listesini açın', 'Open the quotation checklist'),
   };
   return [{ href: '#guide-tool-' + index, label: names[section.tool] }];
 });
+// French has no guide list yet, so a French guide belongs to its equipment family.
+const parent =
+  locale === 'fr' && category
+    ? { name: familyName(category, locale), href: familyUrl(category, locale) }
+    : { name: labels(locale).guides, href: url(locale, 'guides') };
+const back = locale === 'fr' ? parent.name : l(locale, 'Tüm rehberler', 'All guides');
 ---
 
 <Layout
   locale={locale}
-  title={(locale === 'en' && guideSearchTitles[article.id]) || article.title[locale]}
-  description={article.excerpt[locale]}
+  title={
+    french?.title ?? ((locale === 'en' && guideSearchTitles[article.id]) || article.title[record])
+  }
+  description={french?.description ?? article.excerpt[record]}
   section="guides"
-  breadcrumbs={[
-    { name: labels(locale).guides, href: url(locale, 'guides') },
-    { name: article.title[locale] },
-  ]}
+  breadcrumbs={[parent, { name: article.title[record] }]}
   schema={schema}
   socialImage={cover.image}
   socialImageAlt={cover.alt}
@@ -114,19 +147,19 @@ const shortcuts = article.sections.flatMap((section, index) => {
   </div>
   <header class="guide-article-hero">
     <div class="container guide-cover-bar">
-      <a class="guide-back" href={url(locale, 'guides')}>
-        {l(locale, 'Tüm rehberler', 'All guides')}
+      <a class="guide-back" href={parent.href}>
+        {back}
       </a>
     </div>
     <div class="container guide-hero-grid">
       <div class="guide-hero-copy">
         <div class="guide-hero-label">
-          <span>{category?.name[locale] || article.tag[locale]}</span>
+          <span>{category ? familyName(category, locale) : article.tag[record]}</span>
           <span class="guide-reading-time">
-            {readingMinutes(article, locale)} {l(locale, 'dk', 'min read')}
+            {readingMinutes(article, record)} {l(locale, 'dk', 'min read', 'min de lecture')}
           </span>
         </div>
-        <h1>{article.title[locale]}</h1>
+        <h1>{article.title[record]}</h1>
         <p class="guide-hero-deck">{answer}</p>
       </div>
       <figure class="guide-hero-visual">
@@ -147,30 +180,38 @@ const shortcuts = article.sections.flatMap((section, index) => {
         <span>
           TECHNICSAN
           <br />
-          {l(locale, 'BİLGİ REHBERİ', 'FIELD GUIDE')}
+          {l(locale, 'BİLGİ REHBERİ', 'FIELD GUIDE', 'GUIDE PRATIQUE')}
         </span>
       </div>
       <details class="guide-outline" open>
         <summary>
-          {l(locale, 'Bu rehberde', 'Inside this guide')}
+          {l(locale, 'Bu rehberde', 'Inside this guide', 'Dans ce guide')}
           <span>{String(article.sections.length).padStart(2, '0')}</span>
         </summary>
-        <nav id="guide-contents-links" aria-label={l(locale, 'Bu sayfada', 'On this page')}>
+        <nav
+          id="guide-contents-links"
+          aria-label={l(locale, 'Bu sayfada', 'On this page', 'Sur cette page')}
+        >
           {article.sections.map((section, index) => (
             <a href={'#article-section-' + index}>
               <span>{String(index + 1).padStart(2, '0')}</span>
-              {section.heading[locale]}
+              {section.heading[record]}
             </a>
           ))}
         </nav>
       </details>
       <div class="guide-sidebar-tools">
         <button type="button" class="guide-print">
-          {l(locale, 'Rehberi yazdır', 'Print this guide')}
+          {l(locale, 'Rehberi yazdır', 'Print this guide', 'Imprimer ce guide')}
         </button>
         {category && (
-          <a href={url(locale, 'categories', category.slug[locale])}>
-            {l(locale, 'Ürün grubunu inceleyin', 'Explore the product family')}
+          <a href={familyUrl(category, locale)}>
+            {l(
+              locale,
+              'Ürün grubunu inceleyin',
+              'Explore the product family',
+              'Voir la famille d’équipements',
+            )}
           </a>
         )}
       </div>
@@ -178,14 +219,19 @@ const shortcuts = article.sections.flatMap((section, index) => {
     <article class="guide-prose" data-guide-id={article.id} data-guide-family={article.categoryId}>
       <aside
         class="guide-quick-start"
-        aria-label={l(locale, 'Bu rehberi kullanın', 'Use this guide')}
+        aria-label={l(locale, 'Bu rehberi kullanın', 'Use this guide', 'Utiliser ce guide')}
       >
         <span class="eyebrow">
-          {l(locale, 'İHTİYACINIZ OLAN YERDEN BAŞLAYIN', 'START WHERE YOU NEED TO')}
+          {l(
+            locale,
+            'İHTİYACINIZ OLAN YERDEN BAŞLAYIN',
+            'START WHERE YOU NEED TO',
+            'ALLEZ À L’ESSENTIEL',
+          )}
         </span>
-        <p>{article.excerpt[locale]}</p>
+        <p>{article.excerpt[record]}</p>
         {shortcuts.length > 0 && (
-          <nav aria-label={l(locale, 'Rehber araçları', 'Guide tools')}>
+          <nav aria-label={l(locale, 'Rehber araçları', 'Guide tools', 'Outils du guide')}>
             {shortcuts.map((shortcut) => (
               <a href={shortcut.href}>{shortcut.label}</a>
             ))}
@@ -195,11 +241,12 @@ const shortcuts = article.sections.flatMap((section, index) => {
       {!article.sample && (article.author || article.reviewedAt) && (
         <div class="article-byline">
           {article.author}
-          {article.reviewer && ' · ' + l(locale, 'İnceleyen: ', 'Reviewer: ') + article.reviewer}
+          {article.reviewer &&
+            ' · ' + l(locale, 'İnceleyen: ', 'Reviewer: ', 'Relecture : ') + article.reviewer}
           {article.reviewedAt &&
             ' · ' +
-              l(locale, 'İnceleme: ', 'Reviewed: ') +
-              new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-GB', {
+              l(locale, 'İnceleme: ', 'Reviewed: ', 'Version anglaise relue le ') +
+              new Intl.DateTimeFormat(l(locale, 'tr-TR', 'en-GB', 'fr-FR'), {
                 dateStyle: 'long',
                 timeZone: 'Europe/Istanbul',
               }).format(new Date(article.reviewedAt))}
@@ -207,7 +254,7 @@ const shortcuts = article.sections.flatMap((section, index) => {
       )}
       {article.publishedAt && !article.sample && (
         <p>
-          {l(locale, 'Yayımlanma: ', 'Published: ')}
+          {l(locale, 'Yayımlanma: ', 'Published: ', 'Publié le ')}
           <time datetime={article.publishedAt}>
             {new Date(article.publishedAt).toLocaleDateString(locale)}
           </time>
@@ -219,12 +266,12 @@ const shortcuts = article.sections.flatMap((section, index) => {
             <span class="guide-section-no" aria-hidden="true">
               {String(index + 1).padStart(2, '0')}
             </span>
-            {section.heading[locale]}
+            {section.heading[record]}
           </h2>
           {section.blocks?.length ? (
             <GuideBlocks blocks={section.blocks} locale={locale} />
           ) : (
-            section.text[locale].split('\n\n').map((paragraph) => <p>{paragraph}</p>)
+            section.text[record].split('\n\n').map((paragraph) => <p>{paragraph}</p>)
           )}
           {section.tool && (
             <div class="guide-tool-anchor" id={'guide-tool-' + index}>
@@ -235,18 +282,23 @@ const shortcuts = article.sections.flatMap((section, index) => {
       ))}
       {relatedGuides.length > 0 && (
         <section class="guide-related-reading">
-          <h2>{l(locale, 'Okumaya devam edin', 'Continue reading')}</h2>
-          {relatedGuides.map((guide) => (
-            <a href={url(locale, 'guides', guide.slug[locale])}>
-              <span>{guide.title[locale]}</span>
-              <small>{guide.excerpt[locale]}</small>
-            </a>
-          ))}
+          <h2>{l(locale, 'Okumaya devam edin', 'Continue reading', 'Pour aller plus loin')}</h2>
+          {relatedGuides
+            .map((guide) => ({
+              guide,
+              link: localizedGuideLink(content, guide, locale, launchReady),
+            }))
+            .map(({ guide, link }) => (
+              <a href={link.href} hreflang={link.hreflang}>
+                <span>{locale === 'fr' ? link.french : guide.title[record]}</span>
+                {locale !== 'fr' && <small>{guide.excerpt[record]}</small>}
+              </a>
+            ))}
         </section>
       )}
       {related.length > 0 && (
         <div class="article-related">
-          <h2>{l(locale, 'İlgili ekipmanlar', 'Related equipment')}</h2>
+          <h2>{l(locale, 'İlgili ekipmanlar', 'Related equipment', 'Équipements associés')}</h2>
           {related.map((machine) => (
             <div data-guide-product={article.id}>
               <MachineCard machine={machine} locale={locale} />
@@ -255,22 +307,33 @@ const shortcuts = article.sections.flatMap((section, index) => {
         </div>
       )}
       {category && (
-        <a class="text-link" href={url(locale, 'categories', category.slug[locale])}>
-          {l(locale, 'İlgili ürünleri inceleyin', 'Explore related products')}
+        <a class="text-link" href={familyUrl(category, locale)}>
+          {l(
+            locale,
+            'İlgili ürünleri inceleyin',
+            'Explore related products',
+            'Voir les équipements associés',
+          )}
         </a>
       )}
       {!article.sections.some((section) => section.tool === 'rfq') && (
         <aside class="guide-enquiry">
-          <h2>{l(locale, 'Teklif isteyin', 'Request a quote')}</h2>
+          <h2>{l(locale, 'Teklif isteyin', 'Request a quote', 'Demander un devis')}</h2>
           <p>
             {l(
               locale,
               'Uygulamanızı, hedef ülkeyi ve bilinen gereksinimleri paylaşın.',
               'Share your application, destination and known requirements.',
+              'Indiquez votre usage, le pays de destination et vos besoins déjà connus.',
             )}
           </p>
           <a class="button" href={enquiryHref}>
-            {l(locale, 'Projeniz hakkında konuşalım', 'Discuss your project')}
+            {l(
+              locale,
+              'Projeniz hakkında konuşalım',
+              'Discuss your project',
+              'Parler de votre projet',
+            )}
           </a>
         </aside>
       )}
@@ -284,7 +347,7 @@ const shortcuts = article.sections.flatMap((section, index) => {
     aria-controls="guide-contents-links"
     aria-expanded="false"
   >
-    {l(locale, 'İçindekiler', 'Contents')}
+    {l(locale, 'İçindekiler', 'Contents', 'Sommaire')}
   </button>
 </Layout>
 

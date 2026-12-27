@@ -1,0 +1,19 @@
+---
+import ArticleDetail from '../../../components/ArticleDetail.astro';
+import { frenchGuides } from '../../../data/french-guides';
+import { getContent, launchReady } from '../../../lib/content';
+import { frenchGuideAvailable } from '../../../lib/french-release';
+
+export async function getStaticPaths() {
+  const content = await getContent();
+  return content.articles
+    .filter((article) => frenchGuideAvailable(content, article.id, launchReady))
+    .map((article) => ({
+      params: { slug: frenchGuides[article.id]!.slug },
+      props: { article },
+    }));
+}
+const { article } = Astro.props;
+---
+
+<ArticleDetail locale="fr" {article} />

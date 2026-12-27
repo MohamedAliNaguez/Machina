@@ -1,4 +1,5 @@
 import { frenchCatalogueApproved } from '../data/french-catalogue';
+import { frenchGuides } from '../data/french-guides';
 import { sectionComplete } from './guides';
 import type {
   Article,
@@ -81,6 +82,13 @@ export function frenchCatalogueIssues(settings: Content['settings']): string[] {
   return (settings.frenchCatalogueApproved ?? frenchCatalogueApproved)
     ? []
     : ['Approve the French products list and family pages'];
+}
+export function frenchGuideIssues(settings: Content['settings'], id: string): string[] {
+  const guide = frenchGuides[id];
+  if (!guide) return ['This guide has no French version'];
+  return (settings.frenchGuidesApproved ?? !!guide.publishedAt)
+    ? []
+    : ['Approve the French text of this guide and record its publication date'];
 }
 export function productSearchIssues(machine: Machine, locale: Locale): string[] {
   return [

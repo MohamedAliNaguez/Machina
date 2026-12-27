@@ -8,8 +8,16 @@ export const frenchFamilyNames: Record<string, string> = {
   'fuel-tankers-and-storage': 'Citernes routières et cuves à carburant',
 };
 
-/** Guides are published in English only. Without a title here, the form shows the family instead. */
+/** Guide headings, also used by the enquiry form. Without one, the form shows the family instead. */
 export const frenchGuideTitles: Record<string, string> = {
   'guide-cement-bulker-unloading':
     'Déchargement des citernes à ciment : choix du compresseur, débit et coûts d’exploitation',
+};
+
+/** What French links to a guide say. English guides add "(en anglais)". */
+export const frenchGuideLinks: Record<string, string> = {
+  'guide-cement-bulker-unloading':
+    'Guide du dépotage des citernes à ciment et du choix du compresseur',
+  'guide-cement-bulker-enquiry': 'Liste des informations pour un devis de citerne à ciment',
+  'guide-cement-silo-capacity': 'Guide de choix de la capacité d’un silo à ciment',
 };

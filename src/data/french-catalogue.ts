@@ -27,7 +27,10 @@ export const frenchSpacing = (text: string) =>
     .replace(/ (?=[:;?!»%])/g, '\u00a0')
     .replace(/« /g, '«\u00a0')
     .replace(/(?<=\d) (?=\d{3}(?!\d))/g, '\u202f')
-    .replace(/(?<=\d) (?=(?:t|m³|kW|kg|tonnes)(?![\p{L}\d]))/gu, '\u00a0');
+    .replace(
+      /(?<=\d) (?=(?:t|m³|kW|kg|tonnes|min|minutes|h|heures|mois|bar|MPa|kPa|psi|€)(?![\p{L}\d]))/gu,
+      '\u00a0',
+    );
 
 function spaced<T>(value: T): T {
   if (typeof value === 'string') return frenchSpacing(value) as T;

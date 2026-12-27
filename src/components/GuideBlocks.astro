@@ -1,9 +1,11 @@
 ---
 import type { GuideBlock } from '../lib/guides';
-import type { Locale } from '../lib/types';
+import { recordLocale } from '../lib/localized-catalogue';
+import type { EnquiryLocale } from '../lib/types';
 import { withBase } from '../lib/paths';
 import { l } from '../lib/i18n';
-const { blocks, locale } = Astro.props as { blocks: GuideBlock[]; locale: Locale };
+const { blocks, locale } = Astro.props as { blocks: GuideBlock[]; locale: EnquiryLocale };
+const record = recordLocale(locale);
 const guideCopy = (text: string | undefined) =>
   text
     ?.replace(/\billustrative calculation input\b/gi, 'assumption used in the calculation')
@@ -21,13 +23,13 @@ const guideCopy = (text: string | undefined) =>
 
 {blocks.map((block) => (
   <>
-    {block.kind === 'paragraph' && <p>{guideCopy(block.text?.[locale])}</p>}
-    {block.kind === 'heading' && <h3>{guideCopy(block.text?.[locale])}</h3>}
+    {block.kind === 'paragraph' && <p>{guideCopy(block.text?.[record])}</p>}
+    {block.kind === 'heading' && <h3>{guideCopy(block.text?.[record])}</h3>}
     {block.kind === 'links' && (
       <ul class="guide-resource-links">
         {block.links?.map((link) => (
           <li>
-            <a href={withBase(link.href)}>{link.label[locale]}</a>
+            <a href={withBase(link.href)}>{link.label[record]}</a>
           </li>
         ))}
       </ul>
@@ -35,17 +37,22 @@ const guideCopy = (text: string | undefined) =>
     {block.kind === 'list' && (
       <ul>
         {block.items?.map((item) => (
-          <li>{guideCopy(item[locale])}</li>
+          <li>{guideCopy(item[record])}</li>
         ))}
       </ul>
     )}
     {block.kind === 'checklist' && (
       <ul
         class="guide-checklist"
-        aria-label={l(locale, 'Hazırlık kontrol listesi', 'Preparation checklist')}
+        aria-label={l(
+          locale,
+          'Hazırlık kontrol listesi',
+          'Preparation checklist',
+          'Liste de préparation',
+        )}
       >
         {block.items?.map((item) => (
-          <li>{item[locale]}</li>
+          <li>{item[record]}</li>
         ))}
       </ul>
     )}
@@ -54,13 +61,13 @@ const guideCopy = (text: string | undefined) =>
         class="guide-table"
         role="region"
         tabindex="0"
-        aria-label={l(locale, 'Karşılaştırma tablosu', 'Comparison table')}
+        aria-label={l(locale, 'Karşılaştırma tablosu', 'Comparison table', 'Tableau comparatif')}
       >
         <table>
           <thead>
             <tr>
               {block.columns?.map((c) => (
-                <th scope="col">{guideCopy(c[locale])}</th>
+                <th scope="col">{guideCopy(c[record])}</th>
               ))}
             </tr>
           </thead>
@@ -68,7 +75,7 @@ const guideCopy = (text: string | undefined) =>
             {block.rows?.map((row) => (
               <tr>
                 {row.cells.map((cell, index) =>
-                  index === 0 ? <th scope="row">{cell[locale]}</th> : <td>{cell[locale]}</td>,
+                  index === 0 ? <th scope="row">{cell[record]}</th> : <td>{cell[record]}</td>,
                 )}
               </tr>
             ))}
@@ -80,19 +87,24 @@ const guideCopy = (text: string | undefined) =>
       <figure>
         <img
           src={withBase(block.image.src)}
-          alt={guideCopy(block.image.alt[locale])}
+          alt={guideCopy(block.image.alt[record])}
           loading="lazy"
           width="1200"
           height="800"
         />
-        <figcaption>{guideCopy(block.caption?.[locale])}</figcaption>
+        <figcaption>{guideCopy(block.caption?.[record])}</figcaption>
         <a
           class="guide-figure-full"
           href={withBase(block.image.src)}
           target="_blank"
           rel="noopener noreferrer"
         >
-          {l(locale, 'Görseli tam boyutta aç', 'Open figure at full size')}
+          {l(
+            locale,
+            'Görseli tam boyutta aç',
+            'Open figure at full size',
+            'Voir la figure en grand',
+          )}
         </a>
       </figure>
     )}

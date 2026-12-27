@@ -6,11 +6,12 @@ import '../styles/catalogue-showroom.css';
 import MachineCard from './MachineCard.astro';
 import ProductImagePreload from './ProductImagePreload.astro';
 import { catalogueCardImageSizes } from '../lib/image-delivery';
-import { getContent } from '../lib/content';
+import { getContent, launchReady } from '../lib/content';
+import { localizedGuideLink } from '../lib/french-release';
 import { cataloguePhotoDescription } from '../lib/catalogue-copy';
 import { l, labels, url } from '../lib/i18n';
 import { familyName, familyUrl, productName, recordLocale } from '../lib/localized-catalogue';
-import type { Category, EnquiryLocale } from '../lib/types';
+import type { Article, Category, EnquiryLocale } from '../lib/types';
 import { familyProducts } from '../lib/family-products';
 import { lpgGroups, lpgStorageQuoteLabels } from '../data/lpg-buying';
 import { categorySearchCopy } from '../data/english-search-copy';
@@ -18,7 +19,6 @@ import { englishCategoryIntroductions } from '../data/seo-editorial';
 import { unloadingSelection } from '../data/product-buying';
 import { fuelCategoryId } from '../data/fuel-products';
 import { frenchFamilies, frenchLpgGroups, frenchLpgStorage } from '../data/french-catalogue';
-import { frenchGuideTitles } from '../data/french-copy';
 import '../styles/category-editorial.css';
 interface Props {
   category: Category;
@@ -27,7 +27,8 @@ interface Props {
 const { category, locale } = Astro.props;
 const record = recordLocale(locale);
 const french = locale === 'fr' ? frenchFamilies[category.id] : undefined;
-const { categories: allCategories, machines, articles } = await getContent();
+const content = await getContent();
+const { categories: allCategories, machines, articles } = content;
 const categories = allCategories.filter((c) => (c.published ?? ['en', 'tr']).includes(record));
 const editorial = category.editorial;
 const name = familyName(category, locale);
@@ -41,8 +42,7 @@ const questions =
   [];
 const requirements = french?.requirements ?? category.requirements?.[record];
 const evidence = french ? undefined : editorial?.evidence?.[record];
-// Guides are in English only, so French links to them say so.
-const guideLanguage = locale === 'fr' ? 'en' : undefined;
+const guideLink = (guide: Article) => localizedGuideLink(content, guide, locale, launchReady);
 const isSilos = category.id === 'silos';
 const isLpg = category.id === 'lpg-catalog';
 const showBulkerComparison = locale !== 'tr' && category.id === 'cement-bulker';
@@ -254,14 +254,14 @@ const selectionGuides = selection
         {sizingGuide && (
           <a
             class="text-link silo-sizing-link"
-            href={url(locale, 'guides', sizingGuide.slug[record])}
-            hreflang={guideLanguage}
+            href={guideLink(sizingGuide).href}
+            hreflang={guideLink(sizingGuide).hreflang}
           >
             {l(
               locale,
               'Kapasite seçim rehberi',
               'Cement silo capacity selection guide',
-              'Guide de choix de la capacité d’un silo à ciment (en anglais)',
+              guideLink(sizingGuide).french,
             )}
           </a>
         )}
@@ -363,22 +363,17 @@ const selectionGuides = selection
             <p>
               <a
                 class="text-link"
-                href={url(locale, 'guides', guide.slug[record])}
-                hreflang={guideLanguage}
+                href={guideLink(guide).href}
+                hreflang={guideLink(guide).hreflang}
               >
-                {guide.id === 'guide-cement-bulker-unloading'
-                  ? l(
-                      locale,
-                      '',
-                      'Guide to cement bulker unloading and compressor selection',
-                      'Guide du dépotage des citernes à ciment et du choix du compresseur (en anglais)',
-                    )
-                  : l(
-                      locale,
-                      '',
-                      'Cement bulker quotation checklist',
-                      'Liste des informations pour un devis de citerne à ciment (en anglais)',
-                    )}
+                {l(
+                  locale,
+                  '',
+                  guide.id === 'guide-cement-bulker-unloading'
+                    ? 'Guide to cement bulker unloading and compressor selection'
+                    : 'Cement bulker quotation checklist',
+                  guideLink(guide).french,
+                )}
               </a>
             </p>
           ))}
@@ -437,14 +432,8 @@ const selectionGuides = selection
         .filter((g) => g !== sizingGuide && !selectionGuides.includes(g))
         .map((g) => (
           <p>
-            <a
-              class="text-link"
-              href={url(locale, 'guides', g.slug[record])}
-              hreflang={guideLanguage}
-            >
-              {locale === 'fr'
-                ? `${frenchGuideTitles[g.id] || g.title.en} (en anglais)`
-                : g.title[locale]}
+            <a class="text-link" href={guideLink(g).href} hreflang={guideLink(g).hreflang}>
+              {locale === 'fr' ? guideLink(g).french : g.title[locale]}
             </a>
           </p>
         ))}

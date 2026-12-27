@@ -1,15 +1,16 @@
 ---
 import { l } from '../lib/i18n';
-import type { Locale } from '../lib/types';
+import type { EnquiryLocale } from '../lib/types';
 import type { GuideTool } from '../lib/procurement';
 import EnquiryForm from './EnquiryForm.astro';
 import SiloPlanner from './SiloPlanner.astro';
 import '../styles/guide-tools.css';
 const { kind, locale, guideId } = Astro.props as {
   kind: GuideTool;
-  locale: Locale;
+  locale: EnquiryLocale;
   guideId?: string;
 };
+// Only the unloading and fleet tools have French text, for the one guide in French.
 const tr = locale === 'tr';
 const payloadFields = [
   ['volume', 'Nominal tank volume', 'Nominal tank hacmi', 'm³'],
@@ -82,14 +83,21 @@ const rfq = [
 
 <div class="buyer-tool" data-buyer-tool={kind} data-locale={locale}>
   <div class="buyer-tool-heading">
-    <span class="buyer-tool-label">{l(locale, 'ALICI ÇALIŞMA ALANI', 'BUYER WORKSPACE')}</span>
+    <span class="buyer-tool-label">
+      {l(locale, 'ALICI ÇALIŞMA ALANI', 'BUYER WORKSPACE', 'OUTIL DE CALCUL')}
+    </span>
     <h3>
       {
         {
           payload: l(locale, 'Yük ön değerlendirmesi', 'Payload screening'),
           components: l(locale, 'Ekipmanı keşfedin', 'Explore the equipment'),
-          unloading: l(locale, 'Süre senaryosu', 'Time scenario'),
-          fleet: l(locale, 'Filo verimliliği senaryosu', 'Fleet productivity scenario'),
+          unloading: l(locale, 'Süre senaryosu', 'Time scenario', 'Calcul du temps de dépotage'),
+          fleet: l(
+            locale,
+            'Filo verimliliği senaryosu',
+            'Fleet productivity scenario',
+            'Calcul du gain pour la flotte',
+          ),
           silo: l(
             locale,
             'Silo kapasitesi ve stok planlayıcısı',
@@ -109,31 +117,48 @@ const rfq = [
           locale,
           'Kendi varsayımlarınızla yıllık zaman ve yatırım senaryosunu karşılaştırın.',
           'Compare annual vehicle time and an investment scenario using your own assumptions.',
+          'Comparez le temps annuel d’immobilisation et un scénario d’investissement avec vos propres hypothèses.',
         )}
       </p>
       <form class="tool-fields" data-calculator novalidate>
         {[
-          ['vehicles', 'Vehicles', 'Araç sayısı', 'vehicles'],
+          ['vehicles', 'Vehicles', 'Araç sayısı', 'vehicles', 'Véhicules', 'véhicules'],
           [
             'deliveries',
             'Annual deliveries per vehicle',
             'Araç başına yıllık teslimat',
             'deliveries/year',
+            'Livraisons annuelles par véhicule',
+            'livraisons/an',
           ],
-          ['current', 'Current turnaround', 'Mevcut toplam süre', 'min'],
-          ['target', 'Target turnaround', 'Hedef toplam süre', 'min'],
+          ['current', 'Current turnaround', 'Mevcut toplam süre', 'min', 'Immobilisation actuelle'],
+          ['target', 'Target turnaround', 'Hedef toplam süre', 'min', 'Immobilisation visée'],
           [
             'hourly',
             'Assumed time-related cost',
             'Varsayılan zamana bağlı maliyet',
             '€/vehicle-hour',
+            'Coût lié au temps supposé',
+            '€/heure-véhicule',
           ],
-          ['recoverable', 'Recoverable share of time value', 'Geri kazanılabilir değer payı', '%'],
-          ['investment', 'Extra investment per vehicle', 'Araç başına ek yatırım', '€'],
-        ].map(([name, en, tt, unit]) => (
+          [
+            'recoverable',
+            'Recoverable share of time value',
+            'Geri kazanılabilir değer payı',
+            '%',
+            'Part récupérable de cette valeur',
+          ],
+          [
+            'investment',
+            'Extra investment per vehicle',
+            'Araç başına ek yatırım',
+            '€',
+            'Investissement supplémentaire par véhicule',
+          ],
+        ].map(([name, en, tt, unit, fr, unitFr = unit]) => (
           <label>
             <span>
-              {tr ? tt : en} <small>{unit}</small>
+              {l(locale, tt, en, fr)} <small>{l(locale, unit, unit, unitFr)}</small>
             </span>
             <input
               name={name}
@@ -148,17 +173,28 @@ const rfq = [
           </label>
         ))}
         <button type="button" class="tool-example" data-example>
-          {l(locale, 'Makaledeki örneği yükle', 'Load the article example')}
+          {l(
+            locale,
+            'Makaledeki örneği yükle',
+            'Load the article example',
+            'Charger l’exemple du guide',
+          )}
         </button>
       </form>
       <div class="tool-result" aria-live="polite" aria-atomic="true" data-result>
-        {l(locale, 'Hesaplamak için tüm değerleri girin.', 'Enter all values to calculate.')}
+        {l(
+          locale,
+          'Hesaplamak için tüm değerleri girin.',
+          'Enter all values to calculate.',
+          'Saisissez toutes les valeurs pour lancer le calcul.',
+        )}
       </div>
       <p class="tool-note" id="fleet-note">
         {l(
           locale,
           'Varsayımsal değerlendirme. Zaman değeri nakit tasarrufu değildir. Finansman, ek bakım, enerji farkları ve vergiler dahil değildir. Değerler bu sekmede kalır.',
           'Time-related value is not cash savings. Financing, additional maintenance, energy differences and taxes are excluded. Your inputs stay in this tab.',
+          'La valeur du temps n’est pas une économie de trésorerie. Le financement, l’entretien supplémentaire, les écarts d’énergie et les taxes ne sont pas compris. Vos données restent dans cet onglet.',
         )}
       </p>
     </>
@@ -206,7 +242,7 @@ const rfq = [
       <form class="tool-fields" data-calculator novalidate>
         <label>
           <span>
-            {l(locale, 'Malzeme yükü', 'Material payload')} <small>t</small>
+            {l(locale, 'Malzeme yükü', 'Material payload', 'Charge utile')} <small>t</small>
           </span>
           <input
             name="payload"
@@ -219,7 +255,12 @@ const rfq = [
         </label>
         <label>
           <span>
-            {l(locale, 'Varsayılan malzeme boşaltma debisi', 'Assumed material discharge rate')}{' '}
+            {l(
+              locale,
+              'Varsayılan malzeme boşaltma debisi',
+              'Assumed material discharge rate',
+              'Débit de dépotage supposé',
+            )}{' '}
             <small>t/h</small>
           </span>
           <input
@@ -233,7 +274,13 @@ const rfq = [
         </label>
         <label>
           <span>
-            {l(locale, 'Ek elleçleme süresi', 'Additional handling time')} <small>min</small>
+            {l(
+              locale,
+              'Ek elleçleme süresi',
+              'Additional handling time',
+              'Durée des opérations annexes',
+            )}{' '}
+            <small>min</small>
           </span>
           <input
             name="handling"
@@ -245,17 +292,28 @@ const rfq = [
           />
         </label>
         <button type="button" class="tool-example" data-example>
-          {l(locale, 'Örnek varsayımları yükle', 'Load calculation inputs')}
+          {l(
+            locale,
+            'Örnek varsayımları yükle',
+            'Load calculation inputs',
+            'Charger l’exemple du guide',
+          )}
         </button>
       </form>
       <div class="tool-result" aria-live="polite" aria-atomic="true" data-result>
-        {l(locale, 'Bir süre senaryosu için değerleri girin.', 'Enter values for a time scenario.')}
+        {l(
+          locale,
+          'Bir süre senaryosu için değerleri girin.',
+          'Enter values for a time scenario.',
+          'Saisissez les valeurs pour calculer le temps d’immobilisation.',
+        )}
       </div>
       <p class="tool-note" id="unloading-note">
         {l(
           locale,
           'Süre = yük ÷ varsayılan debi × 60 + ek süre. Debiyi kullanıcı belirtir; araç kompresör performansını tahmin etmez. Sonuç bir TECHNICSAN taahhüdü değildir.',
           'Time = payload ÷ assumed rate × 60 + handling time. You supply the rate; this tool does not predict compressor performance. The result is not a TECHNICSAN commitment.',
+          'Temps = charge utile ÷ débit supposé × 60 + opérations annexes. Vous fournissez le débit : cet outil ne prévoit pas les performances du compresseur. Le résultat n’engage pas TECHNICSAN.',
         )}
       </p>
     </>
@@ -477,6 +535,7 @@ const rfq = [
         locale,
         'Etkileşimli araçlar JavaScript gerektirir. Metni okuyabilir ve iletişim sayfasından teklif isteyebilirsiniz.',
         'Interactive tools require JavaScript. You can still read the guide and request a quotation through Contact.',
+        'Les outils interactifs nécessitent JavaScript. Vous pouvez tout de même lire le guide et demander un devis depuis la page Contact.',
       )}
     </p>
   </noscript>

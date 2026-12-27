@@ -9,8 +9,14 @@ import {
   searchReleasePages,
   resolveSeoPage,
 } from '../src/lib/seo';
-import { frenchCatalogueAvailable, frenchEnglishEquivalent } from '../src/lib/french-release';
+import {
+  frenchCatalogueAvailable,
+  frenchEnglishEquivalent,
+  frenchGuideAvailable,
+  localizedGuideLink,
+} from '../src/lib/french-release';
 import { seoHeadState } from '../src/lib/seo-head';
+import { cementUnloadingGuide } from '../src/data/cement-unloading';
 import { initialGuideDrafts } from '../src/data/seo-editorial';
 import type { Content, SeoFields } from '../src/lib/types';
 const approved: SeoFields = {
@@ -283,6 +289,60 @@ test('the English unloading guide can qualify for the brand release after articl
     seoHeadState(content, '/tr/rehberler/test-unloading/', undefined, release).indexing,
     false,
   );
+});
+test('a French guide stays out of a release until its own approval and links back to English', () => {
+  const content = approvedFixture();
+  content.settings.searchReleaseMode = 'brand-only';
+  content.settings.manufacturerVerified = false;
+  content.settings.frenchReleaseReviewed = true;
+  content.settings.frenchCatalogueApproved = true;
+  for (const kind of ['home', 'contact'] as const) {
+    const seo = content.settings.pageSeo![kind]!;
+    seo.seoTitle!.fr = 'Titre de test';
+    seo.seoDescription!.fr = 'Description de test';
+    seo.seoApproval!.fr = 'approved';
+  }
+  const guide = {
+    ...cementUnloadingGuide(),
+    ...structuredClone(approved),
+    published: ['en' as const],
+    author: 'Test author',
+    reviewer: 'Test reviewer',
+    publishedAt: '2025-01-01',
+    reviewedAt: '2025-01-02',
+    sample: false,
+  };
+  content.articles = [guide];
+  const en = '/en/guides/cement-bulker-unloading-compressor-selection/';
+  const fr = '/fr/guides/depotage-citerne-ciment-choix-compresseur/';
+  const page = (path: string, alternate?: string) =>
+    seoHeadState(content, path, alternate, release);
+  const link = () => localizedGuideLink(content, guide, 'fr', true);
+
+  content.settings.frenchGuidesApproved = false;
+  assert.equal(frenchGuideAvailable(content, guide.id, true), false);
+  assert.equal(frenchGuideAvailable(content, guide.id, false), true);
+  assert.equal(frenchEnglishEquivalent(content, en, 'en', true), undefined);
+  assert.equal(page(fr, en).indexing, false);
+  assert.equal(page(en, fr).approvedAlternate, undefined);
+  assert.deepEqual([link().href, link().hreflang], [en, 'en']);
+  assert.match(link().french, /\(en anglais\)$/);
+
+  content.settings.frenchGuidesApproved = true;
+  assert.equal(frenchEnglishEquivalent(content, en, 'en', true), fr);
+  assert.equal(frenchEnglishEquivalent(content, fr, 'fr', true), en);
+  assert.equal(page(fr, en).indexing, true);
+  assert.equal(page(en, fr).approvedAlternate, fr);
+  assert.deepEqual([link().href, link().hreflang], [fr, undefined]);
+  assert.doesNotMatch(link().french, /en anglais/);
+  assert.ok(searchReleasePages(content).some((p) => p.path === fr && !p.issues.length));
+
+  // The French guide follows its English original and the French family pages out of search.
+  content.settings.frenchCatalogueApproved = false;
+  assert.equal(frenchGuideAvailable(content, guide.id, true), false);
+  content.settings.frenchCatalogueApproved = true;
+  guide.seoApproval!.en = 'pending';
+  assert.equal(page(fr, en).indexing, false);
 });
 test('five private editorial drafts cover the five families without fabricated reviewers or dates', () => {
   assert.equal(initialGuideDrafts.length, 5);

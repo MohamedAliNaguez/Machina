@@ -1,6 +1,7 @@
 import type { Content, EnquiryLocale, SeoFields } from './types';
 import { companyHistory } from '../data/history';
 import { frenchFamilies } from '../data/french-catalogue';
+import { frenchGuides } from '../data/french-guides';
 import { paths, url } from './i18n';
 import { siteLocales } from './site-locales';
 import {
@@ -9,6 +10,7 @@ import {
   seoIssues,
   frenchReleaseIssues,
   frenchCatalogueIssues,
+  frenchGuideIssues,
   categorySearchIssues,
   productSearchIssues,
   isSupplierProductCandidate,
@@ -46,6 +48,26 @@ export function resolveSeoPage(content: Content, pathname: string): SeoPage {
         locale,
         kind: 'category',
         family: category.id,
+        seo: {
+          seoTitle: { fr: title },
+          seoDescription: { fr: description },
+          seoApproval: { fr: approval.length ? 'pending' : 'approved' },
+        },
+        issues: [...english.issues, ...frenchReleaseIssues(content.settings), ...approval],
+      };
+    }
+    const guide =
+      section === 'guides'
+        ? content.articles.find((a) => slug && frenchGuides[a.id]?.slug === slug)
+        : undefined;
+    if (guide) {
+      const { title, description } = frenchGuides[guide.id]!;
+      const approval = frenchGuideIssues(content.settings, guide.id);
+      const english = resolveSeoPage(content, url('en', 'guides', guide.slug.en));
+      return {
+        locale,
+        kind: 'article',
+        family: guide.categoryId,
         seo: {
           seoTitle: { fr: title },
           seoDescription: { fr: description },
@@ -141,6 +163,9 @@ export function searchReleasePages(content: Content) {
           url(locale, 'contact'),
           ...content.categories.flatMap((c) =>
             frenchFamilies[c.id] ? [url(locale, 'categories', frenchFamilies[c.id].slug)] : [],
+          ),
+          ...content.articles.flatMap((a) =>
+            frenchGuides[a.id] ? [url(locale, 'guides', frenchGuides[a.id]!.slug)] : [],
           ),
         ]
       : [

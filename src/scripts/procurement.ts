@@ -17,7 +17,14 @@ function download(text: string, filename: string) {
 export function initProcurementTools() {
   document.querySelectorAll<HTMLElement>('[data-buyer-tool]').forEach((root) => {
     const tr = root.dataset.locale === 'tr';
-    const number = new Intl.NumberFormat(tr ? 'tr-TR' : 'en-GB', { maximumFractionDigits: 2 });
+    const fr = root.dataset.locale === 'fr';
+    const number = new Intl.NumberFormat(tr ? 'tr-TR' : fr ? 'fr-FR' : 'en-GB', {
+      maximumFractionDigits: 2,
+    });
+    const euros = (value: number, yearly = false) =>
+      fr
+        ? `${number.format(value)}\u00a0€${yearly ? '/an' : ''}`
+        : `€${number.format(value)}${yearly ? '/year' : ''}`;
     const kind = root.dataset.buyerTool;
     if (kind === 'payload' || kind === 'unloading' || kind === 'fleet') {
       const form = root.querySelector<HTMLFormElement>('[data-calculator]')!;
@@ -29,7 +36,9 @@ export function initProcurementTools() {
         if (inputs.some((input) => input.value.trim() === '')) {
           result.textContent = tr
             ? 'Hesaplamak için tüm değerleri girin.'
-            : 'Enter all values to calculate.';
+            : fr
+              ? 'Saisissez toutes les valeurs pour lancer le calcul.'
+              : 'Enter all values to calculate.';
           return;
         }
         const values = Object.fromEntries(inputs.map((input) => [input.name, input.valueAsNumber]));
@@ -40,7 +49,9 @@ export function initProcurementTools() {
         if (invalid.length) {
           result.textContent = tr
             ? 'Değerleri kontrol edin; sıfır, negatif veya geçersiz değerler hesaplanamaz.'
-            : 'Check the values; zero, negative or invalid values cannot be calculated.';
+            : fr
+              ? 'Vérifiez les valeurs : une valeur nulle, négative ou non valide ne permet pas le calcul.'
+              : 'Check the values; zero, negative or invalid values cannot be calculated.';
           return;
         }
         if (kind === 'fleet') {
@@ -49,43 +60,59 @@ export function initProcurementTools() {
           if (!value) {
             result.textContent = tr
               ? 'Değerleri kontrol edin. Hedef süre mevcut süreden büyük olamaz.'
-              : 'Check the values. Target turnaround cannot exceed current turnaround.';
+              : fr
+                ? 'Vérifiez les valeurs. L’immobilisation visée ne peut pas dépasser l’immobilisation actuelle.'
+                : 'Check the values. Target turnaround cannot exceed current turnaround.';
             return;
           }
           const title = document.createElement('span');
           title.textContent = tr
             ? 'Yıllık serbest kalan araç zamanı'
-            : 'Annual vehicle time released';
+            : fr
+              ? 'Temps libéré par an pour la flotte'
+              : 'Annual vehicle time released';
           const hours = document.createElement('strong');
-          hours.textContent = number.format(value.hours) + ' h';
+          hours.textContent = number.format(value.hours) + (fr ? '\u00a0h' : ' h');
           result.append(title, hours);
           const lines = [
             [
-              tr ? 'Zamana bağlı ekonomik değer' : 'Time-related economic value',
-              '€' + number.format(value.timeValue) + '/year',
+              tr
+                ? 'Zamana bağlı ekonomik değer'
+                : fr
+                  ? 'Valeur économique liée au temps'
+                  : 'Time-related economic value',
+              euros(value.timeValue, true),
             ],
             [
               tr
                 ? 'Varsayılan geri kazanılabilir yıllık fayda'
-                : 'Assumed recoverable annual benefit',
-              '€' + number.format(value.annualBenefit) + '/year',
+                : fr
+                  ? 'Gain annuel récupérable supposé'
+                  : 'Assumed recoverable annual benefit',
+              euros(value.annualBenefit, true),
             ],
             [
-              tr ? 'Toplam ek filo yatırımı' : 'Total additional fleet investment',
-              '€' + number.format(value.totalInvestment),
+              tr
+                ? 'Toplam ek filo yatırımı'
+                : fr
+                  ? 'Investissement supplémentaire total'
+                  : 'Total additional fleet investment',
+              euros(value.totalInvestment),
             ],
             [
-              tr ? 'Basit geri ödeme' : 'Simple payback',
+              tr ? 'Basit geri ödeme' : fr ? 'Retour sur investissement simple' : 'Simple payback',
               value.payback === undefined
                 ? tr
                   ? 'Yıllık fayda sıfır; hesaplanamaz'
-                  : 'No positive annual benefit; not calculable'
-                : number.format(value.payback) + (tr ? ' ay' : ' months'),
+                  : fr
+                    ? 'Gain annuel nul : calcul impossible'
+                    : 'No positive annual benefit; not calculable'
+                : number.format(value.payback) + (tr ? ' ay' : fr ? '\u00a0mois' : ' months'),
             ],
           ];
           lines.forEach(([label, amount]) => {
             const p = document.createElement('p');
-            p.textContent = label + ': ' + amount;
+            p.textContent = label + (fr ? '\u00a0: ' : ': ') + amount;
             result.append(p);
           });
         } else if (kind === 'payload') {
@@ -120,10 +147,16 @@ export function initProcurementTools() {
             minutes === undefined
               ? tr
                 ? 'Girilen değerleri kontrol edin.'
-                : 'Check the input values.'
-              : (tr ? 'Varsayımsal toplam süre: ' : 'Assumed total time: ') +
+                : fr
+                  ? 'Vérifiez les valeurs saisies.'
+                  : 'Check the input values.'
+              : (tr
+                  ? 'Varsayımsal toplam süre: '
+                  : fr
+                    ? 'Temps d’immobilisation total estimé\u00a0: '
+                    : 'Assumed total time: ') +
                 number.format(minutes) +
-                ' min';
+                (fr ? '\u00a0min' : ' min');
         }
       };
       form.addEventListener('input', update);

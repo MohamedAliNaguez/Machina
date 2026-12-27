@@ -1,6 +1,7 @@
 import type { EnquiryLocale, Locale } from './types';
 import { withBase } from './paths';
 import { frenchFamilies } from '../data/french-catalogue';
+import { frenchGuides } from '../data/french-guides';
 export const l = <T>(locale: EnquiryLocale, tr: T, en: T, fr?: T): T =>
   locale === 'tr' ? tr : locale === 'fr' ? (fr ?? en) : en;
 export const paths = {
@@ -21,6 +22,8 @@ export function url(locale: EnquiryLocale, section?: Section, slug?: string) {
     if (section === 'machines' && !slug) return withBase('/fr/produits/');
     if (section === 'categories' && Object.values(frenchFamilies).some((f) => f.slug === slug))
       return withBase(`/fr/categories/${slug}/`);
+    if (section === 'guides' && Object.values(frenchGuides).some((g) => g?.slug === slug))
+      return withBase(`/fr/guides/${slug}/`);
     return url('en', section, slug);
   }
   return withBase(
