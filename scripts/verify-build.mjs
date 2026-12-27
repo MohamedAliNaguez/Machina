@@ -1,5 +1,6 @@
 import { readdir, readFile, stat } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { unusedProductImages } from './product-images.mjs';
 try {
   process.loadEnvFile();
 } catch {}
@@ -41,6 +42,7 @@ assert.ok(
   'Design review routes shipped to production',
 );
 assert.ok(!files.some((file) => file.startsWith('dist/tr/')), 'Retired Turkish HTML shipped');
+assert.deepEqual(await unusedProductImages(), [], 'Unused product images shipped to production');
 const rootHtml = documents.get('dist/index.html');
 assert.ok(rootHtml?.includes('/en/'), 'The domain root must lead to English');
 for (const [file, html] of documents) {

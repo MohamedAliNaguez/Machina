@@ -4,6 +4,7 @@ import delivery from '../src/data/enquiry-delivery.json' with { type: 'json' };
 import sanity from '../src/data/sanity.json' with { type: 'json' };
 import { createSecurityHeaders } from '../deployment/cloudflare/worker.mjs';
 import { lastModified, readPageDates } from './page-dates.mjs';
+import { removeUnusedProductImages } from './product-images.mjs';
 try {
   process.loadEnvFile();
 } catch {}
@@ -40,35 +41,9 @@ async function walk(dir) {
 }
 // Development experiments must never be shipped, even in review-mode deployments.
 await rm('dist/design', { recursive: true, force: true });
-// Keep the retired supplier-branded LPG originals out of published builds.
-const retiredLpgPhotos = {
-  'semi-trailer': [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
-  bobtail: [6, 7, 8, 9, 10, 12],
-  'domestic-tank': [8, 9, 10],
-};
-await Promise.all(
-  Object.entries(retiredLpgPhotos).flatMap(([product, photos]) =>
-    photos.flatMap((photo) =>
-      ['.webp', '-320.webp'].map((suffix) =>
-        rm(`dist/images/products/lpg/catalogue/lpg-${product}-${photo}${suffix}`, { force: true }),
-      ),
-    ),
-  ),
-);
-const retiredSkidPhotos =
-  /\/lpg-(?:dispenser-skid-system-[12]|scale-skid-(?:system-[1-5]|technicsan-[1-3]))(?:-320)?\.webp$/;
-for (const directory of ['dist/images/products/lpg', 'dist/images/products/lpg/catalogue']) {
-  const photos = await readdir(directory).catch((error) => {
-    if (error.code === 'ENOENT') return [];
-    throw error;
-  });
-  await Promise.all(
-    photos
-      .map((photo) => `${directory}/${photo}`)
-      .filter((path) => retiredSkidPhotos.test(path))
-      .map((path) => rm(path, { force: true })),
-  );
-}
+// Publish only the product photos a page shows. Replaced and supplier-branded originals stay private.
+const unusedImages = await removeUnusedProductImages();
+if (unusedImages.length) console.log(`Left out ${unusedImages.length} unused product images.`);
 const files = await walk('dist');
 const xml = (value) =>
   value
