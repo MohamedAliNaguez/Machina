@@ -47,6 +47,10 @@ const buying = getProductBuying(product.id, locale);
 const reviewedSupplierProduct = locale === 'en' && hasReviewedSupplierProduct(product);
 const technicalDetails =
   locale === 'en' && !reviewedSupplierProduct ? getProductTechnicalDetails(product) : undefined;
+// Buying guidance for the V-type stays on the page once its facts are approved.
+const configurationDetails =
+  technicalDetails ??
+  (locale === 'en' && isVType ? getProductTechnicalDetails(product) : undefined);
 const metadata = locale === 'en' ? productSearchCopy[product.id] : undefined;
 const summary =
   reviewedSupplierProduct || (isVType && locale === 'en')
@@ -115,7 +119,7 @@ const galleryProduct = {
   images: images.map((image) => {
     const label = {
       ...image.alt,
-      ...(reference ? bulkerPhotoLabel(image) : undefined),
+      ...(isVType || isWType ? bulkerPhotoLabel(image) : undefined),
       ...image.label,
     };
     return {
@@ -688,11 +692,11 @@ const schema = product.sample
             </div>
           )
         )}
-        {technicalDetails && (
+        {configurationDetails && (
           <div class="product-configuration-details">
             <h3>Configuration details</h3>
             <dl>
-              {technicalDetails.details.map(([topic, explanation]) => (
+              {configurationDetails.details.map(([topic, explanation]) => (
                 <div>
                   <dt>{topic}</dt>
                   <dd>{explanation}</dd>
