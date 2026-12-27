@@ -2,12 +2,12 @@
 import { productImageUrl, productImageSrcset } from '../lib/image-delivery';
 import { withBase } from '../lib/paths';
 import { l } from '../lib/i18n';
-import type { Locale } from '../lib/types';
+import type { EnquiryLocale } from '../lib/types';
 interface Props {
   id?: string;
   src: string;
   alt: string;
-  locale: Locale;
+  locale: EnquiryLocale;
   placeholder?: boolean;
   dimensions?: { width: number; height: number };
   priority?: boolean;
@@ -43,6 +43,6 @@ const {
     fetchpriority={fetchPriority}
   />
   <span class="photography-pending" hidden={!placeholder}>
-    {l(locale, 'Ürün fotoğrafı eklenecek', 'Product photography pending')}
+    {l(locale, 'Ürün fotoğrafı eklenecek', 'Product photography pending', 'Photo à venir')}
   </span>
 </div>

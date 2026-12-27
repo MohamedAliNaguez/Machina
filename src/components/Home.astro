@@ -1,15 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ProductVisual from './ProductVisual.astro';
 import ArticleCard from './ArticleCard.astro';
 import PressureWordmark from './PressureWordmark.astro';
-import FamilyIllustration from './FamilyIllustration.astro';
+import FamilyCards from './FamilyCards.astro';
 import '../styles/home-refined.css';
 import { getContent } from '../lib/content';
 import { labels, l, url } from '../lib/i18n';
 import type { Locale } from '../lib/types';
 import brand from '../data/brand.json';
-import { fuelCategoryId } from '../data/fuel-products';
 import {
   desktopPressureArtwork,
   mobilePressureArtwork,
@@ -19,51 +17,7 @@ interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
-const { categories: allCategories, articles, machines } = await getContent();
-const familyOrder = new Map([
-  ['cement-bulker', 0],
-  ['compressors', 1],
-  ['silos', 2],
-  ['mixers', 3],
-  ['lpg-catalog', 4],
-  [fuelCategoryId, 5],
-]);
-const categories = allCategories
-  .filter((category) => (category.published ?? ['en', 'tr']).includes(locale))
-  .sort(
-    (a, b) =>
-      (familyOrder.get(a.id) ?? familyOrder.size) - (familyOrder.get(b.id) ?? familyOrder.size),
-  );
-// Existing catalogue assets selected for how they read at card size.
-const coverAssets: Record<string, readonly string[]> = {
-  compressors: ['bnb-72-e-workshop.webp'],
-  silos: ['6775d2244cbb5c5818d550616c1d85723b8a56c9-1448x1086.webp'],
-};
-const publishedMachines = machines.filter((machine) => machine.published.includes(locale));
-const publishedImages = publishedMachines.flatMap((machine) => machine.images);
-const families = categories.map((category) => {
-  const cover = publishedImages.find((image) =>
-    coverAssets[category.id]?.includes(image.src.split('/').at(-1) || ''),
-  );
-  const image =
-    (cover && category.id === 'compressors'
-      ? {
-          src: '/images/products/bnb-72-e-open-yard-cover.webp',
-          dimensions: { width: 960, height: 720 },
-        }
-      : cover) ??
-    publishedMachines
-      .filter((machine) => machine.categoryId === category.id)
-      .flatMap((machine) => machine.images)
-      .find((image) => !image.placeholder);
-  const imageSrc = image?.src;
-  const textOnly = category.id === fuelCategoryId && !imageSrc;
-  return { category, imageSrc, dimensions: image?.dimensions, textOnly };
-});
-const familyImageSizes =
-  '(max-width: 300px) 90vw, (max-width: 520px) calc(45vw - 7px), ' +
-  '(max-width: 760px) calc(45vw - 10px), (max-width: 1280px) calc(30vw - 13px), ' +
-  (families.length > 5 ? 'min(calc(15vw - 16px), 205px)' : 'min(calc(18vw - 15px), 249px)');
+const { articles } = await getContent();
 const copy = labels(locale);
 ---
 
@@ -138,51 +92,7 @@ const copy = labels(locale);
           {l(locale, 'Tüm ürünleri inceleyin', 'View all products')}
         </a>
       </div>
-      <div
-        class:list={[
-          'pressure-family-grid',
-          { 'pressure-family-grid-expanded': families.length > 5 },
-        ]}
-      >
-        {families.map(({ category, imageSrc, dimensions, textOnly }) => (
-          <a
-            class:list={['pressure-family', { 'pressure-family-text-only': textOnly }]}
-            data-family={category.id}
-            href={url(locale, 'categories', category.slug[locale])}
-            aria-labelledby={textOnly ? undefined : `home-family-${category.id}`}
-          >
-            {!textOnly && (
-              <div class:list={['home-family-visual', { 'home-family-visual-drawing': !imageSrc }]}>
-                {imageSrc ? (
-                  <ProductVisual
-                    fetchPriority="low"
-                    sizes={familyImageSizes}
-                    src={imageSrc}
-                    dimensions={dimensions}
-                    alt=""
-                    locale={locale}
-                  />
-                ) : (
-                  <FamilyIllustration family={category.id} />
-                )}
-              </div>
-            )}
-            <div class="home-family-title">
-              <h3 id={`home-family-${category.id}`}>{category.name[locale]}</h3>
-              <span aria-hidden="true">→</span>
-            </div>
-            {textOnly && (
-              <p class="home-family-description">
-                {l(
-                  locale,
-                  'Akaryakıt tankerleri ve sabit depolama tankları',
-                  'Tanker trailers and stationary storage tanks',
-                )}
-              </p>
-            )}
-          </a>
-        ))}
-      </div>
+      <FamilyCards locale={locale} />
     </section>
     {articles.some((article) => article.published.includes(locale)) && (
       <section class="guides-section container">

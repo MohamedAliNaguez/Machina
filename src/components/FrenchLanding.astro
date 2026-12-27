@@ -1,10 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ContactPressure from './ContactPressure.astro';
+import FamilyCards from './FamilyCards.astro';
 import { getContent } from '../lib/content';
 import { url } from '../lib/i18n';
-import { frenchFamilyNames } from '../data/french-copy';
-import { productTypeIds } from '../data/product-types';
 import '../styles/home-refined.css';
 
 interface Props {
@@ -12,7 +11,6 @@ interface Props {
 }
 const { contact = false } = Astro.props;
 const { settings } = await getContent();
-const families = productTypeIds.map((id) => frenchFamilyNames[id]);
 ---
 
 <Layout
@@ -50,12 +48,11 @@ const families = productTypeIds.map((id) => frenchFamilyNames[id]);
         </div>
       </section>
       <section class="container pressure-families" aria-labelledby="french-families">
-        <h2 id="french-families">Familles d’équipements</h2>
-        <ul>
-          {families.map((family) => (
-            <li>{family}</li>
-          ))}
-        </ul>
+        <div class="section-heading">
+          <h2 id="french-families">Familles d’équipements</h2>
+          <p>Les pages détaillées sont en anglais</p>
+        </div>
+        <FamilyCards locale="fr" />
       </section>
     </div>
   )}

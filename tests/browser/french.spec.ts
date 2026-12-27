@@ -1,19 +1,49 @@
 import { test, expect } from './fixtures';
 
 const families = [
-  'Citernes pour ciment en vrac',
-  'Équipements pour GPL',
-  'Compresseurs',
-  'Camions malaxeurs à béton',
-  'Silos',
-  'Citernes routières et cuves à carburant',
+  ['cement-bulker', 'Citernes pour ciment en vrac'],
+  ['compressors', 'Compresseurs'],
+  ['silos', 'Silos'],
+  ['mixers', 'Camions malaxeurs à béton'],
+  ['lpg-catalog', 'Équipements pour GPL'],
+  ['fuel-tankers-and-storage', 'Citernes routières et cuves à carburant'],
 ];
 
-test('French Home and its intro cover all six equipment families', async ({ page }) => {
+test('French Home shows a photo and an English page link for all six families', async ({
+  page,
+}) => {
   await page.goto('/fr/');
-  await expect(page.locator('.pressure-families li')).toHaveText(families);
+  const cards = page.locator('.pressure-family');
+  await expect(cards.locator('h3')).toHaveText(families.map(([, name]) => name));
+  await expect(page.getByText('Les pages détaillées sont en anglais')).toBeVisible();
+  for (const [id, name] of families) {
+    const card = page.getByRole('link', { name: `${name} (en anglais)`, exact: true });
+    await expect(card).toHaveAttribute('href', `/en/categories/${id}/`);
+    await expect(card).toHaveAttribute('hreflang', 'en');
+    const photo = card.locator('img');
+    await photo.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBeGreaterThan(0);
+  }
   await expect(page.locator('[data-loader-status]')).toHaveText(/^Six familles d’équipements/);
   await expect(page.locator('.steel-loader-note')).toContainText('Malaxeurs / Silos / Carburant');
+
+  // Longer French names must not widen the page or spill out of their cards.
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        clipped: [...document.querySelectorAll('.home-family-title')].filter(
+          (title) => title.scrollWidth > title.clientWidth,
+        ).length,
+      })),
+      `at ${width}px`,
+    ).toEqual({ overflow: false, clipped: 0 });
+  }
+  await cards.first().click();
+  await expect(page).toHaveURL(/\/en\/categories\/cement-bulker\/$/);
 });
 
 test('French enquiries name the guide or family in French', async ({ page }) => {
