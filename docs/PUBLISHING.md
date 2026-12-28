@@ -9,7 +9,7 @@ On 27 December 2026 the owner approved everything on the website for publication
 3. If the English text has no French yet, the command stops and lists it. Claude writes the French, commits it and runs the command again.
 4. The command builds the site, runs the tests, pushes to GitHub, deploys to Cloudflare and checks the live site. If nothing changed, it does nothing.
 
-Any failed check stops the release, and the live site stays as it was.
+Build and test failures stop the release before deployment. A live check runs after Cloudflare has deployed, so a failure at that stage can leave the new build live. The publisher exits with a production alert, keeps the last verified release record and writes `.local/releases/live-problem.txt`. Claude’s daily task reports the alert and the rollback target to the owner. Further publishing pauses until the incident is resolved.
 
 ## Commands
 

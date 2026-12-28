@@ -132,9 +132,9 @@ test('gallery controls wait for their script instead of losing early clicks', as
   expect(await controls.and(page.locator(':enabled')).count()).toBe(total);
 });
 
-test('the image icon appears only on illustrative photos and explains them', async ({ page }) => {
+test('illustrative photos have a text disclosure without an icon', async ({ page }) => {
   await page.goto('/en/products/v-type-silobas/');
-  const icon = page.locator('.product-photo-stage [data-image-notice]');
+  const notice = page.locator('[data-image-notice]').first();
   const photos = await page
     .locator('[data-product-gallery]')
     .evaluate((dialog: HTMLElement) =>
@@ -147,10 +147,10 @@ test('the image icon appears only on illustrative photos and explains them', asy
   await expect(buttons.first()).toBeEnabled();
   for (const [index, illustrative] of photos.entries()) {
     await buttons.nth(index).click();
-    await expect(icon).toBeVisible({ visible: illustrative });
+    await expect(notice).toBeVisible({ visible: illustrative });
   }
   await buttons.nth(photos.indexOf(true)).click();
-  await icon.locator('summary').click();
-  await expect(icon).toContainText('The equipment supplied may look different.');
+  await expect(notice).toContainText('The equipment supplied may look different.');
+  await expect(page.locator('.card-image-notice, [data-image-notice] svg')).toHaveCount(0);
   await expect(page.locator('#product-lightbox')).not.toBeVisible();
 });

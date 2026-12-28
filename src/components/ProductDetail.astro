@@ -391,13 +391,6 @@ const schema = product.sample
                 ) : (
                   <ProductVisual src={photo.src} alt="" locale={locale} placeholder priority />
                 )}
-                {showImageNotice && (
-                  <ImageNotice
-                    locale={locale}
-                    text={illustrativeNote}
-                    hidden={!images[0]?.illustrative}
-                  />
-                )}
                 {hasGallery && (
                   <span
                     class="product-photo-caption"
@@ -408,6 +401,13 @@ const schema = product.sample
                   </span>
                 )}
               </div>
+              {showImageNotice && (
+                <ImageNotice
+                  locale={locale}
+                  text={illustrativeNote}
+                  hidden={!images[0]?.illustrative}
+                />
+              )}
               {images.length > 1 && (
                 <>
                   <div class="product-gallery-navigation">

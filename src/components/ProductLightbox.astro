@@ -39,6 +39,14 @@ const photos = product.images.map((image) => ({
     <div class="product-lightbox-heading">
       <h2 id="gallery-title">{product.name[locale]}</h2>
       <span data-gallery-caption>{photos[0]?.label || photos[0]?.alt}</span>
+      {notice && (
+        <ImageNotice
+          class="image-notice-dialog"
+          locale={locale}
+          text={notice}
+          hidden={!photos[0]?.illustrative}
+        />
+      )}
     </div>
     <div class="product-lightbox-tools">
       <span
@@ -50,14 +58,6 @@ const photos = product.images.map((image) => ({
       >
         1 / {photos.length}
       </span>
-      {notice && (
-        <ImageNotice
-          class="image-notice-dialog"
-          locale={locale}
-          text={notice}
-          hidden={!photos[0]?.illustrative}
-        />
-      )}
       <button
         type="button"
         data-gallery-zoom

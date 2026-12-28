@@ -21,8 +21,10 @@ The manual GitHub workflow **Deploy TECHNICSAN to Cloudflare** runs the same bui
 ### Roll back
 
 1. In the Cloudflare dashboard, open **Workers & Pages → technicsan → Deployments**.
-2. Find the last good **production** deployment, open its menu and choose **Rollback to this deployment**.
-3. Run `npm run seo:audit -- --live` and check the main pages and quote links.
+2. Use the rollback target in `.local/releases/live-problem.txt` or the last verified deployment in `.local/releases/latest.json`. Confirm the target in Cloudflare is a successful **production** deployment and matches the saved URL or deployment ID. Preview deployments are ineligible.
+3. Open that deployment's menu, choose **Rollback to this deployment**, and confirm. Check that Cloudflare shows the intended deployment serving production.
+4. Run `npm run seo:audit -- --live` and `npm run site:check -- --live`. Check the main pages and quote links. If Sanity changed during the release, compare the restored sitemap to the previous artifact as well. The audit may report a difference against newer published content.
+5. Once the recovery is confirmed, record it in shared memory and archive `live-problem.txt` under a dated name in `.local/releases/`. Leave `latest.json` in place. Subsequent releases are blocked while the incident file exists.
 
 A rollback restores the website files only. It does not restore Sanity content, DNS, Cloudflare zone settings or anything sent to Search Console. To take the site offline for a short time instead, use the [website status control](WEBSITE-STATUS.md). See [Cloudflare Pages rollbacks](https://developers.cloudflare.com/pages/configuration/rollbacks/).
 

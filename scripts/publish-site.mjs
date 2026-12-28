@@ -1,6 +1,6 @@
 /**
  * Publishes the website when its content or code has changed: build, test, push to GitHub, deploy and
- * check the live site. Any failure stops the release and leaves the live site as it is.
+ * check the live site. A failed post-deploy check leaves an incident for Claude to review.
  *
  *   npm run site:publish             publish if something changed
  *   npm run site:publish -- --check  build and report what would change, without publishing
@@ -28,6 +28,8 @@ const git = (...args) => {
 const primary = dirname(git('rev-parse', '--path-format=absolute', '--git-common-dir'));
 const releases = join(primary, '.local', 'releases');
 await mkdir(releases, { recursive: true });
+const incident = join(releases, 'live-problem.txt');
+const record = join(releases, 'latest.json');
 
 /** Run a project command and keep its output in .local/releases. */
 function run(name, args, extra = {}) {
@@ -82,6 +84,8 @@ async function manifest() {
 
 if (git('branch', '--show-current') !== 'claude/technicsan')
   stop('run this from the claude/technicsan worktree.');
+if (!checkOnly && existsSync(incident))
+  stop('A production release is unresolved. Read ' + incident + ' and follow docs/OPERATIONS.md.');
 // A release that stopped earlier leaves its recalculated sitemap dates behind.
 if (git('status', '--porcelain') === 'M src/data/page-dates.json')
   git('checkout', '--', 'src/data/page-dates.json');
@@ -92,7 +96,6 @@ if (spawnSync('git', ['merge-base', '--is-ancestor', 'origin/main', 'HEAD']).sta
 
 console.log('Building from the published Sanity content…');
 await build();
-const record = join(releases, 'latest.json');
 const latest = JSON.parse(await readFile(record, 'utf8').catch(() => '{"files":{}}'));
 const files = await manifest();
 const changed = [...new Set([...Object.keys(files), ...Object.keys(latest.files)])].filter(
@@ -179,15 +182,35 @@ const commit = git('rev-parse', 'HEAD');
 git('-C', primary, 'merge', '--ff-only', commit);
 git('push', 'origin', `${commit}:refs/heads/main`);
 console.log(`Pushed ${commit.slice(0, 7)} to GitHub main. Publishing…`);
-const deployed = must(
-  await run('deploy', ['scripts/cloudflare-pages.mjs', 'deploy', '--skip-build']),
+const previous = latest.address ?? 'the last known-good production deployment in Cloudflare';
+const rollback = ['Rollback target: ' + previous, 'Procedure: docs/OPERATIONS.md#roll-back'].join(
+  '\n',
 );
+await writeFile(incident, 'Production deployment started for ' + commit + '.\n' + rollback + '\n', {
+  flag: 'wx',
+});
+const deployed = await run('deploy', ['scripts/cloudflare-pages.mjs', 'deploy', '--skip-build']);
+if (deployed.code !== 0) {
+  const alert = [
+    'PRODUCTION RELEASE ALERT: Deploy command failed for ' +
+      commit +
+      '. Check Cloudflare before retrying.',
+    rollback,
+    'See deploy.log.',
+  ].join('\n');
+  await writeFile(incident, alert + '\n');
+  console.error(alert);
+  process.exit(1);
+}
 const address = deployed.output.match(/https:\/\/[a-z0-9]+\.[a-z0-9-]+\.pages\.dev/)?.[0];
 await writeFile(
-  record,
-  JSON.stringify({ commit, address, previous: latest.address, files: await manifest() }, null, 2),
+  incident,
+  'Production deployment ' +
+    (address ?? commit) +
+    ' is awaiting live verification.\n' +
+    rollback +
+    '\n',
 );
-await rm(join(releases, 'live-problem.txt'), { force: true });
 
 // Cloudflare can take a moment to serve the new version everywhere.
 let live;
@@ -199,13 +222,24 @@ for (let attempt = 0; attempt < 6; attempt++) {
 const pages = await run('live-page-check', ['scripts/check-pages.mjs', '--live']);
 const failed = [live, pages].filter((result) => result.code !== 0);
 if (failed.length) {
-  const problem = failed.map((result) => result.output.trim().slice(-3000)).join('\n\n');
-  await writeFile(join(releases, 'live-problem.txt'), problem);
-  console.error(
-    `Published, but the live check failed. Roll back to ${latest.address ?? 'the previous deployment'} if visitors are affected.\n${problem}`,
-  );
+  const problem = failed
+    .map(({ name, output }) => name + ' failed:\n' + output.trim().slice(-3000))
+    .join('\n\n');
+  const alert = [
+    'PRODUCTION RELEASE ALERT: ' + (address ?? commit) + ' was deployed, but live checks failed.',
+    rollback,
+    '',
+    problem,
+  ].join('\n');
+  await writeFile(incident, alert + '\n');
+  console.error(alert);
   process.exit(1);
 }
+await writeFile(
+  record,
+  JSON.stringify({ commit, address, previous: latest.address, files: await manifest() }, null, 2),
+);
+await rm(incident);
 console.log(
   `${pages.output.trim()}\nPublished ${address ?? commit}. Previous: ${latest.address ?? 'see Cloudflare'}.`,
 );

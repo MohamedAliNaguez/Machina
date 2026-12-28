@@ -120,9 +120,8 @@ if (gallery) {
     if (selectedCaption)
       selectedCaption.textContent =
         (selectedCaption.hasAttribute('data-caption-from-label') && photo.label) || photo.alt;
-    document.querySelectorAll<HTMLDetailsElement>('[data-image-notice]').forEach((notice) => {
+    document.querySelectorAll<HTMLElement>('[data-image-notice]').forEach((notice) => {
       notice.hidden = !photo.illustrative;
-      notice.open = false;
     });
     if (opener) opener.href = photo.src;
     main.closest('.product-visual')?.classList.toggle('product-visual-pending', photo.placeholder);
