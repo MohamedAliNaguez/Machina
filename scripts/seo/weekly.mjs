@@ -55,4 +55,5 @@ console.log(
       : 'Pages not inspected by Google.'
   }\nReport: ${file}`,
 );
-process.exitCode = check.status || (problems.length ? 1 : 0);
+// A check that was stopped has no status and counts as failed.
+process.exitCode = (check.status ?? 1) || (problems.length ? 1 : 0);
