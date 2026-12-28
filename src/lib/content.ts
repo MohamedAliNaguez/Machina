@@ -8,6 +8,7 @@ import { validateEnquirySetup } from './launch-enquiries';
 import { resolveEnquiryProvider } from './enquiry-provider';
 import { sampleContent } from '../data/sample';
 import { guideReleaseDates } from '../data/owner-approval';
+import { applyPhotoReview } from '../data/photo-review';
 import { productTypeIds } from '../data/product-types';
 import type { Content, Locale } from './types';
 import { sanityConfig, sanityContentQuery } from './sanity';
@@ -123,6 +124,8 @@ async function load(): Promise<Content> {
     (a: Content['machines'][number], b: Content['machines'][number]) =>
       (a.catalogueOrder ?? 1000) - (b.catalogueOrder ?? 1000),
   );
+  // Draft previews show Sanity's photos exactly as they are being edited.
+  if (!isDraftPreview) result.machines = applyPhotoReview(result.machines);
   return applyOwnerApproval(result);
 }
 /** Applies the owner's standing approval, so finished pages need no approval of their own. */

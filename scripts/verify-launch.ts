@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { repositoryContent } from '../src/data/repository';
 import { addRepositoryListings, applyOwnerApproval, validateContent } from '../src/lib/content';
+import { applyPhotoReview } from '../src/data/photo-review';
 import { validateEnquirySetup } from '../src/lib/launch-enquiries';
 import { sanityConfig, sanityContentQuery } from '../src/lib/sanity';
 import { searchReleasePages } from '../src/lib/seo';
@@ -33,6 +34,7 @@ else {
   content = (await response.json()).result;
   // Judge the same photos and specifications the website shows.
   addRepositoryListings(content);
+  content.machines = applyPhotoReview(content.machines);
 }
 validateContent(content, false);
 content = applyOwnerApproval(content);

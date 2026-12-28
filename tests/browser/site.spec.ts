@@ -11,7 +11,7 @@ test('fuel equipment shows its galleries and carries the product into the quote 
     'Double-wall fuel storage tank',
   ];
   const hints = ['target payload', 'Separate containment', 'Interwall monitoring'];
-  const gallerySizes = [3, 7, 4];
+  const gallerySizes = [3, 5, 4];
   await page.goto(`/en/categories/${family}/`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Fuel tanker trailers and storage tanks',
