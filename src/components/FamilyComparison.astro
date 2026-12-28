@@ -1,0 +1,81 @@
+---
+import { familyComparison } from '../lib/family-comparison';
+import { l, url } from '../lib/i18n';
+import { productName, recordLocale } from '../lib/localized-catalogue';
+import type { EnquiryLocale, Machine } from '../lib/types';
+interface Props {
+  family: string;
+  products: Machine[];
+  locale: EnquiryLocale;
+}
+const { family, products, locale } = Astro.props;
+const table = familyComparison(family, products, locale);
+const product = (id: string) => products.find((item) => item.id === id)!;
+const link = (id: string) => url(locale, 'machines', product(id).slug[recordLocale(locale)]);
+const unlisted = l(locale, '', 'Confirmed in the quotation', 'Confirmé dans le devis');
+---
+
+{table && (
+  <section class="container family-comparison" aria-labelledby="family-comparison-title">
+    <h2 id="family-comparison-title">{table.heading}</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-labelledby="family-comparison-title">
+      <table class={`family-comparison-${table.layout}`}>
+        {table.layout === 'specifications' ? (
+          <>
+            <thead>
+              <tr>
+                <th scope="col">{l(locale, '', 'Specification', 'Caractéristique')}</th>
+                {table.products.map((id) => (
+                  <th scope="col">
+                    <a href={link(id)}>{productName(product(id), locale)}</a>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {table.rows.map(({ label, cells }) => (
+                <tr>
+                  <th scope="row">{label}</th>
+                  {cells.map(({ value }) => (
+                    <td>{value ?? unlisted}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </>
+        ) : (
+          <>
+            <thead>
+              <tr>
+                <th scope="col">{l(locale, '', 'Equipment', 'Équipement')}</th>
+                {table.rows.map(({ label }) => (
+                  <th scope="col">{label}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {table.products.map((id, index) => (
+                <tr>
+                  <th scope="row">
+                    <a href={link(id)}>{productName(product(id), locale)}</a>
+                  </th>
+                  {table.rows.map(({ cells }) => (
+                    <td>{cells[index].value ?? unlisted}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </>
+        )}
+      </table>
+    </div>
+    <p class="section-note">
+      {l(
+        locale,
+        '',
+        'Figures are the published configurations. The quotation confirms the final build.',
+        'Ces chiffres correspondent aux configurations publiées. Le devis confirme la version finale.',
+      )}
+    </p>
+  </section>
+)}

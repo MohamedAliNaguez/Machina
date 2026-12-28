@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+// @ts-expect-error The monitoring scripts are plain JavaScript.
+import { checkPages, compareRuns, readPage, site } from '../scripts/seo/lib.mjs';
+// @ts-expect-error The monitoring scripts are plain JavaScript.
+import { familyOf, opportunities, readCsv, report } from '../scripts/seo/search-console.mjs';
+
+const address = { en: `${site}/en/silos/`, fr: `${site}/fr/silos/` };
+const html = (language: 'en' | 'fr', change = (text: string) => text) =>
+  change(`<!doctype html><html lang="${language}"><head><title>Silos ${language}</title>
+<meta name="description" content="Bolted &amp; welded ${language}"><meta name="robots" content="index,follow">
+<link rel="canonical" href="${address[language]}">
+<link rel="alternate" hreflang="en" href="${address.en}"><link rel="alternate" hreflang="fr" href="${address.fr}">
+<link rel="alternate" hreflang="x-default" href="${address.en}">
+<script type="application/ld+json">{"@graph":[{"@type":"Organization","name":"T","url":"u","logo":"l"}]}</script>
+</head><body><main><h1>Silos <span>${language}</span></h1><p>Cement storage</p>
+<a href="${language === 'en' ? '/fr/silos/' : '/en/silos/#top'}">Other</a><a href="mailto:a@b.c">Mail</a>
+<img src="/a.webp" alt=""></main></body></html>`);
+const check = (en: string, fr = html('fr')) =>
+  checkPages([readPage(address.en, en), readPage(address.fr, fr)], [address.en, address.fr]);
+
+test('a healthy pair of language pages has no findings', () => {
+  const page = readPage(address.en, html('en'));
+  assert.deepEqual(page.descriptions, ['Bolted & welded en']);
+  assert.deepEqual(page.headings, ['Silos en']);
+  assert.deepEqual(page.links, [address.fr]);
+  assert.deepEqual(page.files, [`${site}/a.webp`]);
+  const { errors, warnings } = check(html('en'));
+  assert.deepEqual([errors, warnings], [[], []]);
+});
+
+test('each search regression is reported', () => {
+  for (const [expected, change] of [
+    [/exactly one title/, (t: string) => t.replace(/<title>.*<\/title>/, '')],
+    [/exactly one main heading/, (t: string) => t.replace('<p>', '<h1>Second</h1><p>')],
+    [
+      /canonical is/,
+      (t: string) =>
+        t.replace(
+          'rel="canonical" href="https://technicsan.com/en/silos/"',
+          'rel="canonical" href="https://technicsan.com/en/"',
+        ),
+    ],
+    [/search directive is noindex/, (t: string) => t.replace('index,follow', 'noindex,follow')],
+    [
+      /no fr language link/,
+      (t: string) => t.replace(/<link rel="alternate" hreflang="fr"[^>]+>/, ''),
+    ],
+    [/not valid JSON/, (t: string) => t.replace('{"@graph"', '{@graph')],
+    [/Organization structured data has no logo/, (t: string) => t.replace(',"logo":"l"', '')],
+    [/no alt attribute/, (t: string) => t.replace(' alt=""', '')],
+  ] as const)
+    assert.match(check(html('en', change)).errors.join('\n'), expected);
+});
+
+test('products without a photograph are counted, not failed', () => {
+  const product = (t: string) =>
+    t.replace('"Organization"', '["Product","Vehicle"],"description":"d","image":[]');
+  const { errors, warnings } = check(html('en', product));
+  assert.deepEqual([errors, warnings], [[], ['1 product pages have no approved photograph']]);
+});
+
+test('language versions must link to each other and missing pages are errors', () => {
+  const lost = html('fr', (t) =>
+    t.replace(`hreflang="en" href="${address.en}"`, `hreflang="en" href="${site}/en/"`),
+  );
+  assert.match(
+    check(html('en'), lost).errors.join('\n'),
+    /\/en\/silos\/: fr version does not link back/,
+  );
+  const { errors } = checkPages([readPage(address.en, html('en'))], [address.en, address.fr]);
+  assert.match(errors.join('\n'), /\/fr\/silos\/: listed in the sitemap but does not load/);
+});
+
+test('runs are compared page by page', () => {
+  const page = { title: 'A', description: 'B', heading: 'C', words: 300 };
+  assert.deepEqual(compareRuns({ a: page }, { a: page }), []);
+  assert.deepEqual(
+    compareRuns({ a: page, b: page }, { a: { ...page, title: 'Z', words: 100 }, c: page }),
+    [
+      'removed from the sitemap: b',
+      'a: title “A” became “Z”',
+      'a: main text fell from 300 to 100 words',
+      'added to the sitemap: c',
+    ],
+  );
+});
+
+const queries = `\uFEFFTop queries,Clicks,Impressions,CTR,Position
+cement silos,0,40,0%,8.2
+"lpg tank, 10 m3",1,12,8.3%,24
+technicsan,3,5,60%,1
+"site:example.com ""bulk cement""",0,9,0%,2
+bulker compressor,0,3,0%,80
+forklift,0,1,0%,50
+`;
+
+test('Search Console exports are read with quotes and commas', () => {
+  const rows = readCsv(queries);
+  assert.equal(rows.length, 6);
+  assert.deepEqual(rows[1], { name: 'lpg tank, 10 m3', clicks: 1, impressions: 12, position: 24 });
+  assert.equal(rows[3].name, 'site:example.com "bulk cement"');
+});
+
+test('buyer searches exclude the brand and search operators', () => {
+  const names = (rows: { name: string }[]) => rows.map(({ name }) => name);
+  const found = opportunities(readCsv(queries));
+  assert.deepEqual(names(found.branded), ['technicsan']);
+  assert.equal(found.ignored.length, 1);
+  assert.deepEqual(names(found.noClicks), ['cement silos']);
+  assert.deepEqual(names(found.nearly), ['cement silos', 'lpg tank, 10 m3']);
+  assert.deepEqual(names(found.far), ['bulker compressor', 'forklift']);
+  assert.deepEqual(names(found.unmatched), ['forklift']);
+});
+
+test('searches map to the family that should answer them', () => {
+  assert.equal(familyOf('cement bulker compressor'), 'compressors');
+  assert.equal(familyOf('what is cement bulker'), 'cement-bulker');
+  assert.equal(familyOf('citerne à ciment'), 'cement-bulker');
+  assert.equal(familyOf('cement silo capacity'), 'silos');
+  assert.match(
+    report((name: string) => (name === 'Queries.csv' ? readCsv(queries) : undefined)),
+    /4 buyer searches/,
+  );
+});

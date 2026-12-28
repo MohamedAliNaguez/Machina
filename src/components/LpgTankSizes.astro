@@ -1,0 +1,46 @@
+---
+import { lpgTankSizes } from '../lib/family-comparison';
+import type { Machine } from '../lib/types';
+interface Props {
+  product: Machine;
+}
+const sizes = lpgTankSizes(
+  Astro.props.product.specs.find(({ label }) => label.en === 'Example tank sizes')?.value,
+);
+---
+
+{!!sizes.length && (
+  <div class="lpg-tank-sizes">
+    <h3>LPG bulk storage tank sizes</h3>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="LPG bulk storage tank sizes">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Tank volume</th>
+            <th scope="col">Litres</th>
+            <th scope="col">US gallons</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sizes.map(({ cubicMetres, litres, gallons }) => (
+            <tr>
+              <th scope="row">{cubicMetres}</th>
+              <td>{litres}</td>
+              <td>{gallons}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <h3>How much LPG does a bulk tank hold?</h3>
+    <p>A tank is never filled to its full volume, because liquid LPG expands as it warms.</p>
+    <p>
+      Usable load in tonnes = tank volume in m³ × permitted fill level × liquid density in t/m³.
+    </p>
+    <p>
+      Liquid propane is about 0.504 t/m³ at 15.6 °C, and mixtures with more butane are denser. The
+      code and authority for your site set the permitted fill level. Send your daily consumption and
+      delivery interval with the enquiry so the volume can be sized for your site.
+    </p>
+  </div>
+)}

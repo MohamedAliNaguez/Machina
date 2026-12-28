@@ -776,13 +776,21 @@
   font: 600 34px/1.1 var(--display);
   color: var(--primary);
 }
+.lpg-tank-sizes,
 .product-configuration-details {
   margin-block: 28px;
 }
+.lpg-tank-sizes h3,
 .product-configuration-details h3 {
   margin: 0 0 10px;
   color: var(--primary);
   font: 600 26px/1.15 var(--display);
+}
+.lpg-tank-sizes .table-scroll + h3 {
+  margin-top: 28px;
+}
+.lpg-tank-sizes p {
+  margin-top: 10px;
 }
 .product-configuration-details dl {
   margin: 0;
