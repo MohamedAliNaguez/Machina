@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { applyPhotoReview } from '../src/data/photo-review';
+import sharp from 'sharp';
+import { applyPhotoReview, photoReviews } from '../src/data/photo-review';
 import { repositoryContent } from '../src/data/repository';
 
 const sanity = 'https://cdn.sanity.io/images/orvo6y9t/production/';
@@ -24,7 +25,10 @@ test('faulty photos are hidden and the chosen main photo comes first', () => {
       'bnb-72-d',
       ['cover', 'front', 'side', 'front-detail'].map((n) => `${folder}bnb-72-d-${n}.webp`),
     ),
-    [`${folder}bnb-72-d-front-detail.webp`, `${folder}bnb-72-d-side.webp`],
+    [
+      '/images/products/retouched/bnb-72-d-front-detail.webp',
+      '/images/products/retouched/bnb-72-d-side.webp',
+    ],
   );
 });
 test('Sanity photos are matched by file, so a replacement photo is left alone', () => {
@@ -42,4 +46,12 @@ test('only the reviewed silo photos gain the illustrative mark', () => {
     machine.images.map((image) => image.illustrative),
     [false, true],
   );
+});
+test('every corrected copy exists at its stated size and belongs to a shown photo', async () => {
+  for (const [id, review] of Object.entries(photoReviews))
+    for (const [name, [file, width, height]] of Object.entries(review.retouched ?? {})) {
+      const image = await sharp(`public/images/products/retouched/${file}.webp`).metadata();
+      assert.deepEqual([image.width, image.height], [width, height], file);
+      assert.ok(!review.hidden?.includes(name), `${id} hides ${name}`);
+    }
 });

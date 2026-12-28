@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
 const products = JSON.parse(await readFile('src/data/catalogue-products.json', 'utf8'));
@@ -13,6 +13,9 @@ const paths = new Set(
     .map((image) => image.src),
 );
 paths.add(yardCover);
+// Corrected copies listed in src/data/photo-review.ts.
+for (const file of await readdir('public/images/products/retouched'))
+  if (!/-(?:320|640|800|960)\.webp$/.test(file)) paths.add(`/images/products/retouched/${file}`);
 
 const variants = {};
 for (const src of [...paths].sort()) {

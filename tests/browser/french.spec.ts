@@ -168,11 +168,11 @@ test('the French product gallery and page controls speak French', async ({ page 
   await page.getByRole('button', { name: 'Vue de profil', exact: true }).click();
   await page.getByRole('link', { name: /Agrandir l’image$/ }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.locator('[data-gallery-count]')).toHaveText('2 / 14');
+  await expect(dialog.locator('[data-gallery-count]')).toHaveText('2 / 13');
   await dialog.getByRole('button', { name: 'Agrandir', exact: true }).click();
   await expect(dialog).toHaveAttribute('data-zoomed', 'true');
   await dialog.getByRole('button', { name: 'Suivant', exact: true }).click();
-  await expect(dialog.locator('[data-gallery-count]')).toHaveText('3 / 14');
+  await expect(dialog.locator('[data-gallery-count]')).toHaveText('3 / 13');
   await dialog.getByRole('button', { name: 'Fermer', exact: true }).click();
   await expect(dialog).toBeHidden();
 });
