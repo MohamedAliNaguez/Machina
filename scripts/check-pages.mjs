@@ -4,6 +4,7 @@
  * Checks the finished build in dist, or the live site with --live. Enquiries and analytics are blocked.
  */
 import { createServer } from 'node:http';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { chromium } from 'playwright';
@@ -66,8 +67,11 @@ const readText = () => {
         add(element.getAttribute(name) ?? '');
   return [...found];
 };
+// Use the installed Edge, as site:publish does, so no Playwright browser download is needed.
+const edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const browser = await chromium.launch({
-  executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
+  executablePath:
+    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || (existsSync(edge) ? edge : undefined),
 });
 const work = pages.flatMap((page) => [390, 1440].map((width) => ({ page, width })));
 async function check() {

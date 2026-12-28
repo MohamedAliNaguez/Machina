@@ -67,7 +67,7 @@ export const productSearchCopy: Partial<Record<string, SearchCopy>> = {
   'lpg-semi-trailer': {
     title: 'LPG Tanker Semi-Trailer',
     description:
-      'Review 42–60 m³ LPG tanker semi-trailer configurations for bulk deliveries. Specify tractor compatibility, permitted payload and transfer equipment for the destination.',
+      'Compare 42–60 m³ LPG tanker semi-trailers for bulk deliveries. Specify tractor compatibility, permitted payload and transfer equipment.',
   },
   'lpg-bobtail': {
     title: 'LPG Bobtail Tank Truck',
@@ -127,7 +127,7 @@ export const productSearchCopy: Partial<Record<string, SearchCopy>> = {
   'standard-concrete-mixer': {
     title: 'Standard Concrete Truck Mixer',
     description:
-      'Specify a standard concrete truck mixer for repeat fleet orders. Confirm drum capacity, mounting geometry, hydraulic drive and discharge equipment for the selected chassis.',
+      'Specify a standard concrete truck mixer for repeat fleet orders. Confirm drum capacity, mounting, hydraulic drive and discharge equipment for your chassis.',
   },
   'semi-trailer-mixer': {
     title: 'Semi-Trailer Concrete Mixer',
@@ -137,7 +137,7 @@ export const productSearchCopy: Partial<Record<string, SearchCopy>> = {
   'tunnel-mixer': {
     title: 'Low-Profile Tunnel Concrete Mixer',
     description:
-      'Review a low-profile concrete mixer for tunnels and restricted sites. Check overall travel height, hopper loading height and discharge clearance for the completed vehicle.',
+      'Review a low-profile concrete mixer for tunnels and restricted sites. Check overall travel height, hopper loading height and discharge clearance.',
   },
   'custom-mixer': {
     title: 'Custom Concrete Mixer Equipment',
@@ -178,5 +178,5 @@ export const guideSearchTitles: Partial<Record<string, string>> = {
   'guide-cement-bulker-enquiry': 'Cement Bulker Buying Guide and Quote Checklist',
   'guide-cement-bulker-types': 'V-Type or W-Type Cement Bulker: How to Choose',
   'guide-cement-bulker-unloading': 'Cement Bulker Unloading and Compressor Selection',
-  'guide-cement-silo-capacity': 'Cement Silo Capacity and Sizing Guide',
+  'guide-cement-silo-capacity': 'Cement Silo Capacity in Tonnes and m³: Sizing Guide',
 };

@@ -59,7 +59,7 @@ export const frenchGuides: Partial<Record<string, FrenchGuide>> = {
   },
   'guide-cement-silo-capacity': {
     slug: 'capacite-silo-a-ciment-calcul',
-    title: frenchSpacing('Capacité d’un silo à ciment : guide et calcul'),
+    title: frenchSpacing('Capacité d’un silo à ciment en tonnes et m³ : calcul'),
     description: frenchSpacing(
       'Calculez votre consommation de ciment, planifiez les livraisons et comparez les silos, le stock utile et l’installation pour votre centrale à béton.',
     ),

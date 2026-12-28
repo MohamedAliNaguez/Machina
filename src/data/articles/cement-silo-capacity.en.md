@@ -51,6 +51,22 @@ It must not be confused with the solid particle density of cement.
 
 The bulk density of a powder can change according to its composition, aeration, compaction, moisture condition and handling history.
 
+### Cement silo capacity table: tonnes to cubic metres
+
+For a first estimate, allow about 0.93 m³ of nominal silo volume for each tonne of cement. This assumes a bulk density of 1.20 t/m³ and a filling fraction of 90%.
+
+| Cement to store | Volume of the cement | Nominal silo volume at 90% fill |
+| --------------- | -------------------- | ------------------------------- |
+| 25 t            | 20.8 m³              | 23.1 m³                         |
+| 50 t            | 41.7 m³              | 46.3 m³                         |
+| 100 t           | 83.3 m³              | 92.6 m³                         |
+| 200 t           | 166.7 m³             | 185.2 m³                        |
+| 300 t           | 250.0 m³             | 277.8 m³                        |
+| 500 t           | 416.7 m³             | 463.0 m³                        |
+| 1,000 t         | 833.3 m³             | 925.9 m³                        |
+
+These are calculated examples, not the dimensions of a quoted silo. A lower bulk density needs more volume for the same tonnage. If part of the cement cannot be discharged, add it to the mass first.
+
 ### Why nominal capacity is not usable capacity
 
 A silo cannot necessarily be filled to its complete geometric volume.

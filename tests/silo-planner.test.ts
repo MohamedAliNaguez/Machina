@@ -68,13 +68,13 @@ test('density sensitivity uses all five supplied scenarios without treating tonn
   assert.equal(toolSupportsCategory('silo', 'cement-bulker'), false);
   assert.equal(toolSupportsCategory('rfq', 'silos'), false);
 });
-test('complete silo manuscript retains 17 numbered sections, conclusion, three figures, nine tables and nine FAQs', () => {
+test('complete silo manuscript retains 17 numbered sections, conclusion, three figures, ten tables and nine FAQs', () => {
   const article = siloCapacityGuide();
   const blocks = article.sections.flatMap((section) => section.blocks!);
   assert.equal(article.sections.length, 18);
   assert.ok(article.sections.every((section) => sectionComplete(section, 'en')));
   assert.equal(blocks.filter((block) => block.kind === 'figure').length, 3);
-  assert.equal(blocks.filter((block) => block.kind === 'table').length, 9);
+  assert.equal(blocks.filter((block) => block.kind === 'table').length, 10);
   assert.equal(article.sections[16].blocks?.filter((block) => block.kind === 'heading').length, 9);
   assert.equal(article.sections[5].tool, 'silo');
   assert.ok(
