@@ -49,6 +49,14 @@ export const frenchGuides: Partial<Record<string, FrenchGuide>> = {
     ),
     figures: {},
   },
+  'guide-cement-bulker-types': {
+    slug: 'citerne-a-ciment-type-v-ou-type-w',
+    title: frenchSpacing('Citerne à ciment type V ou W : comment choisir ?'),
+    description: frenchSpacing(
+      'Comparez les citernes à ciment type V et type W : volume, trémies, matériau et poids à vide. Voyez quand une cuve plus grande transporte plus de ciment.',
+    ),
+    figures: {},
+  },
   'guide-cement-silo-capacity': {
     slug: 'capacite-silo-a-ciment-calcul',
     title: frenchSpacing('Capacité d’un silo à ciment : guide et calcul'),

@@ -176,6 +176,7 @@ export const productSearchCopy: Partial<Record<string, SearchCopy>> = {
 
 export const guideSearchTitles: Partial<Record<string, string>> = {
   'guide-cement-bulker-enquiry': 'Cement Bulker Buying Guide and Quote Checklist',
+  'guide-cement-bulker-types': 'V-Type or W-Type Cement Bulker: How to Choose',
   'guide-cement-bulker-unloading': 'Cement Bulker Unloading and Compressor Selection',
   'guide-cement-silo-capacity': 'Cement Silo Capacity and Sizing Guide',
 };

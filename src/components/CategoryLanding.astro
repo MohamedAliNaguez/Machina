@@ -142,7 +142,10 @@ const schema = listedProducts.length
     ]
   : [];
 const publishedGuides = articles.filter((guide) => guide.published.includes(record));
-const guides = publishedGuides.filter((guide) => guide.categoryId === category.id);
+// The bulker family page is being measured. List the V-type or W-type guide after 25 January 2027.
+const guides = publishedGuides.filter(
+  (guide) => guide.categoryId === category.id && guide.id !== 'guide-cement-bulker-types',
+);
 const sizingGuide = guides.find((guide) => guide.id === 'guide-cement-silo-capacity');
 const selectionGuides = selection
   ? publishedGuides.filter(

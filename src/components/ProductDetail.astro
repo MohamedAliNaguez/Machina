@@ -105,6 +105,11 @@ const otherBulker =
       item.id === (isVType ? 'w-type-silobas' : 'v-type-silobas') &&
       item.published.includes(locale),
   );
+const bulkerTypeGuide =
+  (isVType || isWType) &&
+  articles.find(
+    (article) => article.id === 'guide-cement-bulker-types' && article.published.includes(locale),
+  );
 const images = product.images.filter((image) => !image.placeholder);
 if (product.id === 'wet-system') {
   const localImages =
@@ -720,11 +725,19 @@ const schema = product.sample
             </dl>
           </div>
         )}
-        {(technicalGuide || linkedFamily || (reviewedSupplierProduct && otherBulker)) && (
+        {(technicalGuide ||
+          bulkerTypeGuide ||
+          linkedFamily ||
+          (reviewedSupplierProduct && otherBulker)) && (
           <div class="product-configuration-links">
             {technicalGuide && (
               <a class="text-link" href={url(locale, 'guides', technicalGuide.slug[locale])}>
                 {guideSearchTitles[technicalGuide.id] || technicalGuide.title[locale]}
+              </a>
+            )}
+            {bulkerTypeGuide && (
+              <a class="text-link" href={url(locale, 'guides', bulkerTypeGuide.slug[locale])}>
+                {guideSearchTitles[bulkerTypeGuide.id]}
               </a>
             )}
             {linkedFamily && unloading && (

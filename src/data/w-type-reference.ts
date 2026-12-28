@@ -1,5 +1,5 @@
-// Reference configurations published by OKT Trailer. These figures do not
-// establish the ratings or compliance of the photographed TECHNICSAN unit.
+// The owner confirmed on 28 December 2026 that TECHNICSAN can quote all of these figures.
+// They do not establish the ratings or compliance of the photographed unit.
 // Internal source: https://www.okt-trailer.com/w-tipi-yatay-silobas-semi-treyler
 
 export const wTypeReferenceGroups = [

@@ -4,13 +4,22 @@ import products from '../data/french/products.json';
 import catalogue from '../data/french/catalogue.json';
 import unloading from '../data/french-guides/cement-bulker-unloading.json';
 import checklist from '../data/french-guides/cement-bulker-checklist.json';
+import bulkerTypes from '../data/french-guides/cement-bulker-types.json';
 import silo from '../data/french-guides/cement-silo-capacity.json';
 
 /**
  * English to French text for every page. Site text comes first, so a short label in a guide
  * cannot change the meaning of the same label elsewhere.
  */
-const sources: Record<string, string>[] = [site, products, catalogue, checklist, unloading, silo];
+const sources: Record<string, string>[] = [
+  site,
+  products,
+  catalogue,
+  checklist,
+  unloading,
+  bulkerTypes,
+  silo,
+];
 
 export const plainText = (value: string) => value.replace(/\s+/g, ' ').trim();
 const number = /\d+(?:,\d{3})*(?:\.\d+)?/g;
