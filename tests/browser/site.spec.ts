@@ -189,6 +189,8 @@ test('representative pages have no serious accessibility violations', async ({ p
     '/en/categories/cement-bulker/',
   ]) {
     await page.goto(path);
+    // Text is briefly faint while the first-visit intro fades out.
+    await expect(page.locator('[data-site-loader]')).toBeHidden();
     const result = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
