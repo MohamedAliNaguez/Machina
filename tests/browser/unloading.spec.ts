@@ -104,7 +104,7 @@ test('the French guide pairs with English, stays in French and reaches a French 
     (await page.locator('main').innerText()).match(/\b(the|and|with|your|for|minutes to)\b/gi),
   ).toBeNull();
   const links = page.locator('.guide-resource-links a, .guide-related-reading a');
-  await expect(links).toHaveCount(6);
+  await expect(links).toHaveCount(7);
   for (const link of await links.all()) {
     const href = (await link.getAttribute('href'))!;
     expect((await page.request.get(href)).status(), href).toBe(200);
