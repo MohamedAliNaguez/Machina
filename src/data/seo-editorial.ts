@@ -1,5 +1,5 @@
 import { enhanceGuideDraft } from './guide-drafts';
-import type { Article, Category, Localized, SeoFields } from '../lib/types';
+import type { Article, Category, CategoryAnswer, Localized, SeoFields } from '../lib/types';
 
 export const englishCategoryIntroductions: Partial<Record<string, string>> = {
   'cement-bulker':
@@ -14,6 +14,18 @@ export const englishCategoryIntroductions: Partial<Record<string, string>> = {
     'Compare commercial LPG storage tanks for depots and smaller sites, along with LPG transport, filling and vapour supply equipment.',
   'fuel-tankers-and-storage':
     'Choose a tanker trailer for bulk fuel deliveries or a stationary tank for on-site storage. Compare single-wall and double-wall tanks against your site’s containment and monitoring requirements.',
+};
+
+/** A question buyers search for, answered on the family page. The French is in french-catalogue.ts. */
+export const englishCategoryAnswers: Partial<Record<string, CategoryAnswer>> = {
+  'cement-bulker': {
+    question: 'What is a cement bulker?',
+    paragraphs: [
+      'A cement bulker is a tanker trailer with a closed tank that carries cement as loose powder instead of in bags. It is pulled by a tractor unit and is also called a bulk cement tanker or cement tanker trailer.',
+      'At the delivery site, a hose connects the trailer to the receiving silo. Air from a compressor pressurises the tank, loosens the powder and carries it through the hose into the silo. This is called pneumatic unloading.',
+      'Cement bulkers differ mainly in tank volume and in the number of discharge hoppers, the funnel-shaped outlets under the tank. The V-type has one hopper. The W-type is available with different hopper counts.',
+    ],
+  },
 };
 
 const bi = (en: string, tr: string): Localized => ({ en, tr });

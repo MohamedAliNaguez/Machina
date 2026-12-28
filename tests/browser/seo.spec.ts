@@ -40,6 +40,31 @@ test('cement bulker introduction leads into the comparison', async ({ page }) =>
   );
 });
 
+test('cement bulker pages answer what a cement bulker is after the products', async ({ page }) => {
+  for (const [path, question, unloading] of [
+    ['/en/categories/cement-bulker/', 'What is a cement bulker?', 'pneumatic unloading'],
+    [
+      '/fr/categories/citernes-a-ciment/',
+      'Qu’est-ce qu’une citerne à ciment ?',
+      'dépotage pneumatique',
+    ],
+  ]) {
+    await page.goto(path);
+    const answer = page.getByRole('region', { name: question });
+    await expect(answer.getByRole('heading', { level: 2 })).toBeVisible();
+    await expect(answer).toContainText(unloading);
+    expect(
+      await answer.evaluate(
+        (e) =>
+          e.compareDocumentPosition(document.querySelector('.family-products')!) &
+          Node.DOCUMENT_POSITION_PRECEDING,
+      ),
+    ).toBeTruthy();
+  }
+  await page.goto('/en/categories/silos/');
+  await expect(page.locator('.family-answer')).toHaveCount(0);
+});
+
 test('analytics waits for consent, ignores failures/previews and excludes private enquiry data', async ({
   page,
 }) => {

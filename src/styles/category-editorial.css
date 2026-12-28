@@ -43,11 +43,19 @@
   gap: 32px 64px;
   padding-block: 54px;
 }
+.family-answer h2,
 .family-editorial h2,
 .family-questions h2 {
   font-size: clamp(1.8rem, 3vw, 2.6rem);
   line-height: 1.12;
 }
+.family-answer {
+  padding-block: 0 40px;
+}
+.pressure-site .family-answer p {
+  margin-block: 14px 0;
+}
+.family-answer p,
 .family-editorial p,
 .family-questions p {
   max-width: 72ch;
@@ -225,6 +233,7 @@
   background: #9bc900;
   color: #003b27;
 }
+.pressure-site .family-answer h2,
 .pressure-site .family-editorial h2,
 .pressure-site .family-questions h2,
 .pressure-site .family-comparison h2,

@@ -12,6 +12,10 @@ export interface EditorialSection {
   heading: Localized;
   text: Localized;
 }
+export interface CategoryAnswer {
+  question: string;
+  paragraphs: string[];
+}
 export interface Category extends SeoFields {
   id: string;
   referenceSearchApproved?: boolean;

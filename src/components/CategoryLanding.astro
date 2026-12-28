@@ -16,7 +16,7 @@ import type { Article, Category, EnquiryLocale } from '../lib/types';
 import { familyProducts } from '../lib/family-products';
 import { lpgGroups, lpgStorageQuoteLabels } from '../data/lpg-buying';
 import { categorySearchCopy } from '../data/english-search-copy';
-import { englishCategoryIntroductions } from '../data/seo-editorial';
+import { englishCategoryAnswers, englishCategoryIntroductions } from '../data/seo-editorial';
 import { unloadingSelection } from '../data/product-buying';
 import { fuelCategoryId } from '../data/fuel-products';
 import { frenchFamilies, frenchLpgGroups, frenchLpgStorage } from '../data/french-catalogue';
@@ -84,6 +84,7 @@ const introduction =
         'Cement storage options from 25 to 3,000 tonnes.',
       )
     : editorial?.overview[record] || category.description[record]);
+const answer = locale === 'en' ? englishCategoryAnswers[category.id] : french?.answer;
 const featuredPhoto = orderedProducts
   .flatMap((product) => product.images)
   .find((image) => !image.placeholder);
@@ -339,6 +340,14 @@ const selectionGuides = selection
       </div>
     )}
   </section>
+  {answer && (
+    <section class="container family-answer" aria-labelledby="family-answer-title">
+      <h2 id="family-answer-title">{answer.question}</h2>
+      {answer.paragraphs.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+    </section>
+  )}
   <FamilyComparison family={category.id} products={orderedProducts} {locale} />
   {(french || editorial || selection) && (
     <section

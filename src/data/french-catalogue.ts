@@ -1,4 +1,5 @@
 import { frenchFamilyNames } from './french-copy';
+import type { CategoryAnswer } from '../lib/types';
 
 export interface FrenchFamily {
   slug: string;
@@ -10,6 +11,8 @@ export interface FrenchFamily {
   introduction: string;
   /** Advice that the English page shows for the cement bulker and compressor families. */
   selection?: { heading: string; text: string; linkText: string };
+  /** The question that the English page answers after its products. */
+  answer?: CategoryAnswer;
   sections: { heading: string; text: string }[];
   questions: { question: string; answer: string }[];
   requirements: string[];
@@ -50,6 +53,14 @@ export const frenchFamilies: Record<string, FrenchFamily> = spaced({
       heading: 'Comparer les citernes à ciment de type V et de type W',
       text: 'Le type V correspond à une citerne à une seule trémie. Étudiez le type W si vous devez comparer plusieurs nombres de trémies ou positions de sortie. Dimensionnez la citerne selon la charge utile possible avec votre tracteur et sur vos trajets. Vérifiez ensuite la sortie, la longueur du flexible et le raccordement au silo avant de choisir un compresseur.',
       linkText: 'Comparer les compresseurs pour citernes à ciment',
+    },
+    answer: {
+      question: 'Qu’est-ce qu’une citerne à ciment ?',
+      paragraphs: [
+        'Une citerne à ciment est une semi-remorque à cuve fermée qui transporte le ciment en poudre, sans sacs. Tirée par un tracteur routier, elle est aussi appelée semi-remorque citerne pour ciment en vrac.',
+        'Sur le site de livraison, un flexible relie la citerne au silo de réception. L’air fourni par un compresseur met la cuve sous pression, fluidise la poudre et la transporte dans le flexible jusqu’au silo. C’est le dépotage pneumatique.',
+        'Les citernes à ciment se distinguent surtout par le volume de la cuve et par le nombre de trémies de dépotage, les sorties en forme d’entonnoir situées sous la cuve. Le type V a une seule trémie. Le type W est proposé avec différents nombres de trémies.',
+      ],
     },
     sections: [
       {
