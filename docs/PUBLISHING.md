@@ -20,7 +20,7 @@ Build and test failures stop the release before deployment. A live check runs af
 | `npm run french:check -- --list`  | List text without French as JSON, after a build                                         |
 | `npm run site:check`              | Open every sitemap page of the build on phone and desktop; add `-- --live` for the site |
 
-Run them from the `claude/technicsan` worktree with everything committed. Logs and the last release record are in `.local/releases/` in the primary checkout. `latest.json` names the current and previous Cloudflare deployments. If a check fails after deployment, the details are in `live-problem.txt`; see [Roll back](OPERATIONS.md#roll-back).
+Run them from the `claude/technicsan` worktree with everything committed. If browser tests time out because the computer is busy, set `PUBLISH_TEST_GROUPS=2`: the same tests run, with fewer at once. Logs and the last release record are in `.local/releases/` in the primary checkout. `latest.json` names the current and previous Cloudflare deployments. If a check fails after deployment, the details are in `live-problem.txt`; see [Roll back](OPERATIONS.md#roll-back).
 
 ## Where the French text is
 

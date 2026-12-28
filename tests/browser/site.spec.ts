@@ -176,6 +176,8 @@ test('mobile navigation, no overflow and reduced motion', async ({ page }) => {
   await page.screenshot({ path: 'test-results/home-mobile.png', fullPage: true });
 });
 test('representative pages have no serious accessibility violations', async ({ page }) => {
+  // Walks many pages, so it needs longer than one page's limit on a busy computer.
+  test.setTimeout(120000);
   for (const path of [
     '/en/',
     '/en/products/',

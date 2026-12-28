@@ -117,6 +117,8 @@ test('removing a product keeps keyboard focus in the form', async ({ page }) => 
 });
 
 test('the language link pairs every kind of page', async ({ page }) => {
+  // Walks many pages, so it needs longer than one page's limit on a busy computer.
+  test.setTimeout(120000);
   for (const [english, french] of [
     ['/en/', '/fr/'],
     ['/en/products/', '/fr/produits/'],

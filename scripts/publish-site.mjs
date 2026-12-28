@@ -151,17 +151,19 @@ for (let attempt = 0; attempt < 90 && !ready; attempt++) {
   if (!ready) await new Promise((resolve) => setTimeout(resolve, 1000));
 }
 if (!ready) stop('the local test server did not start.');
+// Every browser test always runs. PUBLISH_TEST_GROUPS=2 runs fewer at once on a busy computer.
+const groups = Number(process.env.PUBLISH_TEST_GROUPS) || 4;
 const units = (await readdir('tests')).filter((file) => file.endsWith('.test.ts'));
 const results = await Promise.all([
   run('format', ['node_modules/prettier/bin/prettier.cjs', '--check', '.']),
   run('unit-tests', [tsx, '--test', ...units.map((file) => `tests/${file}`)]),
-  ...[1, 2, 3, 4].map((shard) =>
+  ...Array.from({ length: groups }, (_, index) => index + 1).map((shard) =>
     run(
       `browser-tests-${shard}`,
       [
         'node_modules/@playwright/test/cli.js',
         'test',
-        `--shard=${shard}/4`,
+        `--shard=${shard}/${groups}`,
         '--output',
         join(releases, `browser-tests-${shard}`),
       ],

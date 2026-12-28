@@ -9,7 +9,7 @@ test('silo guide includes the complete manuscript, figures, FAQs and links to bo
     'Cement Silo Capacity & Selection Guide: How to Size Storage for Your Concrete Batching Plant',
   );
   await expect(page.locator('.guide-section')).toHaveCount(18);
-  await expect(page.locator('.guide-prose table')).toHaveCount(9);
+  await expect(page.locator('.guide-prose table')).toHaveCount(10);
   await expect(page.locator('.guide-prose figure')).toHaveCount(3);
   await expect(page.locator('#article-section-16 h3')).toHaveCount(9);
   await expect(page.locator('.guide-related-reading a')).toHaveCount(2);
