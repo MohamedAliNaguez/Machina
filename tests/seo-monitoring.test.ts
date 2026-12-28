@@ -144,6 +144,11 @@ test('product data may only carry complete prices, reviews and ratings that visi
   assert.deepEqual(problems({ offers: offer }, 'Price on request'), [
     'price 45000 is not on the page',
   ]);
+  // Part of another number is not a visible price.
+  for (const text of ['Axle spacing 1 300 mm', 'Volume 31 m³', 'Weight 1,300 kg'])
+    assert.deepEqual(problems({ offers: { ...offer, price: 1 } }, text), [
+      'price 1 is not on the page',
+    ]);
   assert.deepEqual(problems({ offers: { ...offer, price: 0 } }, '0'), [
     'offer has no price above zero',
   ]);

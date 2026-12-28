@@ -78,7 +78,12 @@ const required = {
 };
 
 const listOf = (value) => (value === undefined || value === null ? [] : [value].flat());
-const digits = (text) => String(text).replace(/[\s.,'’]/g, '');
+/** Whether a whole number is in the text, with or without thousands separators, and not inside another. */
+const showsNumber = (text, value) => {
+  const grouped = Number(value).toLocaleString('en', { maximumFractionDigits: 0 });
+  const pattern = grouped.replaceAll(',', "[\\s.,'’]?");
+  return new RegExp(`(?<!\\d)(?<!\\d[.,])${pattern}(?!\\d)(?![\\s.,'’]\\d{3}(?!\\d))`).test(text);
+};
 
 /**
  * Prices, reviews and ratings in product data must be complete and visible to the visitor, so that an
@@ -86,14 +91,14 @@ const digits = (text) => String(text).replace(/[\s.,'’]/g, '');
  */
 export function checkProductClaims(product, text) {
   const problems = [];
-  const shown = (value) => digits(text).includes(digits(value));
   const offers = listOf(product.offers);
   for (const offer of offers) {
     const range = [offer['@type']].flat().includes('AggregateOffer');
     const detail = listOf(offer.priceSpecification)[0];
     const price = range ? offer.lowPrice : (offer.price ?? detail?.price);
     if (!(Number(price) > 0)) problems.push('offer has no price above zero');
-    else if (!shown(Math.trunc(Number(price)))) problems.push(`price ${price} is not on the page`);
+    else if (!showsNumber(text, Math.trunc(Number(price))))
+      problems.push(`price ${price} is not on the page`);
     if (!(offer.priceCurrency ?? detail?.priceCurrency)) problems.push('offer has no currency');
   }
   const reviews = listOf(product.review);
@@ -105,7 +110,11 @@ export function checkProductClaims(product, text) {
   const ratings = listOf(product.aggregateRating);
   for (const rating of ratings) {
     const count = rating.reviewCount ?? rating.ratingCount;
-    if (!(Number(count) > 0) || !shown(count) || !text.includes(String(rating.ratingValue)))
+    if (
+      !(Number(count) > 0) ||
+      !showsNumber(text, count) ||
+      !text.includes(String(rating.ratingValue))
+    )
       problems.push('average rating and its number of reviews are not on the page');
   }
   return { problems, any: offers.length + reviews.length + ratings.length > 0 };

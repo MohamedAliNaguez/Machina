@@ -37,7 +37,7 @@ const search = latest
 const inspection = (name) =>
   name && readFile(join(folder(name), 'Inspection.json'), 'utf8').then(JSON.parse, () => undefined);
 const [pages, pagesBefore] = [await inspection(latest), await inspection(previous)];
-const problems = pages ? reviewPages(pages, pagesBefore).problems : [];
+const { problems, failed } = pages ? reviewPages(pages, pagesBefore) : { problems: [], failed: [] };
 const google = pages
   ? pagesReport(pages, pagesBefore)
   : "## Google's view of the pages\n\nNo inspection saved yet. This part is unverified.";
@@ -51,7 +51,7 @@ await writeFile(
 console.log(
   `${check.stdout.trim().split('\n').at(-1)}\n${
     pages
-      ? `Problems Google reports on pages: ${problems.length}`
+      ? `Problems Google reports on pages: ${problems.length}${failed.length ? `. NOT inspected: ${failed.length}` : ''}`
       : 'Pages not inspected by Google.'
   }\nReport: ${file}`,
 );
