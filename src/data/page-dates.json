@@ -1,7 +1,7 @@
 {
   "/en/": {
-    "lastmod": "2026-12-27",
-    "content": "a18a354e79e005e3"
+    "lastmod": "2026-12-28",
+    "content": "665233c159b78de6"
   },
   "/en/about/": {
     "lastmod": "2026-12-27",
@@ -36,20 +36,24 @@
     "content": "adc87e830d8ce349"
   },
   "/en/guides/": {
-    "lastmod": "2026-12-27",
-    "content": "572757a7f697b076"
+    "lastmod": "2026-12-28",
+    "content": "0b8aeb612cc3578e"
   },
   "/en/guides/cement-bulker-quotation-checklist/": {
-    "lastmod": "2026-12-27",
-    "content": "2d6a5936ceae75cc"
+    "lastmod": "2026-12-28",
+    "content": "5a5ebb2da1b19e20"
   },
   "/en/guides/cement-bulker-unloading-compressor-selection/": {
-    "lastmod": "2026-12-27",
-    "content": "f41e754609065312"
+    "lastmod": "2026-12-28",
+    "content": "5d465a6631fc8b26"
   },
   "/en/guides/cement-silo-capacity-selection-guide/": {
     "lastmod": "2026-12-27",
     "content": "43fbb9a3b4fba731"
+  },
+  "/en/guides/v-type-or-w-type-cement-bulker/": {
+    "lastmod": "2026-12-28",
+    "content": "180d38e5bd49f30b"
   },
   "/en/privacy/": {
     "lastmod": "2026-12-27",
@@ -165,19 +169,19 @@
   },
   "/en/products/v-type-silobas/": {
     "lastmod": "2026-12-28",
-    "content": "ad7229be2dbd0b2c"
+    "content": "ba0bd58c05546219"
   },
   "/en/products/w-type-silobas/": {
     "lastmod": "2026-12-28",
-    "content": "02feea01c6828f6a"
+    "content": "7244f966e14c0411"
   },
   "/en/products/wet-system/": {
     "lastmod": "2026-12-28",
     "content": "7561797a7ce38cf5"
   },
   "/fr/": {
-    "lastmod": "2026-12-27",
-    "content": "97688aad7dc7e6f7"
+    "lastmod": "2026-12-28",
+    "content": "b0a709ab27e52361"
   },
   "/fr/a-propos/": {
     "lastmod": "2026-12-27",
@@ -216,20 +220,24 @@
     "content": "927a60d36a7c881a"
   },
   "/fr/guides/": {
-    "lastmod": "2026-12-27",
-    "content": "4dcee354c9f32ce1"
+    "lastmod": "2026-12-28",
+    "content": "642293981463812d"
   },
   "/fr/guides/acheter-citerne-a-ciment-devis/": {
-    "lastmod": "2026-12-27",
-    "content": "a33759f74e3afeaa"
+    "lastmod": "2026-12-28",
+    "content": "b99e9b4180fa6dad"
   },
   "/fr/guides/capacite-silo-a-ciment-calcul/": {
     "lastmod": "2026-12-27",
     "content": "92d27f29fabb4ec2"
   },
+  "/fr/guides/citerne-a-ciment-type-v-ou-type-w/": {
+    "lastmod": "2026-12-28",
+    "content": "c67dc37c82c76627"
+  },
   "/fr/guides/depotage-citerne-ciment-choix-compresseur/": {
-    "lastmod": "2026-12-27",
-    "content": "bf73bfb7493bf3de"
+    "lastmod": "2026-12-28",
+    "content": "d730ae9f00353078"
   },
   "/fr/produits/": {
     "lastmod": "2026-12-27",
@@ -253,11 +261,11 @@
   },
   "/fr/produits/citerne-a-ciment-type-v/": {
     "lastmod": "2026-12-28",
-    "content": "bed7b0827333d64e"
+    "content": "b8359a8358a93b96"
   },
   "/fr/produits/citerne-a-ciment-type-w/": {
     "lastmod": "2026-12-28",
-    "content": "112ac3e09f9a2b85"
+    "content": "8a8bc6356ebf6b1e"
   },
   "/fr/produits/citerne-gpl-domestique/": {
     "lastmod": "2026-12-27",
