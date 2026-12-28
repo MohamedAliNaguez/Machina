@@ -227,6 +227,7 @@
 }
 .pressure-site .family-editorial h2,
 .pressure-site .family-questions h2,
+.pressure-site .family-comparison h2,
 .pressure-site .family-products h2,
 .pressure-site .family-checklist h3 {
   font-family: 'Barlow Condensed', sans-serif;
@@ -243,4 +244,37 @@
   text-shadow: none;
   background: none;
   -webkit-text-fill-color: currentColor;
+}
+.family-comparison {
+  padding-block: 12px 40px;
+}
+.family-comparison h2 {
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  line-height: 1.12;
+  margin-bottom: 18px;
+}
+.family-comparison table {
+  min-width: 640px;
+  font-size: 16px;
+  line-height: 1.5;
+  background: #fff;
+}
+.family-comparison th,
+.family-comparison td {
+  padding: 14px 16px;
+  vertical-align: top;
+  color: #334b40;
+}
+.family-comparison thead th,
+.family-comparison tbody th {
+  color: #173e26;
+  font-weight: 600;
+}
+.family-comparison th a {
+  color: var(--primary);
+  display: inline-block;
+  min-height: 24px;
+}
+.family-comparison .section-note {
+  margin-top: 12px;
 }

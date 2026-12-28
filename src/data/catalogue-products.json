@@ -1959,7 +1959,7 @@
       {
         "label": {
           "tr": "Kaynakta belirtilen kapasiteler",
-          "en": "Capacities listed by source"
+          "en": "Reference capacity group"
         },
         "value": "25 / 30 / 50 t"
       }

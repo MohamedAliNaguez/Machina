@@ -7,6 +7,7 @@ import ProductVisual from './ProductVisual.astro';
 import ProductImagePreload from './ProductImagePreload.astro';
 import ProductLightbox from './ProductLightbox.astro';
 import ContactLinks from './ContactLinks.astro';
+import LpgTankSizes from './LpgTankSizes.astro';
 import ProductInspection from './ProductInspection.astro';
 import { wTypeReferenceGroups } from '../data/w-type-reference';
 import { vTypeReferenceGroups } from '../data/v-type-reference';
@@ -695,6 +696,7 @@ const schema = product.sample
             </div>
           )
         )}
+        {product.id === 'lpg-bulk-storage-tank' && locale === 'en' && <LpgTankSizes {product} />}
         {configurationDetails && (
           <div class="product-configuration-details">
             <h3>Configuration details</h3>

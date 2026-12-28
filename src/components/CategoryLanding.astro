@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import FamilyNavigation from './FamilyNavigation.astro';
 import CatalogueHeading from './CatalogueHeading.astro';
 import '../styles/catalogue-showroom.css';
+import FamilyComparison from './FamilyComparison.astro';
 import MachineCard from './MachineCard.astro';
 import ProductImagePreload from './ProductImagePreload.astro';
 import { catalogueCardImageSizes } from '../lib/image-delivery';
@@ -338,6 +339,7 @@ const selectionGuides = selection
       </div>
     )}
   </section>
+  <FamilyComparison family={category.id} products={orderedProducts} {locale} />
   {(french || editorial || selection) && (
     <section
       class="container family-editorial"

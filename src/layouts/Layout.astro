@@ -121,10 +121,11 @@ const baseSchema = indexing
         logo: new URL(withBase('/brand/technicsan-white-4k.png'), origin).href,
         email: settings.email,
         telephone: settings.phone,
-        address: settings.address
+        // The city is public on the About page. The street address follows once it is confirmed.
+        address: settings.city
           ? {
               '@type': 'PostalAddress',
-              streetAddress: settings.address,
+              streetAddress: settings.address || undefined,
               addressLocality: settings.city,
               addressCountry: 'TR',
             }
