@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 // @ts-expect-error The monitoring scripts are plain JavaScript.
-import { checkPages, compareRuns, readPage, site } from '../scripts/seo/lib.mjs';
+import {
+  checkPages,
+  checkProductClaims,
+  compareRuns,
+  readPage,
+  site,
+} from '../scripts/seo/lib.mjs';
+// @ts-expect-error The monitoring scripts are plain JavaScript.
+import { pagesReport, reviewPages } from '../scripts/seo/google-pages.mjs';
 // @ts-expect-error The monitoring scripts are plain JavaScript.
 import { familyOf, opportunities, readCsv, report } from '../scripts/seo/search-console.mjs';
 
@@ -57,7 +65,10 @@ test('products without a photograph are counted, not failed', () => {
   const product = (t: string) =>
     t.replace('"Organization"', '["Product","Vehicle"],"description":"d","image":[]');
   const { errors, warnings } = check(html('en', product));
-  assert.deepEqual([errors, warnings], [[], ['1 product pages have no approved photograph']]);
+  assert.deepEqual(errors, []);
+  assert.equal(warnings.length, 2);
+  assert.match(warnings[0], /1 product pages have no approved photograph/);
+  assert.match(warnings[1], /1 product pages have no published price or review.*expected/);
 });
 
 test('language versions must link to each other and missing pages are errors', () => {
@@ -122,4 +133,86 @@ test('searches map to the family that should answer them', () => {
     report((name: string) => (name === 'Queries.csv' ? readCsv(queries) : undefined)),
     /4 buyer searches/,
   );
+});
+
+test('product data may only carry complete prices, reviews and ratings that visitors can see', () => {
+  const problems = (product: object, text = '') => checkProductClaims(product, text).problems;
+  assert.deepEqual(checkProductClaims({}, ''), { problems: [], any: false });
+  const offer = { '@type': 'Offer', price: '45000', priceCurrency: 'EUR' };
+  assert.deepEqual(problems({ offers: offer }, 'From €45,000 ex works'), []);
+  assert.deepEqual(problems({ offers: offer }, 'À partir de 45 000 €'), []);
+  assert.deepEqual(problems({ offers: offer }, 'Price on request'), [
+    'price 45000 is not on the page',
+  ]);
+  assert.deepEqual(problems({ offers: { ...offer, price: 0 } }, '0'), [
+    'offer has no price above zero',
+  ]);
+  assert.deepEqual(problems({ offers: { '@type': 'Offer', availability: 'InStock' } }), [
+    'offer has no price above zero',
+    'offer has no currency',
+  ]);
+  const range = { '@type': 'AggregateOffer', lowPrice: 45000, priceCurrency: 'EUR' };
+  assert.deepEqual(problems({ offers: range }, 'From 45.000 EUR'), []);
+  assert.match(
+    problems({ aggregateRating: { ratingValue: 4.9, reviewCount: 120 } }, 'Our bulkers').join(),
+    /average rating/,
+  );
+  assert.match(
+    problems({ review: { author: { name: 'A. Buyer' }, reviewRating: { ratingValue: 5 } } }).join(),
+    /no author shown/,
+  );
+  // The guard runs as part of the page check.
+  const invented = html('en', (t) =>
+    t.replace(
+      '"Organization"',
+      '"Product","description":"d","image":["i"],"offers":{"price":1,"priceCurrency":"EUR"}',
+    ),
+  );
+  assert.match(check(invented).errors.join('\n'), /Product structured data: price 1 is not on/);
+});
+
+const quoteIssue = {
+  type: 'Product snippets',
+  severity: 'ERROR',
+  message: 'Either "offers", "review", or "aggregateRating" should be specified',
+};
+const inspected = (name: string, change = {}) => ({
+  url: `${site}/en/${name}/`,
+  indexed: true,
+  coverage: 'Submitted and indexed',
+  types: ['Breadcrumbs', 'Product snippets'],
+  issues: [quoteIssue],
+  ...change,
+});
+
+test('the missing price is expected, while other structured data errors are problems', () => {
+  const broken = { type: 'Breadcrumbs', severity: 'ERROR', message: 'Missing field "item"' };
+  const before = {
+    date: '2026-12-21',
+    pages: [inspected('a'), inspected('b', { indexed: false })],
+  };
+  const healthy = { date: '2026-12-28', pages: [inspected('a'), inspected('b')] };
+  const found = reviewPages(healthy, before);
+  assert.deepEqual(found.problems, []);
+  assert.equal(found.quotation, 2);
+  assert.equal(found.gained.length, 1);
+  assert.deepEqual(found.types.Breadcrumbs, { pages: 2, errors: 0, warnings: 0 });
+  assert.equal(found.types['Product snippets'].errors, 2);
+
+  const faulty = {
+    date: '2026-12-28',
+    pages: [
+      inspected('a', { issues: [quoteIssue, broken] }),
+      inspected('b', { url: before.pages[0].url, indexed: false, coverage: 'Not found (404)' }),
+      { url: `${site}/en/c/`, failed: 'timeout' },
+    ],
+  };
+  const { problems, failed } = reviewPages(faulty, before);
+  assert.deepEqual(problems, [
+    '/en/a/: Breadcrumbs: Missing field "item" (new)',
+    '/en/a/: no longer on Google (Not found (404))',
+  ]);
+  assert.equal(failed.length, 1);
+  assert.match(pagesReport(faulty, before), /\*\*1 of 2 pages are on Google\*\*, 1 on 2026-12-21/);
+  assert.match(pagesReport(faulty, before), /1 could not be inspected/);
 });

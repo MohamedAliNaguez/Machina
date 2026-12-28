@@ -1,13 +1,15 @@
 /**
- * Weekly search report: the live check, plus the newest Search Console export when there is one.
+ * Weekly search report: the live check, plus the newest Search Console export and Google's view of
+ * every page when there is one. Fails on site problems and on new structured data errors.
  * Exports go in .local/seo/search-console/<date>/ and reports in .local/seo/reports/, both in the
  * primary checkout and out of this public repository.
  *
  *   npm run seo:weekly
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { pagesReport, reviewPages } from './google-pages.mjs';
 import { openExport, report } from './search-console.mjs';
 
 const shared = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], {
@@ -32,11 +34,25 @@ const search = latest
     )}`
   : 'No Search Console export yet. This part is unverified.';
 
+const inspection = (name) =>
+  name && readFile(join(folder(name), 'Inspection.json'), 'utf8').then(JSON.parse, () => undefined);
+const [pages, pagesBefore] = [await inspection(latest), await inspection(previous)];
+const problems = pages ? reviewPages(pages, pagesBefore).problems : [];
+const google = pages
+  ? pagesReport(pages, pagesBefore)
+  : "## Google's view of the pages\n\nNo inspection saved yet. This part is unverified.";
+
 await mkdir(join(home, 'reports'), { recursive: true });
 const file = join(home, 'reports', `${today}.md`);
 await writeFile(
   file,
-  `# Search report ${today}\n\n## Live site\n\n${check.stdout.trim() || check.stderr.trim()}\n\n${search}\n`,
+  `# Search report ${today}\n\n## Live site\n\n${check.stdout.trim() || check.stderr.trim()}\n\n${google}\n\n${search}\n`,
 );
-console.log(`${check.stdout.trim().split('\n').at(-1)}\nReport: ${file}`);
-process.exitCode = check.status ?? 1;
+console.log(
+  `${check.stdout.trim().split('\n').at(-1)}\n${
+    pages
+      ? `Problems Google reports on pages: ${problems.length}`
+      : 'Pages not inspected by Google.'
+  }\nReport: ${file}`,
+);
+process.exitCode = check.status || (problems.length ? 1 : 0);

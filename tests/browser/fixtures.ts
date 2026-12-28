@@ -1,4 +1,4 @@
-import { test as playwright } from '@playwright/test';
+import { test as playwright, type Page } from '@playwright/test';
 
 export { expect, type Page } from '@playwright/test';
 
@@ -30,3 +30,15 @@ export const test = playwright.extend<{
     { auto: true },
   ],
 });
+
+/** Open the quotation form in hosted delivery mode without contacting the real sales inbox. */
+export async function hostedForm(page: Page, language: 'en' | 'fr') {
+  await page.route(`**/${language}/contact/**`, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text())
+      .replace('data-delivery="local"', 'data-delivery="formspree"')
+      .replace(/action="[^"]*"/, 'action="https://formspree.io/f/testform"');
+    await route.fulfill({ response, body });
+  });
+  await page.goto(`/${language}/contact/?product=v-type-silobas`);
+}

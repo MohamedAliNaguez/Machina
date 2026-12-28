@@ -55,6 +55,7 @@ export function readPage(address, html) {
     imagesWithoutAlt: [...html.matchAll(/<img\b[^>]*>/g)].filter(
       ([image]) => !/\salt(?:=|\s|>)/.test(image),
     ).length,
+    text: visibleText(main),
     words: visibleText(main).split(' ').filter(Boolean).length,
     links: links(html),
     mainLinks: links(main),
@@ -76,6 +77,40 @@ const required = {
   Article: ['headline', 'datePublished', 'author', 'image'],
 };
 
+const listOf = (value) => (value === undefined || value === null ? [] : [value].flat());
+const digits = (text) => String(text).replace(/[\s.,'’]/g, '');
+
+/**
+ * Prices, reviews and ratings in product data must be complete and visible to the visitor, so that an
+ * invented or hidden value never reaches Google. Returns the problems and whether any are present.
+ */
+export function checkProductClaims(product, text) {
+  const problems = [];
+  const shown = (value) => digits(text).includes(digits(value));
+  const offers = listOf(product.offers);
+  for (const offer of offers) {
+    const range = [offer['@type']].flat().includes('AggregateOffer');
+    const detail = listOf(offer.priceSpecification)[0];
+    const price = range ? offer.lowPrice : (offer.price ?? detail?.price);
+    if (!(Number(price) > 0)) problems.push('offer has no price above zero');
+    else if (!shown(Math.trunc(Number(price)))) problems.push(`price ${price} is not on the page`);
+    if (!(offer.priceCurrency ?? detail?.priceCurrency)) problems.push('offer has no currency');
+  }
+  const reviews = listOf(product.review);
+  for (const review of reviews) {
+    const author = listOf(review.author)[0]?.name;
+    if (!author || !text.includes(author)) problems.push('review has no author shown on the page');
+    if (!listOf(review.reviewRating)[0]?.ratingValue) problems.push('review has no rating');
+  }
+  const ratings = listOf(product.aggregateRating);
+  for (const rating of ratings) {
+    const count = rating.reviewCount ?? rating.ratingCount;
+    if (!(Number(count) > 0) || !shown(count) || !text.includes(String(rating.ratingValue)))
+      problems.push('average rating and its number of reviews are not on the page');
+  }
+  return { problems, any: offers.length + reviews.length + ratings.length > 0 };
+}
+
 /** Problems that can stop a page from being crawled, indexed or understood, in both languages. */
 export function checkPages(pages, listed) {
   const errors = [];
@@ -88,6 +123,7 @@ export function checkPages(pages, listed) {
       if (target !== page.address && inlinks.has(target))
         inlinks.set(target, inlinks.get(target) + 1);
   const seen = new Map();
+  let quotationOnly = 0;
   for (const address of listed) {
     const page = byAddress.get(address);
     const error = (text) => errors.push(`${path(address)}: ${text}`);
@@ -134,6 +170,11 @@ export function checkPages(pages, listed) {
         for (const field of required[type] ?? [])
           if (item[field] === undefined || item[field]?.length === 0)
             error(`${type} structured data has no ${field}`);
+    for (const item of page.schema.filter((entry) => [entry['@type']].flat().includes('Product'))) {
+      const claims = checkProductClaims(item, page.text);
+      claims.problems.forEach((problem) => error(`Product structured data: ${problem}`));
+      if (!claims.any) quotationOnly++;
+    }
     // Display lengths, not search engine limits.
     if (page.titles[0]?.length > 65) warn(`title may be cut (${page.titles[0].length} characters)`);
     if (page.descriptions[0]?.length > 165)
@@ -147,6 +188,10 @@ export function checkPages(pages, listed) {
       ?.schema.some((item) => [item['@type']].flat().includes('Product') && !item.image?.length),
   ).length;
   if (withoutPhoto) warnings.push(`${withoutPhoto} product pages have no approved photograph`);
+  if (quotationOnly)
+    warnings.push(
+      `${quotationOnly} product pages have no published price or review, so Google cannot show product results for them (expected)`,
+    );
   return { errors, warnings, inlinks };
 }
 

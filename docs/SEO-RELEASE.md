@@ -24,7 +24,7 @@ Use `--review` explicitly to generate or deploy an entirely excluded review arti
 
 Run `npm run check`, `npm test`, `npm run test:browser`, and `npm run studio:check`. Production build verification checks canonical URLs, reciprocal language alternates, structured data, internal links and sitemap membership. After deployment, confirm that the sitemap matches the expected pages, robots.txt permits production crawling, preview responses carry noindex, and representative Turkish URLs return the expected 301, 410 and 404. Test French validation and retry against a stubbed endpoint before release.
 
-Run the full browser suite with its default development server. It covers design routes, French pages, local enquiry handling, and development-only test fixtures. On production, verify published routes, search directives, and the hosted enquiry flow with delivery stubbed.
+Run the full browser suite with its default development server. It runs in Chromium, and in WebKit (Safari's engine, iPhone size) for the key English and French pages, the menu, product photographs and the quotation form with delivery stubbed. A computer without WebKit fails the suite instead of skipping it. It covers design routes, French pages, local enquiry handling, and development-only test fixtures. On production, verify published routes, search directives, and the hosted enquiry flow with delivery stubbed.
 
 Run `npm run seo:audit -- --live` to compare the production sitemap and page directives with the published content. The Cloudflare build also compares its sitemap with the expected paths, including when reusing an existing build with `--skip-build`. `npm run site:publish` runs all of these checks.
 

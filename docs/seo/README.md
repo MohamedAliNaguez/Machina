@@ -29,13 +29,20 @@ All are free, read-only on the website and need no account.
 
 ## Weekly routine
 
-1. In Search Console, open Performance, choose the last 28 days, then Export > Download CSV.
-2. Unzip it into `.local/seo/search-console/<today's date>/`. Two exports are enough for a comparison.
-3. Run `npm run seo:weekly`.
-4. Fix anything under "Problems" first. Then take one item from "Close to the first page".
-5. Record changes and decisions in `SEO-CHANGELOG.md`.
+1. Run `export-search-console.py` in `.local/seo/` with the Search Console environment (the weekly task holds the exact command). It saves the latest 28 days and `Inspection.json`, which is Google's view of every sitemap page. Without the connection, choose the last 28 days in Search Console, use Export > Download CSV and unzip it into `.local/seo/search-console/<today's date>/`; the page inspection is then missing and the report says so.
+2. Run `npm run seo:weekly`.
+3. Fix anything under "Problems" and "Problems to fix" first. Then take one item from "Close to the first page".
+4. Record changes and decisions in `SEO-CHANGELOG.md`.
 
 "Worth a look" items never fail the check. The title and description lengths are display estimates, not Google limits.
+
+## Structured data monitoring
+
+The weekly report counts, for each type Google detected, the pages with errors and the pages not yet on Google. It compares them with the previous inspection. The command fails when Google reports a structured data error other than the expected one below, or when a page drops off Google.
+
+**Expected:** product pages have no price, review or rating, because TECHNICSAN sells by quotation. Google reports `Either "offers", "review", or "aggregateRating" should be specified`. The pages can still be on Google; they cannot show product results.
+
+**Never clear that error with an invented value.** Add a price, review or rating only when it is real, supplied by the owner and visible on the page. `npm run seo:check` fails if product data holds a price of zero, a price without a currency, or a price, reviewer or rating that visitors cannot see.
 
 ## Page content rules
 

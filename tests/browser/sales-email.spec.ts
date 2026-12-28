@@ -1,17 +1,4 @@
-import { test, expect, type Page } from './fixtures';
-
-// Exercise the hosted delivery mode without contacting the real sales inbox in CI.
-async function hostedForm(page: Page, language: 'en' | 'fr') {
-  const section = 'contact';
-  await page.route(`**/${language}/${section}/**`, async (route) => {
-    const response = await route.fetch();
-    const body = (await response.text())
-      .replace('data-delivery="local"', 'data-delivery="formspree"')
-      .replace(/action="[^"]*"/, 'action="https://formspree.io/f/testform"');
-    await route.fulfill({ response, body });
-  });
-  await page.goto(`/${language}/${section}/?product=v-type-silobas`);
-}
+import { test, expect, hostedForm } from './fixtures';
 
 test('hosted sales enquiries validate and submit product details without a local API request', async ({
   page,

@@ -26,7 +26,7 @@ npm run build
 npm run test:browser
 ```
 
-Browser tests require Playwright Chromium (`npx playwright install chromium`). `npm run preview` serves built HTML only. Use `npm run dev` for working local form submissions, or `npm run local:cloudflare` for the Cloudflare runtime after applying the local D1 migration.
+Browser tests require Playwright's free Chromium and WebKit (`npx playwright install chromium webkit`). WebKit is Safari's engine and runs `tests/browser/safari.spec.ts` on an iPhone screen; use `npm run test:browser -- --project=safari` for those tests alone. The installer deletes browser versions it considers unused, so set `PLAYWRIGHT_SKIP_BROWSER_GC=1` first if other tools on the computer need them. `npm run preview` serves built HTML only. Use `npm run dev` for working local form submissions, or `npm run local:cloudflare` for the Cloudflare runtime after applying the local D1 migration.
 
 ## Content editor
 
