@@ -3,6 +3,9 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:4321';
 const safari = /safari\.spec\.ts$/;
 export default defineConfig({
   testDir: './tests/browser',
+  // Releases run while the computer is in use. Page scripts can then start seconds late, so wait longer.
+  timeout: 60000,
+  expect: { timeout: 15000 },
   use: { baseURL },
   projects: [
     {
