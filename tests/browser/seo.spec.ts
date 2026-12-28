@@ -18,6 +18,8 @@ test('review HTML excludes search indexing while editorial categories stay separ
     '/en/products/?category=lpg-catalog',
   );
   await expect(page.locator('link[hreflang]')).toHaveCount(0);
+  // Text is briefly faint while the desktop intro fades out.
+  await expect(page.locator('[data-site-loader]')).toHaveAttribute('data-state', 'idle');
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const axe = await new AxeBuilder({ page })
