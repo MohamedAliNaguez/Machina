@@ -1,4 +1,5 @@
 ---
+import ImageNotice from './ImageNotice.astro';
 import { productImageUrl } from '../lib/image-delivery';
 import { withBase } from '../lib/paths';
 import { l } from '../lib/i18n';
@@ -7,14 +8,16 @@ import '../styles/product-lightbox.css';
 interface Props {
   product: Machine;
   locale: Locale;
+  notice?: string;
 }
-const { product, locale } = Astro.props;
+const { product, locale, notice } = Astro.props;
 const photos = product.images.map((image) => ({
   src: withBase(image.src),
   alt: image.alt[locale],
   placeholder: !!image.placeholder,
   width: image.dimensions?.width,
   label: image.label?.[locale],
+  illustrative: image.illustrative,
 }));
 ---
 
@@ -47,6 +50,14 @@ const photos = product.images.map((image) => ({
       >
         1 / {photos.length}
       </span>
+      {notice && (
+        <ImageNotice
+          class="image-notice-dialog"
+          locale={locale}
+          text={notice}
+          hidden={!photos[0]?.illustrative}
+        />
+      )}
       <button
         type="button"
         data-gallery-zoom

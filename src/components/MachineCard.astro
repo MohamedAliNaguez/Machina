@@ -1,5 +1,6 @@
 ---
 import '../styles/product-card.css';
+import '../styles/image-notice.css';
 import type { EnquiryLocale, Machine } from '../lib/types';
 import { labels, l, url } from '../lib/i18n';
 import ProductVisual from './ProductVisual.astro';
@@ -52,6 +53,10 @@ const modelBadge =
 const pendingLabel = cover?.placeholder
   ? l(locale, 'Fotoğraf bekleniyor', 'Photo pending', 'Photo à venir')
   : undefined;
+const illustrativeLabel =
+  cover?.illustrative && !cover.placeholder && locale !== 'tr'
+    ? l(locale, 'Temsili görsel', 'Illustrative image', 'Image d’illustration')
+    : undefined;
 const portraitSiloCover =
   machine.categoryId === 'silos' &&
   cover &&
@@ -98,6 +103,23 @@ const portraitSiloCover =
           priority={priority}
           fetchPriority={compact && !priority ? 'low' : undefined}
         />
+      )}
+      {illustrativeLabel && (
+        <span class="card-image-notice" title={illustrativeLabel}>
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v5.5M12 7.5v.01" />
+          </svg>
+        </span>
       )}
     </a>
   )}

@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { productImageUrl } from '../lib/image-delivery';
 import CatalogueHeading from './CatalogueHeading.astro';
 import MachineCard from './MachineCard.astro';
+import ImageNotice from './ImageNotice.astro';
 import ProductVisual from './ProductVisual.astro';
 import ProductImagePreload from './ProductImagePreload.astro';
 import ProductLightbox from './ProductLightbox.astro';
@@ -162,7 +163,12 @@ const inspectionModel = reviewedSupplierProduct ? undefined : getProductModel(pr
 const related = relatedEquipment(product, machines, locale);
 const photo = galleryProduct.images[0] || product.images[0];
 const hasGallery = images.length > 0;
-const showIllustrativeGalleryNote = locale === 'en' && images.some((image) => image.illustrative);
+const illustrativeNote = isVType
+  ? 'The views show the trailer layout and discharge area. Use the quote drawing to check the outlet, chassis and fittings for your build.'
+  : isBnb72E
+    ? 'Use the motor nameplate and mounting drawing for the quoted unit to check its electrical and installation requirements.'
+    : 'The pictures show a typical version. Use the quote drawing to check the details of your equipment.';
+const showImageNotice = locale === 'en' && images.some((image) => image.illustrative);
 const photoSizes =
   '(max-width: 700px) calc(90vw - 10px), (max-width: 900px) calc(90vw - 326px), ' +
   '(max-width: 1250px) calc(59vw - 50px), min(calc(63vw - 60px), 880px)';
@@ -384,6 +390,13 @@ const schema = product.sample
                 ) : (
                   <ProductVisual src={photo.src} alt="" locale={locale} placeholder priority />
                 )}
+                {showImageNotice && (
+                  <ImageNotice
+                    locale={locale}
+                    text={illustrativeNote}
+                    hidden={!images[0]?.illustrative}
+                  />
+                )}
                 {hasGallery && (
                   <span
                     class="product-photo-caption"
@@ -394,15 +407,6 @@ const schema = product.sample
                   </span>
                 )}
               </div>
-              {showIllustrativeGalleryNote && (
-                <p class="product-gallery-note">
-                  {isVType
-                    ? 'The views show the trailer layout and discharge area. Use the quote drawing to check the outlet, chassis and fittings for your build.'
-                    : isBnb72E
-                      ? 'Use the motor nameplate and mounting drawing for the quoted unit to check its electrical and installation requirements.'
-                      : 'The pictures show a typical version. Use the quote drawing to check the details of your equipment.'}
-                </p>
-              )}
               {images.length > 1 && (
                 <>
                   <div class="product-gallery-navigation">
@@ -483,7 +487,13 @@ const schema = product.sample
                   </div>
                 </>
               )}
-              {hasGallery && <ProductLightbox product={galleryProduct} locale={locale} />}
+              {hasGallery && (
+                <ProductLightbox
+                  product={galleryProduct}
+                  locale={locale}
+                  notice={showImageNotice ? illustrativeNote : undefined}
+                />
+              )}
             </div>
           )}
           <div class="pressure-product-summary">

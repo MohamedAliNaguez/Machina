@@ -1,0 +1,72 @@
+.image-notice {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 3;
+  max-width: min(300px, calc(100% - 72px));
+}
+.image-notice[hidden] {
+  display: none;
+}
+.image-notice summary {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--primary);
+}
+.image-notice summary::-webkit-details-marker {
+  display: none;
+}
+.image-notice summary svg,
+.card-image-notice {
+  box-sizing: content-box;
+  padding: 5px;
+  border-radius: 50%;
+  background: #ffffffe6;
+  box-shadow: 0 0 0 1px #c9d3cc;
+}
+.image-notice p {
+  margin: 2px 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: white;
+  color: #21352b;
+  box-shadow:
+    0 0 0 1px #c9d3cc,
+    0 6px 20px #0002;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.image-notice strong {
+  display: block;
+}
+.image-notice-dialog {
+  position: relative;
+  left: auto;
+  top: auto;
+  max-width: none;
+}
+.image-notice-dialog p {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: min(280px, 80vw);
+  margin: 4px 0 0;
+}
+.card-image-notice {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  z-index: 1;
+  color: var(--primary);
+}
+@media (max-width: 600px) {
+  .image-notice-dialog p {
+    right: -88px;
+    width: min(280px, 70vw);
+  }
+}

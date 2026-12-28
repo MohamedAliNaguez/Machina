@@ -6,6 +6,7 @@ interface GalleryPhoto {
   placeholder: boolean;
   width?: number;
   label?: string;
+  illustrative?: boolean;
 }
 const gallery = document.querySelector<HTMLDialogElement>('[data-product-gallery]');
 if (gallery) {
@@ -119,6 +120,10 @@ if (gallery) {
     if (selectedCaption)
       selectedCaption.textContent =
         (selectedCaption.hasAttribute('data-caption-from-label') && photo.label) || photo.alt;
+    document.querySelectorAll<HTMLDetailsElement>('[data-image-notice]').forEach((notice) => {
+      notice.hidden = !photo.illustrative;
+      notice.open = false;
+    });
     if (opener) opener.href = photo.src;
     main.closest('.product-visual')?.classList.toggle('product-visual-pending', photo.placeholder);
     const caption = main
