@@ -92,7 +92,7 @@ export const productSearchCopy: Partial<Record<string, SearchCopy>> = {
   'lpg-domestic-tank': {
     title: 'Domestic LPG Storage Tanks, 1–10 m³',
     description:
-      'Review 1–10 m³ domestic LPG storage tank options for residential and smaller commercial sites. Compare installation arrangements, refill access and vapour demand.',
+      'Review 1–10 m³ domestic LPG storage tanks for homes and smaller commercial sites. Compare installation options, refill access and vapour demand.',
   },
   'lpg-vaporiser': {
     title: 'Vertical LPG Vaporiser',
@@ -117,7 +117,7 @@ export const productSearchCopy: Partial<Record<string, SearchCopy>> = {
   'wet-system': {
     title: 'Wet-System Concrete Transit Mixer',
     description:
-      'Review wet-system transit mixers for ready-mixed concrete. Compare rated concrete filling with geometric drum volume, and confirm chassis and chute requirements.',
+      'Review wet-system transit mixers for ready-mixed concrete. Compare rated filling with geometric drum volume, and confirm chassis and chute details.',
   },
   lightweight: {
     title: 'Lightweight Concrete Truck Mixer',
