@@ -9,6 +9,7 @@ import type { Content } from '../lib/types';
 interface PhotoReview {
   /** Shown first on the product page, on cards and in the enquiry form. */
   main?: string;
+  mainCaption?: string;
   /** Hidden because of a visual fault or a repeated view. */
   hidden?: string[];
   /** Marked as an illustration; given to search engines only when a product has no real photo. */
@@ -70,13 +71,9 @@ export const photoReviews: Record<string, PhotoReview> = {
       '3c54447d0fe91d9fe7511b0c2f2ac6bb9cc03484',
       'c47b7e115f6285d7c73e303e81c5e064f9012eff',
     ],
-    // No-smoking signs redrawn; class number removed from the environmental label.
+    // The main photo retains the original safety markings.
     retouched: {
-      '82ac41d2718bcbe8938eff6bb67bb65cc7f4d014': [
-        'single-wall-fuel-storage-tank-main',
-        1536,
-        1024,
-      ],
+      '82ac41d2718bcbe8938eff6bb67bb65cc7f4d014': ['single-wall-fuel-storage-tank-main', 1200, 800],
       '88ce15a7d0d66d6904eeb79d41223c7cf00d4b5b': ['single-wall-tank-side', 1536, 1024],
       ae38e186b03e357e70c935e97f450b71b709dbf0: ['single-wall-tank-hose-reel', 1536, 1024],
       '293e7d4772162b87d5728ff4e700e0c0a916fed8': ['single-wall-tank-dispenser-end', 1536, 1024],
@@ -234,8 +231,10 @@ export const photoReviews: Record<string, PhotoReview> = {
     },
   },
   'standard-concrete-mixer': {
+    mainCaption: 'Unpainted standard mixer drum on workshop rollers',
+    hidden: ['e2b358ca3e059147842b0c3927397f8c45f58e25'],
     retouched: {
-      '1cc57008c723c6c597615a5b03800068176f86be': ['standard-concrete-mixer-main', 1440, 960],
+      '1cc57008c723c6c597615a5b03800068176f86be': ['standard-concrete-mixer-main', 1080, 720],
     },
   },
   'tunnel-mixer': {
@@ -275,6 +274,9 @@ export function applyPhotoReview(machines: Content['machines']): Content['machin
         const [file, width, height] = copy;
         return {
           ...image,
+          ...(review.mainCaption && file === machine.id + '-main'
+            ? { alt: { ...image.alt, en: review.mainCaption }, label: { en: review.mainCaption } }
+            : {}),
           src: `/images/products/retouched/${file}.webp`,
           dimensions: { width, height },
         };
