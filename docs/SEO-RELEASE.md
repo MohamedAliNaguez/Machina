@@ -32,6 +32,8 @@ The sitemap gives each page a `lastmod` date from `src/data/page-dates.json`. A 
 
 Submit `https://technicsan.com/sitemap.xml` to the owner-controlled Search Console property after deployment. Use live URL inspection on representative Home/Contact pages. An accepted sitemap or indexing request does not guarantee indexing or rankings. Historical reports can still list URLs crawled before the hosting move.
 
+To tell Bing, Yandex and the other IndexNow search engines about changed pages, list them with `npm run seo:indexnow -- --since YYYY-MM-DD`, then add `--send`. Submit only pages that really changed, and never the same pages twice for one change. Google does not use IndexNow. The key file in `public/` is public by design.
+
 ## Expanding the release
 
 Legal company name, public address, manufacturing evidence and actual technical author/reviewer remain outstanding. Complete and review these facts before switching to company scope. Do not invent verification flags, addresses, dates or authors.

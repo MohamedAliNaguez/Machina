@@ -29,6 +29,7 @@
     "verify:launch": "node scripts/verify-launch.mjs",
     "seo:dates": "node scripts/page-dates.mjs",
     "seo:check": "node scripts/seo/check.mjs",
+    "seo:indexnow": "node scripts/seo/indexnow.mjs",
     "seo:queries": "node scripts/seo/search-console.mjs",
     "seo:weekly": "node scripts/seo/weekly.mjs",
     "seo:audit": "node scripts/verify-launch.mjs --audit",
