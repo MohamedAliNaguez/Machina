@@ -26,7 +26,7 @@ test('faulty photos are hidden and the chosen main photo comes first', () => {
       ['cover', 'front', 'side', 'front-detail'].map((n) => `${folder}bnb-72-d-${n}.webp`),
     ),
     [
-      '/images/products/retouched/bnb-72-d-front-detail.webp',
+      '/images/products/retouched/bnb-72-d-main.webp',
       '/images/products/retouched/bnb-72-d-side.webp',
     ],
   );
@@ -54,4 +54,15 @@ test('every corrected copy exists at its stated size and belongs to a shown phot
       assert.deepEqual([image.width, image.height], [width, height], file);
       assert.ok(!review.hidden?.includes(name), `${id} hides ${name}`);
     }
+});
+test('every product has an edited main photo, and generated pictures keep their name', () => {
+  const edited = Object.entries(photoReviews).map(([id, review]) => {
+    const files = Object.values(review.retouched ?? {}).map(([file]) => file);
+    return files.find((file) => file === `${id}-main` || file === `${id}-illustration`);
+  });
+  assert.equal(edited.filter(Boolean).length, 29);
+  assert.deepEqual(edited.filter((file) => file?.endsWith('-illustration')).sort(), [
+    'lpg-dispenser-skid-system-illustration',
+    'lpg-scale-skid-system-illustration',
+  ]);
 });
