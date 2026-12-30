@@ -9,7 +9,7 @@ interface PhotoReview {
   main?: string;
   /** Not shown: the drawing has a fault a buyer could be misled by. */
   hidden?: string[];
-  /** Shown with the image icon and left out of the photos given to search engines. */
+  /** Marked as an illustration; given to search engines only when a product has no real photo. */
   illustrative?: string[];
   /** Corrected copies in /images/products/retouched/: file name, width and height. */
   retouched?: Record<string, [file: string, width: number, height: number]>;

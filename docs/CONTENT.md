@@ -19,7 +19,7 @@ TECHNICSAN has six product types, in this order:
 
 For each actual product, supply its approved bilingual name, genuine model reference, one of the six category references, current model photographs, bilingual image descriptions, private source reference, applications, verified specifications and a brochure if approved for public use. Document image rights and whether a photograph shows the exact product or an illustrative configuration.
 
-Replace `images` with the approved files or Sanity image assets. Set `placeholder: false`; set `illustrative: false` only for genuine approved product photography. Product galleries render from the image array. Do not substitute old excavator/loader images or generated product renderings for real photos.
+Replace `images` with the approved files or Sanity image assets. Set `placeholder: false`; set `illustrative: false` only for genuine approved product photography. Product galleries render from the image array. Search engines receive the real photographs, or the illustrations labelled “Illustration” when a product has no real photograph. Do not substitute old excavator/loader images or generated product renderings for real photos.
 
 Only publish technical details supported by the actual model documentation. Relevant fields can include pressure, capacity, dimensions, material, drive and interfaces, depending on the product. Do not assume every mixer or silo is pressurised. The requirement prompts are enquiry questions, not specifications or engineering instructions. Leave specifications empty in labelled previews rather than inventing numbers. Verified product records must include real specifications.
 

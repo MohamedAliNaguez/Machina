@@ -22,6 +22,7 @@ import { isFrenchPath, l, labels, url } from '../lib/i18n';
 import { productName } from '../lib/localized-catalogue';
 import { frenchLink, frenchRoutes } from '../lib/french-routes';
 import type { Locale, Machine } from '../lib/types';
+import { schemaImages } from '../lib/schema-images';
 import { getSourceReview } from '../lib/source-review';
 import { relatedEquipment } from '../lib/related-equipment';
 import { mixerConstructionSpecs } from '../data/mixer-reference-specs';
@@ -221,12 +222,7 @@ const schema = product.sample
         },
         name: product.name[locale],
         description: product.summary[locale],
-        image: product.images
-          .filter(
-            (image) =>
-              !image.placeholder && !image.illustrative && image.rightsStatus === 'approved',
-          )
-          .map((image) => new URL(withBase(image.src), origin).href),
+        image: schemaImages(product.images, (src) => new URL(withBase(src), origin).href),
         model: product.modelVerified ? product.model : undefined,
         sku: product.sku || undefined,
         additionalProperty: displayedSpecs.map((spec) => ({
