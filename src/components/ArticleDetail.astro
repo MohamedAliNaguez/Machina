@@ -1,4 +1,6 @@
 ---
+import { modifiedDate } from '../lib/page-schema';
+import pageDates from '../data/page-dates.json';
 import { withBase } from '../lib/paths';
 import GuideBlocks from './GuideBlocks.astro';
 import GuideTool from './GuideTool.astro';
@@ -40,6 +42,10 @@ const enquiryHref =
   '&family=' +
   encodeURIComponent(article.categoryId);
 const origin = import.meta.env.PUBLIC_SITE_URL || 'http://localhost:4321';
+// The same date as the sitemap: the last change to the title, description or visible text.
+const pageChanged = (pageDates as Record<string, { lastmod: string } | undefined>)[
+  Astro.url.pathname
+]?.lastmod;
 const schema = article.sample
   ? []
   : [
@@ -63,12 +69,7 @@ const schema = article.sample
               }
             : { '@type': 'Person', name: article.author }
           : undefined,
-        dateModified:
-          article.publishedAt && article.reviewedAt
-            ? Date.parse(article.reviewedAt) >= Date.parse(article.publishedAt)
-              ? article.reviewedAt
-              : article.publishedAt
-            : undefined,
+        dateModified: modifiedDate(article.publishedAt, article.reviewedAt, pageChanged),
         contributor: article.reviewer
           ? article.reviewer === settings.name
             ? {

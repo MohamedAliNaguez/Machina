@@ -122,6 +122,8 @@ export function frenchText(english: string, options = { figures: true }): string
 /** French text for data such as structured data, where each value stands alone. */
 export function frenchValues<T>(value: T, options: FrenchOptions): T {
   if (typeof value === 'string') {
+    // A timestamp is not a French number: its decimal point stays.
+    if (/^\d{4}-\d{2}-\d{2}T[\d:.]+(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return value;
     if (/^(?:https?:\/)?\//.test(value)) return options.link(value) as T;
     return (frenchText(value, options) ?? value) as T;
   }

@@ -4,6 +4,7 @@ import { getContent } from '../lib/content';
 import { readingMinutes } from '../lib/guides';
 import { guidePresentation } from '../lib/guide-presentation';
 import { l, url } from '../lib/i18n';
+import { itemList } from '../lib/page-schema';
 import { withBase } from '../lib/paths';
 import type { Locale, Content } from '../lib/types';
 import '../styles/guides.css';
@@ -23,6 +24,15 @@ const title = l(
   'Endüstriyel ekipman seçimi için pratik rehberler',
   'Practical guides for choosing industrial equipment',
 );
+const origin = import.meta.env.PUBLIC_SITE_URL || 'http://localhost:4321';
+const schema = itemList(
+  new URL(Astro.url.pathname, origin).href + '#guide-list',
+  title,
+  (featured ? [featured, ...visible.filter((a) => a !== featured)] : []).map((guide) => ({
+    name: guidePresentation(guide, locale).title,
+    url: new URL(url(locale, 'guides', guide.slug[locale]), origin).href,
+  })),
+);
 ---
 
 <Layout
@@ -34,6 +44,7 @@ const title = l(
     'Use the cement bulker buying checklist, pneumatic unloading and compressor guide, and cement silo sizing calculator to plan equipment enquiries.',
   )}
   section="guides"
+  schema={schema}
 >
   <section class="guide-hub-intro">
     <div class="container">

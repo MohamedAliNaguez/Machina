@@ -6,6 +6,7 @@ import '../styles/catalogue-showroom.css';
 import FamilyComparison from './FamilyComparison.astro';
 import MachineCard from './MachineCard.astro';
 import ProductImagePreload from './ProductImagePreload.astro';
+import { itemList } from '../lib/page-schema';
 import { catalogueCardImageSizes } from '../lib/image-delivery';
 import { getContent } from '../lib/content';
 import { frenchGuideLinks } from '../data/french-copy';
@@ -124,23 +125,14 @@ if (applicationGroups.length && otherLpgProducts.length) {
 const listedProducts = applicationGroups.length
   ? applicationGroups.flatMap((group) => group.machines)
   : orderedProducts;
-const schema = listedProducts.length
-  ? [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'ItemList',
-        '@id': categoryUrl + '#equipment-list',
-        name: heading,
-        numberOfItems: listedProducts.length,
-        itemListElement: listedProducts.map((product, index) => ({
-          '@type': 'ListItem',
-          position: index + 1,
-          name: productName(product, locale),
-          url: new URL(url(locale, 'machines', product.slug[record]), origin).href,
-        })),
-      },
-    ]
-  : [];
+const schema = itemList(
+  categoryUrl + '#equipment-list',
+  heading,
+  listedProducts.map((product) => ({
+    name: productName(product, locale),
+    url: new URL(url(locale, 'machines', product.slug[record]), origin).href,
+  })),
+);
 const publishedGuides = articles.filter((guide) => guide.published.includes(record));
 // The bulker family page is being measured. List the V-type or W-type guide after 25 January 2027.
 const guides = publishedGuides.filter(
