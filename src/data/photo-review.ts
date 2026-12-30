@@ -3,13 +3,13 @@ import type { Content } from '../lib/types';
 /**
  * Photo corrections the site applies to the published catalogue.
  * Files are matched by name, so replacing a photo in Sanity ends its correction.
- * Copies named after a product are its main photo with a light crop, colour and sharpness edit,
- * approved by the owner on 30 December 2026. A generated picture keeps `-illustration` in its name.
+ * Main images include workshop and yard background edits. The two LPG skid illustrations
+ * are based on workshop references and keep `-illustration` in their names.
  */
 interface PhotoReview {
   /** Shown first on the product page, on cards and in the enquiry form. */
   main?: string;
-  /** Not shown: the drawing has a fault a buyer could be misled by. */
+  /** Hidden because of a visual fault or a repeated view. */
   hidden?: string[];
   /** Marked as an illustration; given to search engines only when a product has no real photo. */
   illustrative?: string[];
@@ -202,6 +202,8 @@ export const photoReviews: Record<string, PhotoReview> = {
     },
   },
   'lpg-domestic-tank': {
+    // Near-identical repeats of the pair of tanks and the lifting lug.
+    hidden: ['lpg-domestic-tank-3', 'lpg-domestic-tank-4'],
     retouched: {
       'lpg-domestic-tank-6': ['lpg-domestic-tank-main', 1200, 800],
     },
