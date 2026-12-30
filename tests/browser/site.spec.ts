@@ -235,10 +235,7 @@ test('preview metadata, source photographs, attribution and desktop screenshot',
   await page.goto('/en/products/lpg-bobtail/');
   const photos = page.locator('[data-product-photo]');
   await expect(photos).toHaveCount(3);
-  await expect(photos.first()).toHaveAttribute(
-    'data-product-photo',
-    /\/lpg-bobtail-technicsan\.webp$/,
-  );
+  await expect(photos.first()).toHaveAttribute('data-product-photo', /\/lpg-bobtail-main\.webp$/);
   await expect(page.locator('[data-product-caption]')).toHaveText(await photos.first().innerText());
   await expect(page.locator('script[type="application/ld+json"]')).not.toContainText(
     '"@type":"Product"',

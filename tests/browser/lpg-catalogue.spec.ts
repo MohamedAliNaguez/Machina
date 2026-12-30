@@ -74,7 +74,7 @@ test('filling skid pages explain the choice and carry the selected skid into the
   await expect(filling.getByText('Illustration', { exact: true })).toHaveCount(0);
   await expect(filling.locator('[data-id="lpg-scale-skid-system"] img')).toHaveAttribute(
     'srcset',
-    /lpg-cylinder-filling-skid-illustration-640\.webp 640w/,
+    /lpg-scale-skid-system-illustration-640\.webp 640w/,
   );
   await filling
     .getByRole('heading', { name: 'LPG dispenser skid system' })
