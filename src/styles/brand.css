@@ -152,6 +152,18 @@
     width: 210px;
   }
 }
+/* Three languages, the logo and the menu button share one line on the smallest phones. */
+@media (max-width: 389px) {
+  .steel-page .wordmark {
+    width: clamp(148px, 45vw, 170px);
+  }
+  .steel-page .languages {
+    gap: 2px;
+  }
+  .steel-page .language-divider {
+    display: none;
+  }
+}
 @media (forced-colors: active) {
   .steel-page .header-quote,
   .button-accent {

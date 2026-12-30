@@ -2,7 +2,7 @@
 
 Open [Website status in Sanity](https://technicsan-content.sanity.studio/website-status) and sign in with your existing content-editor account.
 
-- **Switch to maintenance** replaces public pages with a branded English or French maintenance page. It keeps the confirmed phone, email and WhatsApp destinations available.
+- **Switch to maintenance** replaces public pages with a branded English, French or Spanish maintenance page. It keeps the confirmed phone, email and WhatsApp destinations available.
 - **Bring website online** restores the current deployed website.
 - Changes normally reach visitors within about 30 seconds. “Saved status” confirms the saved selection; “Check public website” opens the actual visitor experience.
 - No website build, GitHub workflow, DNS change or new paid service is required for either action. The website is left **online** when this control is introduced.

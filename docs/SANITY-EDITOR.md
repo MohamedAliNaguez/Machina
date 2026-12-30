@@ -14,7 +14,7 @@ The approved logo, slogan, visual design, history animation and product-3D regis
 ## Write, review and publish
 
 1. Open a product or create a guide. Changes save as a draft automatically.
-2. Complete the languages selected for publication and keep stable URL fields. Turkish content is retained for the URL archive. The current catalogue and guides publish in English. French text is kept in the website project.
+2. Complete the languages selected for publication and keep stable URL fields. Turkish content is retained for the URL archive. The current catalogue and guides publish in English. French and Spanish text is kept in the website project.
 3. Upload genuine product images, describe each in the languages you publish, and record rights/illustrative status honestly. Generic placeholder images remain labelled.
 4. Use **Bilingual preview** to inspect the saved draft inside your signed-in Studio. This is a content preview, not a full website layout preview.
 5. Resolve validation errors, then select **Publish** to make the approved content available to the website build.
@@ -24,7 +24,7 @@ The latest three published guides appear on the homepage automatically. Each gui
 
 ## Publishing content and deploying the website
 
-Publishing in Sanity updates the website the next time Claude runs `npm run site:publish`, once any missing French is written. See [Automatic translating and publishing](PUBLISHING.md).
+Publishing in Sanity updates the website the next time Claude runs `npm run site:publish`, once any missing French and Spanish is written. See [Automatic translating and publishing](PUBLISHING.md).
 
 To see the site locally, run `npm run dev` and open **http://127.0.0.1:4321/en/**; Sanity is the default content source. `CONTENT_SOURCE=repository` remains an offline recovery mode using the retained local catalogue.
 
@@ -46,7 +46,7 @@ Published content is fetched at build time. Production is static and requires a 
 
 ## Search approval
 
-Use the **Search readiness** tab on a product, category, article or company settings document. It lists what is missing before the page can open to search. The owner approved every page on 27 December 2026, so a complete page opens in English and French at the next update.
+Use the **Search readiness** tab on a product, category, article or company settings document. It lists what is missing before the page can open to search. The owner approved every page on 27 December 2026, so a complete page opens in English, French and Spanish at the next update.
 
 ## Website online / maintenance control
 

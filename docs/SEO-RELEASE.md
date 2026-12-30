@@ -2,11 +2,11 @@
 
 ## Search scope and language rollout
 
-English remains the default at `/en/`, with a permanent redirect from `/`. French is at `/fr/`. The Turkish site is retired.
+English remains the default at `/en/`, with a permanent redirect from `/`. French is at `/fr/` and Spanish at `/es/`. The Turkish site is retired.
 
-On 27 December 2026 the owner approved every page for search in English and French. The sitemap lists 88 pages: 44 in each language, covering Home, About, Contact, Privacy, the product list, the guides page, six families, 29 products and three guides. Every page has reciprocal language tags, with the English address as the default. Filtered product lists and the empty Brands page stay out of search.
+On 27 December 2026 the owner approved every page for search in English and French. On 30 December the owner approved the whole site in Spanish. The sitemap lists 135 pages: 45 in each language, covering Home, About, Contact, Privacy, the product list, the guides page, six families, 29 products and four guides. Every page has reciprocal language tags, with the English address as the default. Filtered product lists and the empty Brands page stay out of search.
 
-A page opens once its content is complete and its French exists. `src/data/owner-approval.ts` records the approval; add an English address to `closedPages` there to close that page in both languages. The approval switches in Sanity are no longer used. See [Automatic translating and publishing](PUBLISHING.md) for the French files and the release command.
+A page opens once its content is complete and its French and Spanish exist. `src/data/owner-approval.ts` records the approval; add an English address to `closedPages` there to close that page in every language. The approval switches in Sanity are no longer used. See [Automatic translating and publishing](PUBLISHING.md) for the translation files and the release command.
 
 The Cloudflare build maps known legacy Turkish URLs to current English equivalents by route purpose or stable content ID. Equivalent URLs respond with HTTP 301 and keep the query string. Known routes without a destination return 410, and unknown paths return 404. The build derives the inventory from current Sanity content, the repository catalogue and the existing legacy aliases. Preserve archived Turkish slugs and publication history for subsequent builds. The first live cutover should also compare the mapping against any additional URLs in Search Console.
 
@@ -42,5 +42,5 @@ Legal company name, public address, manufacturing evidence and actual technical 
 
 - Use the [SEO roadmap](SEO-ROADMAP.md) to prioritise listings, guides and export languages by buyer demand, evidence and enquiry fit.
 - Add real photographs and confirmed specifications to pages that still rely on illustrations or have no specification list.
-- Roll out Spanish (`es`), Ukrainian (`uk`), and Russian (`ru`) after the English/French launch as reviewed content becomes ready. Check Cyrillic fonts and the complete enquiry flow for Ukrainian and Russian. Use search and enquiry demand to select further European languages.
+- Ukrainian (`uk`) and Russian (`ru`) need the owner's approval before work starts. Check Cyrillic fonts and the complete enquiry flow for Ukrainian and Russian. Use search and enquiry demand to select further European languages.
 - The weekly review runs Mondays at about 09:00 Tunis time as a scheduled task in the Claude app. Check live crawl directives, release scope, indexing, clicks, impressions, queries and landing pages. Include aggregate organic enquiries once approved measurement is available. Report meaningful changes and flag inaccessible data as unverified.

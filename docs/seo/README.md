@@ -47,5 +47,5 @@ The weekly report counts, for each type Google detected, the pages with errors a
 ## Page content rules
 
 - Comparison tables on family pages come from `src/lib/family-comparison.ts` and repeat only figures published on the product pages. A missing figure reads "Confirmed in the quotation".
-- After an English family page changes, review the French page and run `npm run french:check -- --reviewed`.
+- After an English family page changes, review the French page and run `npm run translations:check -- --reviewed`.
 - Do not add `llms.txt`. No evidence was found that search services use it.

@@ -4,7 +4,7 @@
 
 ## Status · 26 December 2026
 
-- Since 27 December 2026 the sitemap lists 88 pages: the whole site in English and French, with the owner’s standing approval.
+- Since 27 December 2026 the whole site is in English and French, with the owner’s standing approval. Spanish followed on 30 December, which makes 135 pages.
 - The release records show the eight earlier pages indexed by 18 December and the unloading guide indexed after its 23 December release. Confirm them again in Search Console at the next weekly review.
 - All 29 product pages are open to search. Real photographs and confirmed specifications are the main content still missing on some of them.
 - Fuel Tankers & Storage Tanks was approved on 16 December. Cement silo sizing is open to search and still has no named author or technical reviewer.

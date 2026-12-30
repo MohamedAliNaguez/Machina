@@ -2,9 +2,9 @@
 
 ## Current Cloudflare deployment
 
-The live site is the Cloudflare Pages project `technicsan`, served at https://technicsan.com with managed HTTPS. The domain is registered at Namecheap, and Cloudflare manages its DNS. [Company email](#company-email) runs on Zoho Mail. Formspree handles sales enquiries. Complete pages are open to search in English and French. See [SEO release](SEO-RELEASE.md) for the search rules and the [migration record](CLOUDFLARE-MIGRATION.md) for the hosting history.
+The live site is the Cloudflare Pages project `technicsan`, served at https://technicsan.com with managed HTTPS. The domain is registered at Namecheap, and Cloudflare manages its DNS. [Company email](#company-email) runs on Zoho Mail. Formspree handles sales enquiries. Complete pages are open to search in English, French and Spanish. See [SEO release](SEO-RELEASE.md) for the search rules and the [migration record](CLOUDFLARE-MIGRATION.md) for the hosting history.
 
-`npm run site:publish` translates nothing by itself, but it publishes Sanity and code changes and stops if French text is missing. See [Automatic translating and publishing](PUBLISHING.md). Pushing to GitHub on its own runs the **Verify website** checks only.
+`npm run site:publish` translates nothing by itself, but it publishes Sanity and code changes and stops if French or Spanish text is missing. See [Automatic translating and publishing](PUBLISHING.md). Pushing to GitHub on its own runs the **Verify website** checks only.
 
 ### Deploy by hand
 

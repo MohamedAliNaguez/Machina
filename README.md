@@ -4,7 +4,7 @@ An English Astro product catalogue for TECHNICSAN with six equipment families: *
 
 ## Cloudflare Pages hosting
 
-The live website is hosted on [Cloudflare Pages](https://technicsan.com/en/). The domain stays registered at Namecheap; Cloudflare manages DNS and valid HTTPS for the apex and www. Company email runs on Zoho Mail, and enquiries go through Formspree. The whole site is published in English and French and open to search. See [Automatic translating and publishing](docs/PUBLISHING.md).
+The live website is hosted on [Cloudflare Pages](https://technicsan.com/en/). The domain stays registered at Namecheap; Cloudflare manages DNS and valid HTTPS for the apex and www. Company email runs on Zoho Mail, and enquiries go through Formspree. The whole site is published in English, French and Spanish and open to search. See [Automatic translating and publishing](docs/PUBLISHING.md).
 
 Use `npm run cloudflare:build` to validate and build published Sanity content, and `npm run cloudflare:deploy` to publish using the owner account. The manual-only GitHub workflow runs the same deployment. See [migration status](docs/CLOUDFLARE-MIGRATION.md) for the hosting history. Pushes and Sanity edits do not automatically publish.
 
@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:4321/en/** (the default) or the French site at **http://127.0.0.1:4321/fr/**. The development API automatically creates `.local/enquiries.sqlite` using Node's built-in SQLite. It stores example submissions locally and never sends real emails. Use invented contact details while testing.
+Open **http://127.0.0.1:4321/en/** (the default) or the French and Spanish sites at **http://127.0.0.1:4321/fr/** and **http://127.0.0.1:4321/es/**. The development API automatically creates `.local/enquiries.sqlite` using Node's built-in SQLite. It stores example submissions locally and never sends real emails. Use invented contact details while testing.
 
 ```sh
 npm run check
@@ -52,7 +52,7 @@ See [design rules](DESIGN.md), [content/launch requirements](docs/CONTENT.md), [
 
 `npm run build` creates a review build that is entirely **noindex**, has an empty sitemap and uses sample labels. `npm run cloudflare:build` creates the production build, which opens complete pages to search. `npm run site:publish` builds, tests and releases it. No sales contact destinations are invented.
 
-Production requires genuine company copy, approved machine images/specifications, reviewed translations and privacy copy, actual contact details, and provider configuration. `PUBLIC_LAUNCH_READY=true` requires valid production HTTPS and approved company details. Individual pages also need complete content and French text. See the launch preflight in the operations guide. All accounts should belong to the company. The old GitHub Pages address redirects to technicsan.com. No paid provider plan has been enabled.
+Production requires genuine company copy, approved machine images/specifications, reviewed translations and privacy copy, actual contact details, and provider configuration. `PUBLIC_LAUNCH_READY=true` requires valid production HTTPS and approved company details. Individual pages also need complete content and French and Spanish text. See the launch preflight in the operations guide. All accounts should belong to the company. The old GitHub Pages address redirects to technicsan.com. No paid provider plan has been enabled.
 
 The approved steel interior screen family is implemented across the public templates. See [visual and functional review](design-qa.md) for comparison evidence, tested journeys and remaining launch inputs.
 
