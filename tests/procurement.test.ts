@@ -36,6 +36,8 @@ test('RFQ briefs preserve unknowns, bound input lengths and localise the actual 
   assert.ok(buildRfq({ material: 'x'.repeat(10000) }, 'en').length < 4000);
   assert.ok(buildRfq({ destination: 'Maroc' }, 'fr').includes('Maroc'));
   assert.doesNotMatch(buildRfq({}, 'fr'), /To confirm|Tractor/);
+  assert.match(buildRfq({ destination: 'México' }, 'es'), /País \/ lugar de entrega: México/);
+  assert.match(buildRfq({}, 'es'), /Por confirmar/);
 });
 import { validateContent } from '../src/lib/content';
 import { repositoryContent } from '../src/data/repository';

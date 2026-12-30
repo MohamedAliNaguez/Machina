@@ -1,7 +1,7 @@
 ---
 import '../styles/product-card.css';
 import type { EnquiryLocale, Machine } from '../lib/types';
-import { labels, l, url } from '../lib/i18n';
+import { labels, l, translatedLocale, url } from '../lib/i18n';
 import ProductVisual from './ProductVisual.astro';
 import { catalogueCardImageSizes } from '../lib/image-delivery';
 import { getContent } from '../lib/content';
@@ -10,6 +10,7 @@ import { cataloguePhotoDescription, catalogueSummary } from '../lib/catalogue-co
 import { getProductBuying } from '../data/product-buying';
 import { hasReviewedSupplierProduct } from '../lib/seo-policy';
 import { frenchFamilies, frenchProducts } from '../data/french-catalogue';
+import { spanishText } from '../lib/spanish-text';
 import { familyName, productName, recordLocale } from '../lib/localized-catalogue';
 interface Props {
   machine: Machine;
@@ -49,6 +50,11 @@ const modelBadge =
   !reviewedSupplierProduct && getProductModel(machine.id)
     ? l(locale, '3D model', '3D model', 'Modèle 3D')
     : undefined;
+// Spanish pages render the English card, but visitors search it in Spanish.
+const spanishTerms =
+  translatedLocale(Astro.url.pathname) === 'es'
+    ? [name, family, summary].map((text) => spanishText(text) ?? '').join(' ')
+    : '';
 const pendingLabel = cover?.placeholder
   ? l(locale, 'Fotoğraf bekleniyor', 'Photo pending', 'Photo à venir')
   : undefined;
@@ -72,7 +78,7 @@ const portraitSiloCover =
   ]}
   data-machine-card
   data-id={machine.id}
-  data-search={`${machine.model} ${machine.name[record]} ${category.name[record]} ${machine.summary[record]} ${summary}${french ? ` ${name} ${family} ${frenchFamilies[category.id]?.heading}` : ''}`}
+  data-search={`${machine.model} ${machine.name[record]} ${category.name[record]} ${machine.summary[record]} ${summary}${french ? ` ${name} ${family} ${frenchFamilies[category.id]?.heading}` : ''}${spanishTerms && ` ${spanishTerms}`}`}
   data-category={machine.categoryId}
 >
   {cover && (

@@ -1,0 +1,15 @@
+{
+  "LPG bulk storage tank sizes": "Tamaños de tanques de GLP a granel",
+  "Litres": "Litros",
+  "US gallons": "Galones (EE. UU.)",
+  "2,642 US gal": "2642 gal (EE. UU.)",
+  "5,283 US gal": "5283 gal (EE. UU.)",
+  "5,548 US gal": "5548 gal (EE. UU.)",
+  "11,888 US gal": "11 888 gal (EE. UU.)",
+  "15,850 US gal": "15 850 gal (EE. UU.)",
+  "30,380 US gal": "30 380 gal (EE. UU.)",
+  "How much LPG does a bulk tank hold?": "¿Cuánto GLP cabe en un tanque a granel?",
+  "A tank is never filled to its full volume, because liquid LPG expands as it warms.": "Un tanque nunca se llena hasta su volumen total, porque el GLP líquido se expande al calentarse.",
+  "Usable load in tonnes = tank volume in m³ × permitted fill level × liquid density in t/m³.": "Carga útil en toneladas = volumen del tanque en m³ × nivel de llenado permitido × densidad del líquido en t/m³.",
+  "Liquid propane is about 0.504 t/m³ at 15.6 °C, and mixtures with more butane are denser. The code and authority for your site set the permitted fill level. Send your daily consumption and delivery interval with the enquiry so the volume can be sized for your site.": "El propano líquido tiene una densidad de unas 0,504 t/m³ a 15,6 °C, y las mezclas con más butano son más densas. La norma y la autoridad de su emplazamiento fijan el nivel de llenado permitido. Indique en la consulta su consumo diario y el intervalo entre entregas para que podamos dimensionar el volumen."
+}

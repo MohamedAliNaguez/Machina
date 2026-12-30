@@ -1,4 +1,4 @@
-import { frenchText, frenchValues, type FrenchOptions } from './french-text';
+import type { Language, TranslationOptions } from './translated-text';
 
 const entities: Record<string, string> = {
   amp: '&',
@@ -28,10 +28,14 @@ const parts =
   /<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1>|<\/?[a-zA-Z](?:"[^"]*"|'[^']*'|[^'">])*>|[^<]+|</g;
 
 /**
- * French version of a page body rendered by the English components. Text without a translation stays
- * in English, and scripts/check-french.mjs then stops the release and lists it.
+ * Translated version of a page body rendered by the English components. Text without a translation
+ * stays in English, and scripts/check-translations.ts then stops the release and lists it.
  */
-export function frenchHtml(html: string, options: FrenchOptions): string {
+export function translateHtml(
+  html: string,
+  options: TranslationOptions,
+  language: Language,
+): string {
   const { link } = options;
   // Text inside an element marked lang="en", such as the slogan, is English on purpose.
   let untouched: { tag: string; depth: number } | undefined;
@@ -40,9 +44,9 @@ export function frenchHtml(html: string, options: FrenchOptions): string {
     if (!part.startsWith('<')) {
       const text = decodeHtml(part);
       if (untouched || !text.trim()) return part;
-      const french = frenchText(text, options);
-      if (french === undefined) return part;
-      return `${text.match(/^\s*/)![0]}${encodeText(french)}${text.match(/\s*$/)![0]}`;
+      const translated = language.text(text, options);
+      if (translated === undefined) return part;
+      return `${text.match(/^\s*/)![0]}${encodeText(translated)}${text.match(/\s*$/)![0]}`;
     }
     const [, closing, name] = part.match(/^<(\/?)([a-zA-Z][\w-]*)/)!;
     const tag = name.toLowerCase();
@@ -61,22 +65,22 @@ export function frenchHtml(html: string, options: FrenchOptions): string {
       /(\s)([\w:-]+)="([^"]*)"/g,
       (attribute, space, key: string, value: string) => {
         const write = (next: string) => `${space}${key}="${encodeAttribute(next)}"`;
-        if (key === 'data-locale') return write('fr');
+        if (key === 'data-locale') return write(language.code);
         if (
           /^(?:href|src)$/.test(key) &&
           /^(?:https:\/\/(?:technicsan\.com|cdn\.sanity\.io))?\//.test(value)
         ) {
           const href = decodeHtml(value);
-          const french = link(href);
-          translatedLink ||= french !== href;
-          return write(french);
+          const translated = link(href);
+          translatedLink ||= translated !== href;
+          return write(translated);
         }
         if (textAttributes.test(key)) {
-          const french = frenchText(decodeHtml(value), options);
-          return french === undefined ? attribute : write(french);
+          const translated = language.text(decodeHtml(value), options);
+          return translated === undefined ? attribute : write(translated);
         }
         if (jsonAttributes.test(key))
-          return write(JSON.stringify(frenchValues(JSON.parse(decodeHtml(value)), options)));
+          return write(JSON.stringify(language.values(JSON.parse(decodeHtml(value)), options)));
         return attribute;
       },
     );

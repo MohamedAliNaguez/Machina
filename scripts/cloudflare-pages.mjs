@@ -39,7 +39,7 @@ const approvedPaths = release
 if (!process.argv.includes('--skip-build')) {
   run(['scripts/astro.mjs', 'check']);
   run(['scripts/astro.mjs', 'build']);
-  run(['node_modules/tsx/dist/cli.mjs', 'scripts/check-french.ts']);
+  run(['node_modules/tsx/dist/cli.mjs', 'scripts/check-translations.ts']);
   run(['scripts/postbuild.mjs']);
 }
 run(['scripts/verify-build.mjs', '--approved-paths', JSON.stringify(approvedPaths)]);

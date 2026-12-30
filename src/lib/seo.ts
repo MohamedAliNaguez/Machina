@@ -3,8 +3,9 @@ import { ownerApproval } from '../data/owner-approval';
 import { frenchFamilies } from '../data/french-catalogue';
 import { frenchGuides } from '../data/french-guides';
 import { frenchPageSearch, frenchProductPages } from '../data/french-products';
-import { frenchRoutes, languageAlternate } from './french-routes';
-import { paths, url } from './i18n';
+import { spanishPages, spanishPageSearch } from '../data/spanish-pages';
+import { paths, translatedLocale, url } from './i18n';
+import { englishAddress, translatedRoutes } from './page-routes';
 import {
   companySearchIssues,
   brandSearchIssues,
@@ -12,6 +13,7 @@ import {
   productSearchIssues,
   articleSearchIssues,
 } from './seo-policy';
+import { translatedLocales, translatedNames, type TranslatedLocale } from './site-locales';
 export * from './seo-policy';
 export type SeoPage = {
   locale: EnquiryLocale;
@@ -23,29 +25,44 @@ export type SeoPage = {
   family?: string;
 };
 
-/** French search text. Home and Contact text approved in Sanity comes first. */
-function frenchSearch(content: Content, { kind, id = '' }: SeoPage): SeoFields | undefined {
+const searchCopy = {
+  fr: {
+    product: frenchProductPages,
+    category: frenchFamilies,
+    article: frenchGuides,
+    other: frenchPageSearch,
+  },
+  es: {
+    product: spanishPages.machines,
+    category: spanishPages.categories,
+    article: spanishPages.guides,
+    other: spanishPageSearch,
+  },
+};
+/** Search text of a translated page. Home and Contact text approved in Sanity comes first. */
+function translatedSearch(
+  content: Content,
+  { kind, id = '' }: SeoPage,
+  locale: TranslatedLocale,
+): SeoFields | undefined {
   const edited =
     kind === 'home' || kind === 'contact' ? content.settings.pageSeo?.[kind] : undefined;
   if (
-    edited?.seoApproval?.fr === 'approved' &&
-    edited.seoTitle?.fr?.trim() &&
-    edited.seoDescription?.fr?.trim()
+    edited?.seoApproval?.[locale] === 'approved' &&
+    edited.seoTitle?.[locale]?.trim() &&
+    edited.seoDescription?.[locale]?.trim()
   )
     return edited;
-  const copy =
-    kind === 'product'
-      ? frenchProductPages[id]
-      : kind === 'category'
-        ? frenchFamilies[id]
-        : kind === 'article'
-          ? frenchGuides[id]
-          : frenchPageSearch[kind];
+  const pages = searchCopy[locale];
+  const copy: { title: string; description: string } | undefined =
+    kind === 'product' || kind === 'category' || kind === 'article'
+      ? pages[kind][id]
+      : pages.other[kind];
   return (
     copy && {
-      seoTitle: { fr: copy.title },
-      seoDescription: { fr: copy.description },
-      seoApproval: { fr: 'approved' },
+      seoTitle: { [locale]: copy.title },
+      seoDescription: { [locale]: copy.description },
+      seoApproval: { [locale]: 'approved' },
     }
   );
 }
@@ -56,20 +73,29 @@ function frenchSearch(content: Content, { kind, id = '' }: SeoPage): SeoFields |
  */
 export function resolveSeoPage(content: Content, pathname: string): SeoPage {
   const parts = pathname.split('/').filter(Boolean);
-  const start = parts.findIndex((p) => p === 'en' || p === 'tr' || p === 'fr');
+  const start = parts.findIndex((p) => ['en', 'tr', ...translatedLocales].includes(p));
   const [section, slug] = parts.slice(start + 1);
-  if (parts[start] === 'fr') {
-    const english = languageAlternate(content, pathname);
+  const translated = translatedLocale(pathname);
+  if (translated) {
+    const language = translatedNames[translated];
+    const english = englishAddress(content, pathname);
     if (!english)
-      return { locale: 'fr', kind: 'excluded', issues: ['This route has no French publication'] };
-    // A French page is only as ready for search as the English page it translates.
+      return {
+        locale: translated,
+        kind: 'excluded',
+        issues: [`This route has no ${language} publication`],
+      };
+    // A translated page is only as ready for search as the English page it comes from.
     const page = resolveSeoPage(content, english);
-    const seo = frenchSearch(content, page);
+    const seo = translatedSearch(content, page, translated);
     return {
       ...page,
-      locale: 'fr',
+      locale: translated,
       seo,
-      issues: [...page.issues, ...(seo ? [] : ['Add the French search title and description'])],
+      issues: [
+        ...page.issues,
+        ...(seo ? [] : [`Add the ${language} search title and description`]),
+      ],
     };
   }
   if (parts[start] === 'tr')
@@ -141,9 +167,9 @@ export function searchReleasePages(content: Content) {
       .filter((a) => a.published.includes('en'))
       .map((a) => url('en', 'guides', a.slug.en)),
   ];
-  const french = frenchRoutes(content);
-  return [...english, ...english.flatMap((path) => french.get(path) ?? [])].map((path) => ({
-    path,
-    ...resolveSeoPage(content, path),
-  }));
+  const translated = translatedLocales.flatMap((locale) => {
+    const routes = translatedRoutes(content, locale);
+    return english.flatMap((path) => routes.get(path) ?? []);
+  });
+  return [...english, ...translated].map((path) => ({ path, ...resolveSeoPage(content, path) }));
 }

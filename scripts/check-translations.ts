@@ -1,10 +1,11 @@
 /**
- * Compares the finished French pages with the English ones and fails when a page, or any text on it,
- * has no French yet. Use --list to print the missing text as JSON, ready to translate.
+ * Compares the finished French and Spanish pages with the English ones and fails when a page, or any
+ * text on it, has no translation yet. Use --list to print the missing text of each language as JSON.
  */
 import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { frenchText } from '../src/lib/french-text';
-import { decodeHtml, visibleText } from '../src/lib/french-html';
+import { languages } from '../src/lib/languages';
+import { localeNames, translatedLocales, translatedNames } from '../src/lib/site-locales';
+import { decodeHtml, visibleText } from '../src/lib/translated-html';
 import { contentFingerprint } from './page-dates.mjs';
 
 const list = process.argv.includes('--list');
@@ -39,17 +40,31 @@ const text = (html: string) => {
   return [...visibleText(body), ...head, ...data];
 };
 const english = (await pages('en')).filter(({ html }) => !/http-equiv="refresh"/.test(html));
-const french = await pages('fr');
-const problems = english
+const problems: string[] = [];
+const missing: Record<string, Record<string, string>> = {};
+const written = new Set(english.flatMap(({ html }) => text(html)));
+let checked = 0;
+for (const locale of translatedLocales) {
+  const name = translatedNames[locale];
   // Brands has nothing to show yet and stays out of search.
-  .filter(
-    ({ file, html }) => file !== 'dist/en/brands/index.html' && !/<a [^>]*lang="fr"/.test(html),
-  )
-  .map(({ file }) => `No French page for ${file}`);
-for (const { file, html } of french.filter(({ file }) => file.startsWith('dist/fr/guides/')))
-  for (const [, source] of html.matchAll(/<figure>[\s\S]*?<img[^>]*?\ssrc="([^"]+)"/g))
-    if (!source.includes('/images/guides/fr/'))
-      problems.push(`${file}: draw the French version of the figure ${source}`);
+  for (const { file, html } of english)
+    if (
+      file !== 'dist/en/brands/index.html' &&
+      !html.includes(`aria-label="${locale.toUpperCase()} – ${localeNames[locale]}"`)
+    )
+      problems.push(`No ${name} page for ${file}`);
+  const untranslated = (missing[locale] = {} as Record<string, string>);
+  for (const { file, html } of await pages(locale)) {
+    checked++;
+    if (/^dist\/\w+\/(?:guides|guias)\//.test(file))
+      for (const [, source] of html.matchAll(/<figure>[\s\S]*?<img[^>]*?\ssrc="([^"]+)"/g))
+        if (!source.includes(`/images/guides/${locale}/`))
+          problems.push(`${file}: draw the ${name} version of the figure ${source}`);
+    for (const value of text(html))
+      if (written.has(value) && languages[locale].text(value) === undefined)
+        untranslated[value] ??= file;
+  }
+}
 // French family pages have their own text, so a change to the English page has to be reviewed by hand.
 const reviewFile = 'src/data/french/reviewed-families.json';
 if (process.env.PUBLIC_LAUNCH_READY === 'true' || process.argv.includes('--reviewed')) {
@@ -71,19 +86,14 @@ if (process.env.PUBLIC_LAUNCH_READY === 'true' || process.argv.includes('--revie
         );
   }
 }
-const written = new Set(english.flatMap(({ html }) => text(html)));
-const missing = new Map<string, string>();
-for (const { file, html } of french)
-  for (const value of text(html))
-    if (written.has(value) && frenchText(value) === undefined && !missing.has(value))
-      missing.set(value, file);
 
-if (list) console.log(JSON.stringify(Object.fromEntries(missing), null, 2));
+if (list) console.log(JSON.stringify(missing, null, 2));
 else {
-  problems.push(...[...missing].map(([value, file]) => `${file}: ${value}`));
+  for (const texts of Object.values(missing))
+    problems.push(...Object.entries(texts).map(([value, file]) => `${file}: ${value}`));
   if (problems.length) {
-    console.error(`French is incomplete (${problems.length}):\n${problems.join('\n')}`);
+    console.error(`Translations are incomplete (${problems.length}):\n${problems.join('\n')}`);
     process.exit(1);
   }
-  console.log(`French check: ${french.length} pages, every text translated.`);
+  console.log(`Translation check: ${checked} French and Spanish pages, every text translated.`);
 }

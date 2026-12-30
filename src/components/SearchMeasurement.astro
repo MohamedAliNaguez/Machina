@@ -35,6 +35,7 @@ const { machines, articles } = await getContent();
       'İstatistik tercihleri',
       'Analytics preferences',
       'Préférences de mesure d’audience',
+      'Preferencias de estadísticas',
     )}
   >
     <div data-consent-notice hidden>
@@ -44,14 +45,15 @@ const { machines, articles } = await getContent();
           'Ziyaret ve iletişim etkileşimlerini ölçmek için isteğe bağlı Google Analytics kullanımına izin verir misiniz? Form içeriğiniz istatistiklere gönderilmez.',
           'Allow optional Google Analytics to measure visits and contact interactions? Your form contents are never sent to analytics.',
           'Autorisez-vous Google Analytics à mesurer les visites et les interactions de contact ? Le contenu du formulaire n’est jamais transmis à cet outil.',
+          '¿Permite que Google Analytics mida las visitas y los contactos? El contenido de su formulario nunca se envía a esta herramienta.',
         )}
       </p>
       <div>
         <button type="button" data-consent-accept>
-          {l(locale, 'İzin ver', 'Allow analytics', 'Autoriser la mesure')}
+          {l(locale, 'İzin ver', 'Allow analytics', 'Autoriser la mesure', 'Permitir')}
         </button>
         <button type="button" data-consent-decline>
-          {l(locale, 'Reddet', 'Decline', 'Refuser')}
+          {l(locale, 'Reddet', 'Decline', 'Refuser', 'Rechazar')}
         </button>
       </div>
     </div>
@@ -61,6 +63,7 @@ const { machines, articles } = await getContent();
         'İstatistik tercihleri',
         'Analytics preferences',
         'Préférences de mesure d’audience',
+        'Preferencias de estadísticas',
       )}
     </button>
   </aside>

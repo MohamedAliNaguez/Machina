@@ -120,7 +120,7 @@ export function checkProductClaims(product, text) {
   return { problems, any: offers.length + reviews.length + ratings.length > 0 };
 }
 
-/** Problems that can stop a page from being crawled, indexed or understood, in both languages. */
+/** Problems that can stop a page from being crawled, indexed or understood, in every language. */
 export function checkPages(pages, listed) {
   const errors = [];
   const warnings = [];
@@ -155,7 +155,7 @@ export function checkPages(pages, listed) {
     if (page.imagesWithoutAlt) error(`${page.imagesWithoutAlt} images have no alt attribute`);
     const language = path(address).slice(1, 3);
     if (page.language !== language) error(`language is ${page.language}`);
-    for (const name of ['en', 'fr', 'x-default'])
+    for (const name of ['en', 'fr', 'es', 'x-default'])
       if (!page.alternates[name]) error(`no ${name} language link`);
     if (page.alternates[language] !== address) error('does not list itself as a language version');
     if (page.alternates['x-default'] !== page.alternates.en)

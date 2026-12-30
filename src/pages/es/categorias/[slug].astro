@@ -1,0 +1,17 @@
+---
+import CategoryLanding from '../../../components/CategoryLanding.astro';
+import { getContent } from '../../../lib/content';
+import { translatedPages } from '../../../lib/page-routes';
+
+export async function getStaticPaths() {
+  const { categories } = await getContent();
+  return translatedPages(
+    'es',
+    'categories',
+    categories.filter((record) => (record.published ?? ['en']).includes('en')),
+  ).map(({ slug, record }) => ({ params: { slug }, props: { category: record } }));
+}
+const { category } = Astro.props;
+---
+
+<CategoryLanding locale="en" {category} />

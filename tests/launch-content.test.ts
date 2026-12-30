@@ -4,7 +4,7 @@ import { repositoryContent } from '../src/data/repository';
 import { addRepositoryListings, applyOwnerApproval, validateContent } from '../src/lib/content';
 import { validateEnquirySetup } from '../src/lib/launch-enquiries';
 import { searchReleasePages } from '../src/lib/seo';
-import { languageAlternate } from '../src/lib/french-routes';
+import { languageAlternates } from '../src/lib/page-routes';
 import { ownerApproval } from '../src/data/owner-approval';
 import { seoHeadState } from '../src/lib/seo-head';
 import { initialGuideDrafts } from '../src/data/seo-editorial';
@@ -83,7 +83,7 @@ const open = (content: Content) =>
   searchReleasePages(content)
     .filter((page) => !page.issues.length)
     .map((page) => page.path);
-test('the owner approval opens every complete page in English and French', () => {
+test('the owner approval opens every complete page in English, French and Spanish', () => {
   const content = published();
   assert.deepEqual(
     searchReleasePages(content)
@@ -93,26 +93,31 @@ test('the owner approval opens every complete page in English and French', () =>
   );
   const paths = open(content);
   const english = paths.filter((path) => path.startsWith('/en/'));
-  assert.equal(paths.length, english.length * 2);
+  assert.equal(paths.length, english.length * 3);
   for (const path of english) {
-    const french = languageAlternate(content, path)!;
-    assert.ok(paths.includes(french), path);
-    assert.equal(languageAlternate(content, french), path);
-    const [en, fr] = [
-      seoHeadState(content, path, french, release),
-      seoHeadState(content, french, path, release),
-    ];
-    assert.deepEqual([en.indexing, en.approvedAlternate], [true, french]);
-    assert.deepEqual([fr.indexing, fr.approvedAlternate, fr.englishDefault], [true, path, path]);
+    const versions = { en: path, ...languageAlternates(content, path) };
+    assert.deepEqual(Object.keys(versions), ['en', 'fr', 'es'], path);
+    for (const [locale, address] of Object.entries(versions)) {
+      assert.ok(paths.includes(address), address);
+      const others = Object.entries(versions).filter(([other]) => other !== locale);
+      const alternates = languageAlternates(content, address);
+      assert.deepEqual(alternates, Object.fromEntries(others));
+      const head = seoHeadState(content, address, alternates, release);
+      assert.deepEqual([head.indexing, head.englishDefault], [true, path]);
+      assert.deepEqual(
+        head.approvedAlternates,
+        others.map(([other, target]) => ({ locale: other, path: target })),
+      );
+    }
   }
 });
-test('a page the owner closes leaves search in both languages', () => {
+test('a page the owner closes leaves search in every language', () => {
   const content = published();
   const path = '/en/products/bnb-72-e/';
   const before = open(content);
   ownerApproval.closedPages.push(path);
   try {
-    const closed = [path, languageAlternate(content, path)!];
+    const closed = [path, ...Object.values(languageAlternates(content, path))];
     assert.deepEqual(
       open(content),
       before.filter((page) => !closed.includes(page)),
@@ -121,14 +126,14 @@ test('a page the owner closes leaves search in both languages', () => {
     ownerApproval.closedPages.pop();
   }
 });
-test('incomplete content stays out of search in both languages', () => {
+test('incomplete content stays out of search in every language', () => {
   const content = published();
   const closes = (path: string, change: () => void) => {
-    const french = languageAlternate(content, path)!;
-    assert.ok(open(content).includes(path), path);
+    const versions = [path, ...Object.values(languageAlternates(content, path))];
+    assert.equal(versions.length, 3);
+    for (const version of versions) assert.ok(open(content).includes(version), version);
     change();
-    assert.ok(!open(content).includes(path), path);
-    assert.ok(!open(content).includes(french), french);
+    for (const version of versions) assert.ok(!open(content).includes(version), version);
   };
   closes('/en/categories/silos/', () => {
     content.categories.find((c) => c.id === 'silos')!.editorial!.sections[0].text.en = '';
@@ -156,14 +161,18 @@ test('approval never turns an illustration into a photograph or fills in missing
 });
 test('brands, retired Turkish pages, design pages, previews and local builds stay out of search', () => {
   const content = published();
-  for (const path of ['/en/brands/', '/tr/', '/tr/urunler/', '/design/loaders/', '/fr/marques/'])
-    assert.equal(seoHeadState(content, path, undefined, release).indexing, false, path);
+  for (const path of [
+    '/en/brands/',
+    '/tr/',
+    '/tr/urunler/',
+    '/design/loaders/',
+    '/fr/marques/',
+    '/es/marcas/',
+  ])
+    assert.equal(seoHeadState(content, path, {}, release).indexing, false, path);
   for (const state of [{ preview: true }, { releaseReady: false }])
-    for (const path of ['/en/', '/fr/'])
-      assert.equal(
-        seoHeadState(content, path, undefined, { ...release, ...state }).indexing,
-        false,
-      );
+    for (const path of ['/en/', '/fr/', '/es/'])
+      assert.equal(seoHeadState(content, path, {}, { ...release, ...state }).indexing, false);
 });
 test('a release needs the public contact details and no manufacturing claim', () => {
   const content = published();

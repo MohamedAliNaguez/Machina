@@ -1,5 +1,5 @@
 ---
-import { isFrenchPath, l } from '../lib/i18n';
+import { l, translatedLocale } from '../lib/i18n';
 import type { EnquiryLocale } from '../lib/types';
 import type { GuideTool } from '../lib/procurement';
 import EnquiryForm from './EnquiryForm.astro';
@@ -10,8 +10,7 @@ const { kind, locale, guideId } = Astro.props as {
   locale: EnquiryLocale;
   guideId?: string;
 };
-// The enquiry form sends its own language, so it needs to know when it is on a French page.
-const formLocale = isFrenchPath(Astro.url.pathname) ? 'fr' : locale;
+const formLocale = translatedLocale(Astro.url.pathname) ?? locale;
 const tr = locale === 'tr';
 const payloadFields = [
   ['volume', 'Nominal tank volume', 'Nominal tank hacmi', 'm³'],

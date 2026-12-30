@@ -13,25 +13,29 @@ import { pagesReport, reviewPages } from '../scripts/seo/google-pages.mjs';
 // @ts-expect-error The monitoring scripts are plain JavaScript.
 import { familyOf, opportunities, readCsv, report } from '../scripts/seo/search-console.mjs';
 
-const address = { en: `${site}/en/silos/`, fr: `${site}/fr/silos/` };
-const html = (language: 'en' | 'fr', change = (text: string) => text) =>
+const address = { en: `${site}/en/silos/`, fr: `${site}/fr/silos/`, es: `${site}/es/silos/` };
+const html = (language: 'en' | 'fr' | 'es', change = (text: string) => text) =>
   change(`<!doctype html><html lang="${language}"><head><title>Silos ${language}</title>
 <meta name="description" content="Bolted &amp; welded ${language}"><meta name="robots" content="index,follow">
 <link rel="canonical" href="${address[language]}">
 <link rel="alternate" hreflang="en" href="${address.en}"><link rel="alternate" hreflang="fr" href="${address.fr}">
+<link rel="alternate" hreflang="es" href="${address.es}">
 <link rel="alternate" hreflang="x-default" href="${address.en}">
 <script type="application/ld+json">{"@graph":[{"@type":"Organization","name":"T","url":"u","logo":"l"}]}</script>
 </head><body><main><h1>Silos <span>${language}</span></h1><p>Cement storage</p>
-<a href="${language === 'en' ? '/fr/silos/' : '/en/silos/#top'}">Other</a><a href="mailto:a@b.c">Mail</a>
+<a href="${language === 'en' ? '/fr/silos/' : '/en/silos/#top'}">Other</a><a href="/es/silos/">Silos</a><a href="mailto:a@b.c">Mail</a>
 <img src="/a.webp" alt=""></main></body></html>`);
 const check = (en: string, fr = html('fr')) =>
-  checkPages([readPage(address.en, en), readPage(address.fr, fr)], [address.en, address.fr]);
+  checkPages(
+    [readPage(address.en, en), readPage(address.fr, fr), readPage(address.es, html('es'))],
+    Object.values(address),
+  );
 
-test('a healthy pair of language pages has no findings', () => {
+test('a healthy set of language pages has no findings', () => {
   const page = readPage(address.en, html('en'));
   assert.deepEqual(page.descriptions, ['Bolted & welded en']);
   assert.deepEqual(page.headings, ['Silos en']);
-  assert.deepEqual(page.links, [address.fr]);
+  assert.deepEqual(page.links, [address.fr, address.es]);
   assert.deepEqual(page.files, [`${site}/a.webp`]);
   const { errors, warnings } = check(html('en'));
   assert.deepEqual([errors, warnings], [[], []]);

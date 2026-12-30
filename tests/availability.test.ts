@@ -148,6 +148,9 @@ test('maintenance serves a bilingual temporary 503 across pages, search files an
   const tr = await worker.fetch(new Request('https://technicsan.com/fr/contact/'), env);
   assert.equal(tr.headers.get('content-language'), 'fr');
   assert.match(await tr.text(), /Nous mettons notre site à jour/);
+  const spanish = await worker.fetch(new Request('https://technicsan.com/es/contacto/'), env);
+  assert.equal(spanish.headers.get('content-language'), 'es');
+  assert.match(await spanish.text(), /Estamos actualizando nuestro sitio web/);
   const head = await worker.fetch(
     new Request('https://technicsan.com/en/', { method: 'HEAD' }),
     env,

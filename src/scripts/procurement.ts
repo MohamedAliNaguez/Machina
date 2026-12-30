@@ -6,6 +6,7 @@ import {
   type FleetInputs,
   type PayloadInputs,
 } from '../lib/procurement';
+import { numberFormat, scriptLocale } from '../lib/localize';
 function download(text: string, filename: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
   const link = document.createElement('a');
@@ -17,14 +18,16 @@ function download(text: string, filename: string) {
 export function initProcurementTools() {
   document.querySelectorAll<HTMLElement>('[data-buyer-tool]').forEach((root) => {
     const tr = root.dataset.locale === 'tr';
-    const fr = root.dataset.locale === 'fr';
-    const number = new Intl.NumberFormat(tr ? 'tr-TR' : fr ? 'fr-FR' : 'en-GB', {
-      maximumFractionDigits: 2,
-    });
+    const locale = scriptLocale(root.dataset.locale);
+    const fr = locale === 'fr';
+    const es = locale === 'es';
+    const number = numberFormat(locale, { maximumFractionDigits: 2 });
     const euros = (value: number, yearly = false) =>
       fr
-        ? `${number.format(value)}\u00a0€${yearly ? '/an' : ''}`
-        : `€${number.format(value)}${yearly ? '/year' : ''}`;
+        ? `${number(value)}\u00a0€${yearly ? '/an' : ''}`
+        : es
+          ? `${number(value)}\u00a0€${yearly ? '/año' : ''}`
+          : `€${number(value)}${yearly ? '/year' : ''}`;
     const kind = root.dataset.buyerTool;
     if (kind === 'payload' || kind === 'unloading' || kind === 'fleet') {
       const form = root.querySelector<HTMLFormElement>('[data-calculator]')!;
@@ -38,7 +41,9 @@ export function initProcurementTools() {
             ? 'Hesaplamak için tüm değerleri girin.'
             : fr
               ? 'Saisissez toutes les valeurs pour lancer le calcul.'
-              : 'Enter all values to calculate.';
+              : es
+                ? 'Introduzca todos los valores para calcular.'
+                : 'Enter all values to calculate.';
           return;
         }
         const values = Object.fromEntries(inputs.map((input) => [input.name, input.valueAsNumber]));
@@ -51,7 +56,9 @@ export function initProcurementTools() {
             ? 'Değerleri kontrol edin; sıfır, negatif veya geçersiz değerler hesaplanamaz.'
             : fr
               ? 'Vérifiez les valeurs : une valeur nulle, négative ou non valide ne permet pas le calcul.'
-              : 'Check the values; zero, negative or invalid values cannot be calculated.';
+              : es
+                ? 'Revise los valores: no se puede calcular con valores nulos, negativos o no válidos.'
+                : 'Check the values; zero, negative or invalid values cannot be calculated.';
           return;
         }
         if (kind === 'fleet') {
@@ -62,7 +69,9 @@ export function initProcurementTools() {
               ? 'Değerleri kontrol edin. Hedef süre mevcut süreden büyük olamaz.'
               : fr
                 ? 'Vérifiez les valeurs. L’immobilisation visée ne peut pas dépasser l’immobilisation actuelle.'
-                : 'Check the values. Target turnaround cannot exceed current turnaround.';
+                : es
+                  ? 'Revise los valores. El tiempo objetivo no puede superar el tiempo actual.'
+                  : 'Check the values. Target turnaround cannot exceed current turnaround.';
             return;
           }
           const title = document.createElement('span');
@@ -70,9 +79,11 @@ export function initProcurementTools() {
             ? 'Yıllık serbest kalan araç zamanı'
             : fr
               ? 'Temps libéré par an pour la flotte'
-              : 'Annual vehicle time released';
+              : es
+                ? 'Tiempo de vehículo liberado al año'
+                : 'Annual vehicle time released';
           const hours = document.createElement('strong');
-          hours.textContent = number.format(value.hours) + (fr ? '\u00a0h' : ' h');
+          hours.textContent = number(value.hours) + (fr || es ? '\u00a0h' : ' h');
           result.append(title, hours);
           const lines = [
             [
@@ -80,7 +91,9 @@ export function initProcurementTools() {
                 ? 'Zamana bağlı ekonomik değer'
                 : fr
                   ? 'Valeur économique liée au temps'
-                  : 'Time-related economic value',
+                  : es
+                    ? 'Valor económico ligado al tiempo'
+                    : 'Time-related economic value',
               euros(value.timeValue, true),
             ],
             [
@@ -88,7 +101,9 @@ export function initProcurementTools() {
                 ? 'Varsayılan geri kazanılabilir yıllık fayda'
                 : fr
                   ? 'Gain annuel récupérable supposé'
-                  : 'Assumed recoverable annual benefit',
+                  : es
+                    ? 'Beneficio anual recuperable supuesto'
+                    : 'Assumed recoverable annual benefit',
               euros(value.annualBenefit, true),
             ],
             [
@@ -96,18 +111,29 @@ export function initProcurementTools() {
                 ? 'Toplam ek filo yatırımı'
                 : fr
                   ? 'Investissement supplémentaire total'
-                  : 'Total additional fleet investment',
+                  : es
+                    ? 'Inversión adicional total para la flota'
+                    : 'Total additional fleet investment',
               euros(value.totalInvestment),
             ],
             [
-              tr ? 'Basit geri ödeme' : fr ? 'Retour sur investissement simple' : 'Simple payback',
+              tr
+                ? 'Basit geri ödeme'
+                : fr
+                  ? 'Retour sur investissement simple'
+                  : es
+                    ? 'Recuperación simple de la inversión'
+                    : 'Simple payback',
               value.payback === undefined
                 ? tr
                   ? 'Yıllık fayda sıfır; hesaplanamaz'
                   : fr
                     ? 'Gain annuel nul : calcul impossible'
-                    : 'No positive annual benefit; not calculable'
-                : number.format(value.payback) + (tr ? ' ay' : fr ? '\u00a0mois' : ' months'),
+                    : es
+                      ? 'Beneficio anual nulo; no se puede calcular'
+                      : 'No positive annual benefit; not calculable'
+                : number(value.payback) +
+                  (tr ? ' ay' : fr ? '\u00a0mois' : es ? '\u00a0meses' : ' months'),
             ],
           ];
           lines.forEach(([label, amount]) => {
@@ -122,7 +148,9 @@ export function initProcurementTools() {
               ? 'Katar sınırı, çekici ve römork çalışma darası toplamından büyük olmalıdır.'
               : fr
                 ? 'La limite de poids de l’ensemble doit dépasser les tares cumulées du tracteur et de la semi-remorque.'
-                : 'The combination limit must exceed the combined tractor and trailer operating tare.';
+                : es
+                  ? 'El límite de peso del conjunto debe superar la suma de las taras de la cabeza tractora y del semirremolque.'
+                  : 'The combination limit must exceed the combined tractor and trailer operating tare.';
             return;
           }
           result.replaceChildren();
@@ -131,27 +159,39 @@ export function initProcurementTools() {
             ? 'Ön değerlendirme tavanı'
             : fr
               ? 'Charge maximale estimée'
-              : 'Screening ceiling';
+              : es
+                ? 'Carga máxima estimada'
+                : 'Screening ceiling';
           const total = document.createElement('strong');
-          total.textContent = number.format(value.ceiling) + ' t';
+          total.textContent = number(value.ceiling) + ' t';
           const details = document.createElement('p');
           details.textContent =
-            (tr ? 'Hacme göre: ' : fr ? 'Selon le volume\u00a0: ' : 'By volume: ') +
-            number.format(value.volumeMass) +
+            (tr
+              ? 'Hacme göre: '
+              : fr
+                ? 'Selon le volume\u00a0: '
+                : es
+                  ? 'Por volumen: '
+                  : 'By volume: ') +
+            number(value.volumeMass) +
             ' t · ' +
             (tr
               ? 'Brüt ağırlığa göre: '
               : fr
                 ? 'Selon le poids total\u00a0: '
-                : 'By gross weight: ') +
-            number.format(value.weightMass) +
+                : es
+                  ? 'Por peso bruto: '
+                  : 'By gross weight: ') +
+            number(value.weightMass) +
             ' t';
           const limit = document.createElement('p');
           limit.textContent = tr
             ? 'Küçük tahmin gösterilir. Aks ve diğer sınırlar sonucu daha da düşürebilir.'
             : fr
               ? 'Le résultat retient la plus faible des deux estimations. Les charges à l’essieu et d’autres limites peuvent encore la réduire.'
-              : 'The smaller estimate is shown. Axle and other limits may reduce it further.';
+              : es
+                ? 'Se muestra la estimación más baja. Los límites por eje y otros límites pueden reducirla aún más.'
+                : 'The smaller estimate is shown. Axle and other limits may reduce it further.';
           result.append(label, total, details, limit);
         } else {
           const minutes = estimateUnloading(values.payload, values.rate, values.handling);
@@ -161,14 +201,18 @@ export function initProcurementTools() {
                 ? 'Girilen değerleri kontrol edin.'
                 : fr
                   ? 'Vérifiez les valeurs saisies.'
-                  : 'Check the input values.'
+                  : es
+                    ? 'Revise los valores introducidos.'
+                    : 'Check the input values.'
               : (tr
                   ? 'Varsayımsal toplam süre: '
                   : fr
                     ? 'Temps d’immobilisation total estimé\u00a0: '
-                    : 'Assumed total time: ') +
-                number.format(minutes) +
-                (fr ? '\u00a0min' : ' min');
+                    : es
+                      ? 'Tiempo total estimado: '
+                      : 'Assumed total time: ') +
+                number(minutes) +
+                (fr || es ? '\u00a0min' : ' min');
         }
       };
       form.addEventListener('input', update);
@@ -223,7 +267,7 @@ export function initProcurementTools() {
           .map((option) => {
             const group = selects.filter((s) => s.dataset.coverage === option);
             return (
-              (tr ? 'Seçenek ' : fr ? 'Offre ' : 'Option ') +
+              (tr ? 'Seçenek ' : fr ? 'Offre ' : es ? 'Opción ' : 'Option ') +
               option +
               ': ' +
               group.filter((s) => s.value === 'confirmed').length +
@@ -233,7 +277,9 @@ export function initProcurementTools() {
                 ? ' kapsam kalemi açıkça dahil.'
                 : fr
                   ? ' éléments explicitement inclus.'
-                  : ' scope items explicitly included.')
+                  : es
+                    ? ' elementos incluidos expresamente.'
+                    : ' scope items explicitly included.')
             );
           })
           .join(' ');
@@ -256,16 +302,24 @@ export function initProcurementTools() {
               ? 'TEKLİF KAPSAMI — SEÇENEK A | SEÇENEK B'
               : fr
                 ? 'CONTENU DES DEVIS — OFFRE A | OFFRE B'
-                : 'QUOTATION COVERAGE — OPTION A | OPTION B',
+                : es
+                  ? 'CONTENIDO DE LAS COTIZACIONES — OPCIÓN A | OPCIÓN B'
+                  : 'QUOTATION COVERAGE — OPTION A | OPTION B',
             ...rows,
             describe(),
             tr
               ? 'Kalite veya uygunluk puanı değildir.'
               : fr
                 ? 'Ce résultat ne note ni la qualité ni la conformité.'
-                : 'This is not a quality or compliance score.',
+                : es
+                  ? 'Este resultado no puntúa la calidad ni la conformidad.'
+                  : 'This is not a quality or compliance score.',
           ].join('\n'),
-          fr ? 'technicsan-comparaison-devis.txt' : 'technicsan-quotation-worksheet.txt',
+          fr
+            ? 'technicsan-comparaison-devis.txt'
+            : es
+              ? 'technicsan-comparacion-cotizaciones.txt'
+              : 'technicsan-quotation-worksheet.txt',
         );
       });
     }
@@ -273,10 +327,7 @@ export function initProcurementTools() {
       const inputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-rfq-field]'));
       const preview = root.querySelector<HTMLElement>('[data-rfq-preview]')!;
       const brief = () =>
-        buildRfq(
-          Object.fromEntries(inputs.map((i) => [i.dataset.rfqField!, i.value])),
-          tr ? 'tr' : fr ? 'fr' : 'en',
-        );
+        buildRfq(Object.fromEntries(inputs.map((i) => [i.dataset.rfqField!, i.value])), locale);
       const update = () => (preview.textContent = brief());
       inputs.forEach((i) => i.addEventListener('input', update));
       update();
@@ -285,7 +336,11 @@ export function initProcurementTools() {
         ?.addEventListener('click', () =>
           download(
             brief(),
-            fr ? 'technicsan-demande-devis-citerne-ciment.txt' : 'technicsan-cement-bulker-rfq.txt',
+            fr
+              ? 'technicsan-demande-devis-citerne-ciment.txt'
+              : es
+                ? 'technicsan-solicitud-cotizacion-cisterna-cemento.txt'
+                : 'technicsan-cement-bulker-rfq.txt',
           ),
         );
       root.querySelector('[data-use-brief]')?.addEventListener('click', () => {
@@ -297,7 +352,9 @@ export function initProcurementTools() {
             ? 'Satış mesajınızda değişiklik var. Özeti indirip mesajla birleştirin veya mesaj alanını temizleyerek yeniden aktarın.'
             : fr
               ? 'Votre message a été modifié. Téléchargez le récapitulatif et ajoutez-le à votre message, ou videz le message avant de le transférer à nouveau.'
-              : 'Your sales message has edits. Download the brief and combine it with your message, or clear the message before transferring again.';
+              : es
+                ? 'Ha modificado su mensaje. Descargue el resumen y añádalo al mensaje, o borre el mensaje antes de volver a transferirlo.'
+                : 'Your sales message has edits. Download the brief and combine it with your message, or clear the message before transferring again.';
           message.focus();
           return;
         }
@@ -308,7 +365,9 @@ export function initProcurementTools() {
           ? 'Özet mesaja aktarıldı. İletişim bilgilerinizi tamamlayın ve göndermeden önce inceleyin.'
           : fr
             ? 'Récapitulatif ajouté au message. Complétez vos coordonnées et relisez-le avant l’envoi.'
-            : 'Brief added to the message. Complete your contact details and review before sending.';
+            : es
+              ? 'Resumen añadido al mensaje. Complete sus datos de contacto y revíselo antes de enviarlo.'
+              : 'Brief added to the message. Complete your contact details and review before sending.';
         message.scrollIntoView({
           behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
           block: 'center',

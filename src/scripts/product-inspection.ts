@@ -1,12 +1,13 @@
 import type { ModelViewerElement } from '@google/model-viewer';
+import { l, scriptLocale } from '../lib/localize';
 
 const dialog = document.querySelector<HTMLDialogElement>('[data-product-inspection]');
 if (dialog) {
   const root = dialog;
-  const tr = root.dataset.locale === 'tr';
-  const fr = root.dataset.locale === 'fr';
-  const text = (turkish: string, english: string, french: string) =>
-    tr ? turkish : fr ? french : english;
+  const locale = scriptLocale(root.dataset.locale);
+  const tr = locale === 'tr';
+  const text = (turkish: string, en: string, fr: string, es: string) =>
+    l(locale, turkish, en, fr, es);
   const host = root.querySelector<HTMLElement>('[data-inspection-host]')!;
   const reference = root.querySelector<HTMLElement>('[data-inspection-reference]')!;
   const status = root.querySelector<HTMLElement>('[data-inspection-status]')!;
@@ -141,6 +142,7 @@ if (dialog) {
       'REFERANS GÖRSEL',
       'REFERENCE IMAGE',
       'IMAGE DE RÉFÉRENCE',
+      'IMAGEN DE REFERENCIA',
     );
     root
       .querySelectorAll<HTMLButtonElement>(
@@ -150,12 +152,13 @@ if (dialog) {
     if (load) {
       load.hidden = false;
       load.disabled = false;
-      load.textContent = text('Yeniden deneyin', 'Try again', 'Réessayer');
+      load.textContent = text('Yeniden deneyin', 'Try again', 'Réessayer', 'Reintentar');
     }
     status.textContent = text(
       '3D model yüklenemedi. Referans görseli görüntüleniyor.',
       'The model could not load. The reference image remains available.',
       'Le modèle n’a pas pu être chargé. L’image de référence reste affichée.',
+      'No se pudo cargar el modelo. La imagen de referencia sigue disponible.',
     );
   };
   // No library or model is downloaded unless an approved model is registered and the buyer requests it.
@@ -167,6 +170,7 @@ if (dialog) {
       '3D model hazırlanıyor…',
       'Preparing the 3D model…',
       'Préparation du modèle 3D…',
+      'Preparando el modelo 3D…',
     );
     timeout = setTimeout(fail, 30000);
     try {
@@ -210,11 +214,13 @@ if (dialog) {
             '3D MODEL',
             '3D MODEL',
             'MODÈLE 3D',
+            'MODELO 3D',
           );
           status.textContent = text(
             'Döndürmek için sürükleyin · Yakınlaştırmak için kaydırın veya sıkıştırın',
             'Drag to rotate · Scroll or pinch to zoom',
             'Faites glisser pour pivoter · Molette ou pincement pour zoomer',
+            'Arrastre para girar · Use la rueda o pellizque para ampliar',
           );
           root
             .querySelectorAll<HTMLButtonElement>(
@@ -257,11 +263,13 @@ if (dialog) {
             'Kaydırmak için Shift tuşuyla sürükleyin veya iki parmağınızı kullanın',
             'Shift-drag or use two fingers to pan',
             'Faites glisser avec la touche Maj ou deux doigts pour déplacer',
+            'Arrastre con la tecla Mayús o use dos dedos para desplazar',
           )
         : text(
             'Döndürmek için sürükleyin · Yakınlaştırmak için kaydırın',
             'Drag to rotate · Scroll to zoom',
             'Faites glisser pour pivoter · Molette pour zoomer',
+            'Arrastre para girar · Use la rueda para ampliar',
           );
     }),
   );

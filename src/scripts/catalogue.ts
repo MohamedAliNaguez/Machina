@@ -3,6 +3,7 @@ export function initCatalogue() {
   if (!root) return;
   const tr = root.dataset.locale === 'tr';
   const fr = root.dataset.locale === 'fr';
+  const es = root.dataset.locale === 'es';
   const search = root.querySelector<HTMLInputElement>('#machine-search')!;
   const clear = root.querySelector<HTMLButtonElement>('[data-clear-search]')!;
   const filters = [...root.querySelectorAll<HTMLInputElement>('[data-filter="category"]')];
@@ -13,7 +14,9 @@ export function initCatalogue() {
     ? /(?<=\d)\.(?=\d{3}\b)/g
     : fr
       ? /(?<=\d)\s(?=\d{3}\b)/g
-      : /(?<=\d),(?=\d{3}\b)/g;
+      : es
+        ? /(?<=\d)[\s.](?=\d{3}\b)/g
+        : /(?<=\d),(?=\d{3}\b)/g;
   const fold = (value: string) =>
     value
       .toLocaleLowerCase(tr ? 'tr-TR' : 'en-GB')
@@ -52,16 +55,26 @@ export function initCatalogue() {
           ? count > 1
             ? ' résultats'
             : ' résultat'
-          : count === 1
-            ? ' result'
-            : ' results');
+          : es
+            ? count === 1
+              ? ' resultado'
+              : ' resultados'
+            : count === 1
+              ? ' result'
+              : ' results');
     root!.querySelector<HTMLElement>('[data-empty]')!.hidden = count !== 0;
     const current = root!.querySelector('[data-filter-current]');
     if (current)
       current.textContent = categories.length
-        ? `${categories.length} ${tr ? 'ürün grubu seçildi' : fr ? (categories.length > 1 ? 'familles sélectionnées' : 'famille sélectionnée') : 'product types selected'}`
+        ? `${categories.length} ${tr ? 'ürün grubu seçildi' : fr ? (categories.length > 1 ? 'familles sélectionnées' : 'famille sélectionnée') : es ? (categories.length > 1 ? 'familias seleccionadas' : 'familia seleccionada') : 'product types selected'}`
         : root!.dataset.fixedCategoryName ||
-          (tr ? 'Tüm ürünler' : fr ? 'Tous les produits' : 'All products');
+          (tr
+            ? 'Tüm ürünler'
+            : fr
+              ? 'Tous les produits'
+              : es
+                ? 'Todos los productos'
+                : 'All products');
     root!.querySelector<HTMLButtonElement>('.filter-reset')!.hidden = !query && !categories.length;
     clear.hidden = !search.value;
     if (persist) {
@@ -77,8 +90,7 @@ export function initCatalogue() {
             ? 'noindex,follow'
             : document.documentElement.dataset.indexing || 'noindex,follow',
         );
-      const link = document.querySelector<HTMLAnchorElement>('.languages a');
-      if (link) {
+      for (const link of document.querySelectorAll<HTMLAnchorElement>('.languages a')) {
         const target = new URL(link.href);
         target.search = params.toString();
         link.href = target.href;

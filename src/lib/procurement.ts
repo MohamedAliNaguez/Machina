@@ -150,6 +150,23 @@ const rfqText = {
     closing:
       'Merci de préciser la configuration proposée, les équipements inclus, les exclusions et les responsabilités de livraison.',
   },
+  es: {
+    titles: [
+      'Material y densidad aparente',
+      'País / lugar de entrega',
+      'Cantidad y plazo',
+      'Carga útil / volumen previstos',
+      'Cabeza tractora',
+      'Lugares de carga y de recepción',
+      'Alimentación eléctrica o motor',
+      'Documentos y preguntas pendientes',
+    ],
+    heading: 'CISTERNA DE CEMENTO — SOLICITUD DE COTIZACIÓN',
+    separator: ': ',
+    missing: 'Por confirmar',
+    closing:
+      'Indique la configuración propuesta, el equipamiento incluido, las exclusiones y las responsabilidades de entrega.',
+  },
 };
 export function buildRfq(
   values: Partial<Record<(typeof rfqFields)[number], string>>,

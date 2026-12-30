@@ -1,7 +1,7 @@
 import { fuelCategoryId } from '../data/fuel-products';
 import { vTypeReferenceGroups } from '../data/v-type-reference';
 import { wTypeReferenceGroups } from '../data/w-type-reference';
-import { frenchText } from './french-text';
+import { languages } from './languages';
 import type { EnquiryLocale, Machine } from './types';
 
 /** A row label with the specification names it may be published under. */
@@ -130,9 +130,12 @@ export function familyComparison(
 ): FamilyComparison | undefined {
   const table = tables[family];
   if (!table || locale === 'tr') return;
+  // Spanish labels come from the Spanish text files, as on the rest of its pages.
+  const translate = (text: string) =>
+    locale === 'en' ? text : (languages[locale].text(text) ?? text);
   const rows = table.rows
     .map(({ en, fr, specs }) => ({
-      label: locale === 'fr' ? fr : en,
+      label: locale === 'fr' ? fr : translate(en),
       cells: products.map((product) => {
         const published = specifications(product);
         const value = specs
@@ -140,7 +143,7 @@ export function familyComparison(
           .find((found) => found !== undefined);
         return {
           product: product.id,
-          value: value && locale === 'fr' ? (frenchText(value) ?? value) : value,
+          value: value && translate(value),
         };
       }),
     }))
@@ -148,7 +151,7 @@ export function familyComparison(
   // A single product or specification compares nothing.
   if (products.length < 2 || rows.length < 2) return;
   return {
-    heading: table.heading[locale],
+    heading: locale === 'fr' ? table.heading.fr : translate(table.heading.en),
     layout: table.layout,
     products: products.map(({ id }) => id),
     rows,

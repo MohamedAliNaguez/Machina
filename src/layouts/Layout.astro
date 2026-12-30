@@ -21,13 +21,13 @@ import '@fontsource/anton/latin-400.css';
 import '@fontsource/anton/latin-ext-400.css';
 import { getContent, launchReady, isDraftPreview } from '../lib/content';
 import { seoHeadState } from '../lib/seo-head';
-import { frenchLink, frenchRoutes, languageAlternate } from '../lib/french-routes';
-import { frenchHtml } from '../lib/french-html';
-import { frenchText, frenchValues } from '../lib/french-text';
-import { localeNames } from '../lib/site-locales';
+import { languageAlternates, translatedLink } from '../lib/page-routes';
+import { translateHtml } from '../lib/translated-html';
+import { languages } from '../lib/languages';
+import { localeNames, siteLocales } from '../lib/site-locales';
 import SearchMeasurement from '../components/SearchMeasurement.astro';
 import headingFont from '@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2?url';
-import { isFrenchPath, labels, l, url, type Section } from '../lib/i18n';
+import { labels, l, translatedLocale, url, type Section } from '../lib/i18n';
 import type { EnquiryLocale } from '../lib/types';
 interface Props {
   locale: EnquiryLocale;
@@ -52,15 +52,17 @@ const {
 } = Astro.props;
 let { title, description, breadcrumbs = [], schema = [], socialImageAlt } = Astro.props;
 const content = await getContent();
-// French pages reuse the English components: their text, links and data are translated here.
-const locale: EnquiryLocale = isFrenchPath(Astro.url.pathname) ? 'fr' : writtenIn;
-let frenchBody: string | undefined;
-if (locale === 'fr') {
-  const link = frenchLink(frenchRoutes(content));
-  // Components with their own French text already use French number formats.
-  const options = { link, figures: writtenIn !== 'fr' };
-  const text = (english: string) => frenchText(english, options) ?? english;
-  frenchBody = frenchHtml(await Astro.slots.render('default'), options);
+// French and Spanish pages reuse the English components: their text, links and data are translated here.
+const translated = translatedLocale(Astro.url.pathname);
+const locale: EnquiryLocale = translated ?? writtenIn;
+let translatedBody: string | undefined;
+if (translated) {
+  const language = languages[translated];
+  const link = translatedLink(content, translated);
+  // Components with their own translated text already use the number formats of the language.
+  const options = { link, figures: writtenIn !== translated };
+  const text = (english: string) => language.text(english, options) ?? english;
+  translatedBody = translateHtml(await Astro.slots.render('default'), options, language);
   title = text(title);
   description = text(description);
   socialImageAlt = socialImageAlt && text(socialImageAlt);
@@ -68,20 +70,19 @@ if (locale === 'fr') {
     name: text(name),
     href: href && link(href),
   }));
-  schema = schema.map((item) => frenchValues(item, options));
+  schema = schema.map((item) => language.values(item, options));
 }
 const { settings, brands } = content;
 const copy = labels(locale);
 const origin = new URL(import.meta.env.PUBLIC_SITE_URL || 'http://localhost:4321');
 const canonical = new URL(Astro.url.pathname, origin).href;
-const alternate = languageAlternate(content, Astro.url.pathname);
-const alternateLocale = locale === 'fr' ? 'en' : 'fr';
+const alternates = languageAlternates(content, Astro.url.pathname);
 const {
   page,
   indexing,
-  approvedAlternate,
+  approvedAlternates,
   englishDefault: defaultPath,
-} = seoHeadState(content, Astro.url.pathname, alternate, {
+} = seoHeadState(content, Astro.url.pathname, alternates, {
   releaseReady: launchReady,
   preview: isDraftPreview,
   noindex,
@@ -92,6 +93,7 @@ const pageTitle =
 const pageDescription =
   (page.seo?.seoApproval?.[locale] === 'approved' && page.seo?.seoDescription?.[locale]?.trim()) ||
   description;
+const socialLocales = { tr: 'tr_TR', en: 'en_GB', fr: 'fr_FR', es: 'es_ES' };
 const brandSuffix = ` | ${settings.name}`;
 const fullTitle =
   pageTitle.toLowerCase() === settings.name.toLowerCase() ||
@@ -214,13 +216,9 @@ const crumbSchema = breadcrumbs.length
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="canonical" href={canonical} />
     {indexing && <link rel="alternate" hreflang={locale} href={canonical} />}
-    {approvedAlternate && (
-      <link
-        rel="alternate"
-        hreflang={alternateLocale}
-        href={new URL(approvedAlternate, origin).href}
-      />
-    )}
+    {approvedAlternates.map(({ locale: language, path }) => (
+      <link rel="alternate" hreflang={language} href={new URL(path, origin).href} />
+    ))}
     {englishDefault && <link rel="alternate" hreflang="x-default" href={englishDefault} />}
     <meta property="og:type" content={page.kind === 'article' ? 'article' : 'website'} />
     {import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION && (
@@ -238,10 +236,10 @@ const crumbSchema = breadcrumbs.length
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={socialImageUrl} />
     <meta property="og:image:alt" content={socialAlt} />
-    <meta property="og:locale" content={l(locale, 'tr_TR', 'en_GB', 'fr_FR')} />
-    {approvedAlternate && (
-      <meta property="og:locale:alternate" content={locale === 'fr' ? 'en_GB' : 'fr_FR'} />
-    )}
+    <meta property="og:locale" content={socialLocales[locale]} />
+    {approvedAlternates.map(({ locale: language }) => (
+      <meta property="og:locale:alternate" content={socialLocales[language]} />
+    ))}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image:alt" content={socialAlt} />
     {[...baseSchema, ...pageSchema, ...crumbSchema, ...(indexing ? schema : [])].map((item) => (
@@ -267,7 +265,7 @@ const crumbSchema = breadcrumbs.length
       enabled={launchReady && !isDraftPreview}
     />
     <a class="skip-link" href="#main">
-      {l(locale, 'İçeriğe geç', 'Skip to content', 'Aller au contenu')}
+      {l(locale, 'İçeriğe geç', 'Skip to content', 'Aller au contenu', 'Ir al contenido')}
     </a>
     <header class="site-header">
       <div class="container header-inner">
@@ -279,6 +277,7 @@ const crumbSchema = breadcrumbs.length
             'TECHNICSAN ana sayfa',
             'TECHNICSAN homepage',
             'Accueil de TECHNICSAN',
+            'Página de inicio de TECHNICSAN',
           )}
         >
           <Brand />
@@ -290,11 +289,17 @@ const crumbSchema = breadcrumbs.length
           aria-controls="primary-nav"
           aria-expanded="false"
         >
-          {l(locale, 'Menü', 'Menu')}
+          {l(locale, 'Menü', 'Menu', 'Menu', 'Menú')}
         </button>
         <nav
           id="primary-nav"
-          aria-label={l(locale, 'Ana gezinme', 'Main navigation', 'Navigation principale')}
+          aria-label={l(
+            locale,
+            'Ana gezinme',
+            'Main navigation',
+            'Navigation principale',
+            'Navegación principal',
+          )}
         >
           {nav.map((item) => (
             <a href={url(locale, item)} aria-current={section === item ? 'page' : undefined}>
@@ -303,22 +308,35 @@ const crumbSchema = breadcrumbs.length
           ))}
         </nav>
         <div class="header-actions">
-          {alternate && (
+          {Object.keys(alternates).length > 0 && (
             <div
               class="languages"
-              aria-label={l(locale, 'Dil seçimi', 'Language selection', 'Choix de la langue')}
+              aria-label={l(
+                locale,
+                'Dil seçimi',
+                'Language selection',
+                'Choix de la langue',
+                'Selección de idioma',
+              )}
             >
               <span aria-current="true" title={localeNames[locale]}>
                 {locale.toUpperCase()}
               </span>
-              <span class="language-divider">/</span>
-              <a
-                href={alternate}
-                lang={alternateLocale}
-                aria-label={`${alternateLocale.toUpperCase()} – ${localeNames[alternateLocale]}`}
-              >
-                {alternateLocale.toUpperCase()}
-              </a>
+              {siteLocales.map(
+                (language) =>
+                  alternates[language] && (
+                    <>
+                      <span class="language-divider">/</span>
+                      <a
+                        href={alternates[language]}
+                        lang={language}
+                        aria-label={`${language.toUpperCase()} – ${localeNames[language]}`}
+                      >
+                        {language.toUpperCase()}
+                      </a>
+                    </>
+                  ),
+              )}
             </div>
           )}
           <a class="button button-small header-quote" href={url(locale, 'contact')}>
@@ -328,7 +346,7 @@ const crumbSchema = breadcrumbs.length
       </div>
     </header>
     <main id="main">
-      {frenchBody === undefined ? <slot /> : <Fragment set:html={frenchBody} />}
+      {translatedBody === undefined ? <slot /> : <Fragment set:html={translatedBody} />}
     </main>
     <footer class="contact-reference">
       <div class="container">
@@ -372,10 +390,10 @@ const crumbSchema = breadcrumbs.length
         )
           close();
       });
-      const alternateLink = document.querySelector<HTMLAnchorElement>('.languages a');
-      if (alternateLink && location.search) {
-        const target = new URL(alternateLink.href);
-        const allowed = /\/(contact|iletisim)\//.test(location.pathname)
+      const languageLinks = document.querySelectorAll<HTMLAnchorElement>('.languages a');
+      for (const link of location.search ? languageLinks : []) {
+        const target = new URL(link.href);
+        const allowed = /\/(contact|contacto|iletisim)\//.test(location.pathname)
           ? ['product', 'machine', 'family', 'guide', 'siloCapacity']
           : ['q', 'category', 'page'];
         const current = new URLSearchParams(location.search);
@@ -383,8 +401,8 @@ const crumbSchema = breadcrumbs.length
           const value = current.get(key);
           if (value) target.searchParams.set(key, value);
         });
-        alternateLink.href = target.href;
-        if (location.hash === '#sales-enquiry') alternateLink.hash = location.hash;
+        link.href = target.href;
+        if (location.hash === '#sales-enquiry') link.hash = location.hash;
       }
     </script>
   </body>

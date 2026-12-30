@@ -1,32 +1,29 @@
-import type { Content } from './types';
 import { resolveSeoPage } from './seo';
+import type { SiteLocale } from './site-locales';
+import type { Content } from './types';
 
 export function seoHeadState(
   content: Content,
   pathname: string,
-  alternate: string | undefined,
+  alternates: Partial<Record<SiteLocale, string>>,
   flags: { releaseReady: boolean; preview: boolean; noindex: boolean },
 ) {
   const page = resolveSeoPage(content, pathname);
   const indexing = flags.releaseReady && !flags.preview && !flags.noindex && !page.issues.length;
-  const alternatePage = alternate ? resolveSeoPage(content, alternate) : undefined;
-  const approvedAlternate =
-    indexing &&
-    alternatePage &&
-    alternatePage.locale !== page.locale &&
-    !alternatePage.issues.length
-      ? alternate
-      : undefined;
+  /** The versions in other languages that search engines may show. */
+  const approvedAlternates = Object.entries(alternates).flatMap(([locale, path]) => {
+    if (!indexing || !path || locale === page.locale) return [];
+    return resolveSeoPage(content, path).issues.length
+      ? []
+      : [{ locale: locale as SiteLocale, path }];
+  });
   return {
     page,
     indexing,
-    approvedAlternate,
-    englishDefault: indexing
-      ? page.locale === 'en'
+    approvedAlternates,
+    englishDefault:
+      indexing && page.locale === 'en'
         ? pathname
-        : alternatePage?.locale === 'en'
-          ? approvedAlternate
-          : undefined
-      : undefined,
+        : approvedAlternates.find(({ locale }) => locale === 'en')?.path,
   };
 }

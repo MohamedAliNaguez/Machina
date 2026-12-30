@@ -62,30 +62,42 @@ export function createAvailabilityReader(config, options = {}) {
 
 export function maintenanceResponse(request) {
   const url = new URL(request.url);
-  const french = url.pathname === '/fr' || url.pathname.startsWith('/fr/');
-  const text = french
-    ? {
-        language: 'fr',
-        label: 'SITE EN MAINTENANCE',
-        title: 'Le site est temporairement indisponible',
-        message:
-          'Nous mettons notre site à jour. Notre équipe reste disponible pour parler de vos équipements et de vos projets.',
-        call: 'Nous appeler',
-        email: 'Nous écrire',
-        alternate: 'English',
-        alternateLanguage: 'en',
-      }
-    : {
-        language: 'en',
-        label: 'WEBSITE MAINTENANCE',
-        title: 'A short pause. The same pressure',
-        message:
-          'We’re updating our website. Our team is still available to discuss your equipment and project requirements.',
-        call: 'Call our team',
-        email: 'Email us',
-        alternate: 'Français',
-        alternateLanguage: 'fr',
-      };
+  const language = url.pathname.match(/^\/(fr|es)(?:\/|$)/)?.[1] ?? 'en';
+  const text = {
+    fr: {
+      language: 'fr',
+      label: 'SITE EN MAINTENANCE',
+      title: 'Le site est temporairement indisponible',
+      message:
+        'Nous mettons notre site à jour. Notre équipe reste disponible pour parler de vos équipements et de vos projets.',
+      call: 'Nous appeler',
+      email: 'Nous écrire',
+      alternate: 'English',
+      alternateLanguage: 'en',
+    },
+    es: {
+      language: 'es',
+      label: 'SITIO EN MANTENIMIENTO',
+      title: 'El sitio no está disponible por el momento',
+      message:
+        'Estamos actualizando nuestro sitio web. Nuestro equipo sigue disponible para hablar de sus equipos y proyectos.',
+      call: 'Llámenos',
+      email: 'Escríbanos',
+      alternate: 'English',
+      alternateLanguage: 'en',
+    },
+    en: {
+      language: 'en',
+      label: 'WEBSITE MAINTENANCE',
+      title: 'A short pause. The same pressure',
+      message:
+        'We’re updating our website. Our team is still available to discuss your equipment and project requirements.',
+      call: 'Call our team',
+      email: 'Email us',
+      alternate: 'Français',
+      alternateLanguage: 'fr',
+    },
+  }[language];
   const body = `<!doctype html><html lang="${text.language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TECHNICSAN · ${text.label}</title><meta name="robots" content="noindex,follow"><style>
 *{box-sizing:border-box}body{margin:0;background:#073526;color:#f0f1e9;font-family:Arial,sans-serif;line-height:1.6;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto}header{background:#fff;padding:22px clamp(24px,6vw,90px);display:flex;align-items:center;justify-content:space-between;gap:24px}header img{display:block;width:min(260px,58vw);height:auto}a{color:inherit;text-underline-offset:5px}header a{color:#073526;font-size:14px}main{width:min(980px,100%);margin:auto;padding:72px 24px 80px}main::before{content:'';display:block;width:70px;height:8px;background:#9bc900;margin-bottom:42px;transform:skewX(-25deg)}.eyebrow{font-size:11px;letter-spacing:.2em;color:#c6df83;font-weight:700}h1{font-size:clamp(40px,6vw,76px);line-height:1.08;letter-spacing:-.045em;max-width:850px;margin:24px 0}p{max-width:600px;color:#cbd8cb;font-size:18px}nav{display:flex;flex-wrap:wrap;gap:16px;margin-top:34px}nav a{padding:14px 22px;min-height:48px;border:1px solid #6e8d77;text-decoration:none}nav a:first-child{color:#073526;background:#9bc900;border-color:#9bc900}a:focus-visible{outline:3px solid #d1ec8f;outline-offset:5px}header a:focus-visible{outline-color:#073526}.details{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:28px;font-size:14px}footer{border-top:1px solid #42614c;padding:24px;color:#b7cbb9;font-size:11px;letter-spacing:.09em;text-align:center}@media(prefers-reduced-motion:no-preference){main{animation:arrive .5s ease-out}@keyframes arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}@media(max-width:480px){header{padding:20px}main{padding:48px 24px}nav{display:grid}nav a{text-align:center}.details{display:grid}p{font-size:16px}}
 </style></head><body><header><img src="/brand/technicsan-white-480.webp" width="480" height="94" alt="TECHNICSAN"><a href="/${text.alternateLanguage}/" lang="${text.alternateLanguage}">${text.alternate}</a></header><main><span class="eyebrow">${text.label}</span><h1>${text.title}</h1><p>${text.message}</p><nav aria-label="Contact"><a href="tel:+905327122417">${text.call}</a><a href="mailto:hi@technicsan.com">${text.email}</a><a href="https://wa.me/905327122417">WhatsApp</a></nav><div class="details"><a href="tel:+905327122417">+90 532 712 24 17</a><a href="mailto:hi@technicsan.com">hi@technicsan.com</a></div></main><footer>OUR PRESSURE. YOUR TREASURE.</footer></body></html>`;

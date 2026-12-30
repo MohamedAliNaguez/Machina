@@ -20,7 +20,7 @@ export function schemaImages(images: Machine['images'], address: (src: string) =
           '@type': 'ImageObject',
           url: address(src),
           contentUrl: address(src),
-          // The same word in English and French.
+          // The same word in English and French; the layout translates it into Spanish.
           caption: 'Illustration',
         }
       : address(src),

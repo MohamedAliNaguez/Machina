@@ -2,13 +2,13 @@
 import { guideContext } from '../lib/guides';
 import { withBase } from '../lib/paths';
 import { getContent } from '../lib/content';
-import { l, url } from '../lib/i18n';
+import { l, translatedLocale, url } from '../lib/i18n';
 import type { EnquiryLocale } from '../lib/types';
 import { hostedEnquiryEndpoint, enquiryProvider } from '../lib/sales-email';
 import { getProductBuying } from '../data/product-buying';
-import { productName } from '../lib/localized-catalogue';
-import { frenchText } from '../lib/french-text';
-import { frenchFamilyNames, frenchGuideTitles } from '../data/french-copy';
+import { familyName, productName, recordLocale } from '../lib/localized-catalogue';
+import { languages } from '../lib/languages';
+import { frenchGuideTitles } from '../data/french-copy';
 import { getCountries, getCountryCallingCode } from 'libphonenumber-js/min';
 interface Props {
   locale: EnquiryLocale;
@@ -16,20 +16,26 @@ interface Props {
   heading?: string;
   guideId?: string;
 }
-const { locale, machineId, heading, guideId } = Astro.props;
-const catalogueLocale = locale === 'fr' ? 'en' : locale;
+const { machineId, heading, guideId } = Astro.props;
+// The form sends the language of the page, also when English components render a translated page.
+const translated = translatedLocale(Astro.url.pathname);
+const locale: EnquiryLocale = translated ?? Astro.props.locale;
+const translate = (text: string) => (translated && languages[translated].text(text)) || text;
+const catalogueLocale = recordLocale(locale);
 const { machines, settings, categories, articles } = await getContent();
 const guideOptions = articles
   .filter((a) => !a.sample && a.published.includes(catalogueLocale))
   .map((a) => guideContext(articles, a.id, catalogueLocale)!)
   .map((guide) =>
-    locale === 'fr' ? { ...guide, title: frenchGuideTitles[guide.guideId] || '' } : guide,
+    locale === 'fr'
+      ? { ...guide, title: frenchGuideTitles[guide.guideId] || '' }
+      : { ...guide, title: translate(guide.title) },
   );
 const selected = machines.find((machine) => machine.id === machineId);
 const enquiryHint = (id?: string) =>
   id
     ? getProductBuying(id, catalogueLocale)
-        ?.enquiry.map((item) => (locale === 'fr' && frenchText(item)) || item)
+        ?.enquiry.map((item) => translate(item))
         .join(' · ')
     : undefined;
 const initialHint = enquiryHint(selected?.id);
@@ -92,17 +98,14 @@ const phoneCountries = getCountries()
         {l(locale, 'Genel bilgi talebi', 'General enquiry', 'Demande générale')}
       </option>
       {categories.map((category) => (
-        <optgroup
-          label={locale === 'fr' ? frenchFamilyNames[category.id] : category.name[catalogueLocale]}
-          lang={locale}
-        >
+        <optgroup label={familyName(category, locale)} lang={locale}>
           {machines
             .filter((m) => m.published.includes(catalogueLocale) && m.categoryId === category.id)
             .map((m) => (
               <option
                 value={m.id}
                 selected={m.id === machineId}
-                data-model={locale === 'fr' ? productName(m, locale) : m.model}
+                data-model={translated ? productName(m, locale) : m.model}
                 data-family={m.categoryId}
                 data-image={m.images[0] ? withBase(m.images[0].src) : undefined}
                 data-sample={m.sample}
@@ -161,7 +164,7 @@ const phoneCountries = getCountries()
           {phoneCountries.map(({ country, name, dialCode }) => (
             <option
               value={country}
-              selected={country === (locale === 'fr' ? 'FR' : 'TR')}
+              selected={country === l(locale, 'TR', 'TR', 'FR', 'ES')}
               data-dial-code={dialCode}
             >
               {dialCode} {name}
@@ -341,12 +344,11 @@ const phoneCountries = getCountries()
       params.delete('product');
       params.delete('machine');
       history.replaceState(null, '', location.pathname + (params.size ? '?' + params : ''));
-      const alternate = document.querySelector<HTMLAnchorElement>('.languages a');
-      if (alternate) {
-        const target = new URL(alternate.href);
+      for (const link of document.querySelectorAll<HTMLAnchorElement>('.languages a')) {
+        const target = new URL(link.href);
         target.searchParams.delete('product');
         target.searchParams.delete('machine');
-        alternate.href = target.href;
+        link.href = target.href;
       }
     });
     form.addEventListener('reset', () => queueMicrotask(update));

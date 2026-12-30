@@ -1,4 +1,4 @@
-import { l } from '../lib/i18n';
+import { l, scriptLocale } from '../lib/localize';
 import { validateEnquiry } from '../lib/enquiry-validation';
 import { parseInternationalPhone } from '../lib/phone';
 import { siloCapacityGroups, siloCapacityLabel } from '../data/silo-capacity-groups';
@@ -13,8 +13,7 @@ function requestId() {
 export function initEnquiryForm() {
   const form = document.querySelector<HTMLFormElement>('[data-enquiry-form]');
   if (!form) return;
-  const locale =
-    form.dataset.locale === 'tr' || form.dataset.locale === 'fr' ? form.dataset.locale : 'en';
+  const locale = scriptLocale(form.dataset.locale);
   const tr = locale === 'tr';
   const emailDelivery = form.dataset.delivery === 'formspree';
   const status = form.querySelector<HTMLElement>('[data-form-status]')!;
@@ -35,7 +34,13 @@ export function initEnquiryForm() {
   if (guide?.title && context) {
     context.hidden = false;
     context.textContent =
-      l(locale, 'İlgili rehber: ', 'Related guide: ', 'Guide associé\u00a0: ') + guide.title;
+      l(
+        locale,
+        'İlgili rehber: ',
+        'Related guide: ',
+        'Guide associé\u00a0: ',
+        'Guía relacionada: ',
+      ) + guide.title;
   }
 
   const selected = params.get('product') || params.get('machine');
@@ -54,7 +59,13 @@ export function initEnquiryForm() {
     if (familyName && context) {
       context.hidden = false;
       context.textContent =
-        l(locale, 'Ürün grubu: ', 'Product family: ', 'Famille d’équipements\u00a0: ') + familyName;
+        l(
+          locale,
+          'Ürün grubu: ',
+          'Product family: ',
+          'Famille d’équipements\u00a0: ',
+          'Familia de equipos: ',
+        ) + familyName;
     }
   }
   if (location.hash === '#sales-enquiry' && (select.value || familyId || guide)) {
@@ -74,12 +85,16 @@ export function initEnquiryForm() {
   }
   const textarea = form.elements.namedItem('message') as HTMLTextAreaElement;
   if (siloCapacity && !textarea.value) {
-    const capacity = siloCapacityLabel(siloCapacity.capacities, tr ? 'tr' : 'en');
+    const capacity = siloCapacityLabel(siloCapacity.capacities, tr ? 'tr' : 'en').replaceAll(
+      ',',
+      locale === 'es' ? '' : locale === 'fr' ? '\u202f' : ',',
+    );
     textarea.value = l(
       locale,
       `${capacity} çimento silosu kapasite grubu için teklif almak istiyorum.`,
       `I'd like a quote for the ${capacity} cement silo capacity group.`,
       `Je souhaite un devis pour un silo à ciment dans la gamme ${capacity}.`,
+      `Deseo una cotización para un silo de cemento del grupo de capacidad ${capacity}.`,
     );
   }
   const phoneInput = form.elements.namedItem('phone') as HTMLInputElement;
@@ -115,6 +130,7 @@ export function initEnquiryForm() {
         'Güvenlik kontrolü yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.',
         'The security check could not load. Check your connection and reload.',
         'Le contrôle de sécurité n’a pas pu se charger. Vérifiez votre connexion et rechargez la page.',
+        'No se pudo cargar el control de seguridad. Compruebe su conexión y vuelva a cargar la página.',
       );
 
       status.className = 'form-status error';
@@ -149,24 +165,28 @@ export function initEnquiryForm() {
               'Bu alanı doldurun.',
               'Please complete this field.',
               'Renseignez ce champ.',
+              'Complete este campo.',
             ),
             contact: l(
               locale,
               'Geçerli bir e-posta veya telefon girin.',
               'Enter a valid email address or phone number.',
               'Saisissez une adresse e-mail ou un numéro de téléphone valide.',
+              'Escriba un correo electrónico o un número de teléfono válido.',
             ),
             invalid: l(
               locale,
               'Bilgiyi kontrol edin.',
               'Check this value.',
               'Vérifiez cette information.',
+              'Revise este dato.',
             ),
             length: l(
               locale,
               '10–4.000 karakter girin.',
               'Enter 10–4,000 characters.',
               'Saisissez entre 10 et 4 000 caractères.',
+              'Escriba entre 10 y 4000 caracteres.',
             ),
           }[code];
         }
@@ -177,6 +197,7 @@ export function initEnquiryForm() {
         'Lütfen işaretli alanları kontrol edin.',
         'Please check the highlighted fields.',
         'Vérifiez les champs signalés.',
+        'Revise los campos señalados.',
       );
       status.className = 'form-status error';
       return;
@@ -187,7 +208,7 @@ export function initEnquiryForm() {
     busy = true;
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
-    label.textContent = l(locale, 'Gönderiliyor…', 'Sending…', 'Envoi en cours…');
+    label.textContent = l(locale, 'Gönderiliyor…', 'Sending…', 'Envoi en cours…', 'Enviando…');
     status.textContent = '';
     status.className = 'form-status';
     try {
@@ -198,8 +219,15 @@ export function initEnquiryForm() {
             ...validation.value,
             ...(validation.value.email ? { email: validation.value.email } : { email: undefined }),
             product:
-              productName || l(locale, 'Genel bilgi talebi', 'General enquiry', 'Demande générale'),
-            _subject: `TECHNICSAN · ${productName || l(locale, 'Satış talebi', 'Sales enquiry', 'Demande commerciale')}`,
+              productName ||
+              l(
+                locale,
+                'Genel bilgi talebi',
+                'General enquiry',
+                'Demande générale',
+                'Consulta general',
+              ),
+            _subject: `TECHNICSAN · ${productName || l(locale, 'Satış talebi', 'Sales enquiry', 'Demande commerciale', 'Consulta comercial')}`,
             page: document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href,
             reference: key,
             ...(guide ? { guide: guide.guideId, product_family: guide.family } : {}),
@@ -234,12 +262,14 @@ export function initEnquiryForm() {
             'Örnek talebiniz yerel önizlemeye kaydedildi. Satış e-postası gönderilmedi.',
             'Your sample enquiry was saved to the local preview. No sales email was sent.',
             'Votre demande de test a été enregistrée dans l’aperçu local. Aucun e-mail commercial n’a été envoyé.',
+            'Su consulta de prueba se guardó en la vista previa local. No se envió ningún correo.',
           )
         : l(
             locale,
             'Talebiniz kaydedildi. Satış ekibi sizinle iletişime geçecektir.',
             'Your enquiry has been received. Sales will contact you.',
             'Votre demande a bien été reçue. Notre service commercial vous contactera.',
+            'Hemos recibido su consulta. Nuestro equipo de ventas se pondrá en contacto con usted.',
           );
       status.className = 'form-status success';
       window.dispatchEvent(
@@ -268,18 +298,21 @@ export function initEnquiryForm() {
           'Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar deneyin.',
           'Too many attempts. Please try again in a few minutes.',
           'Trop de tentatives. Réessayez dans quelques minutes.',
+          'Demasiados intentos. Vuelva a intentarlo en unos minutos.',
         ),
         challenge: l(
           locale,
           'Güvenlik kontrolünü tamamlayıp tekrar deneyin.',
           'Complete the security check and try again.',
           'Terminez le contrôle de sécurité, puis réessayez.',
+          'Complete el control de seguridad y vuelva a intentarlo.',
         ),
         unavailable: l(
           locale,
           'Talep hizmetine şu anda ulaşılamıyor. Bilgileriniz formda korunuyor; yeniden deneyin.',
           'The enquiry service is unavailable. Your information is preserved; please retry.',
           'Le service est indisponible. Vos informations restent dans le formulaire. Vous pouvez réessayer.',
+          'El servicio de consultas no está disponible. Sus datos siguen en el formulario; vuelva a intentarlo.',
         ),
       };
       status.textContent =
@@ -290,6 +323,7 @@ export function initEnquiryForm() {
               'Gönderim doğrulanamadı. Bilgileriniz korunuyor; tekrar deneyebilirsiniz.',
               'Submission could not be confirmed. Your information is preserved; you can retry.',
               'L’envoi n’a pas pu être confirmé. Vos informations restent dans le formulaire. Vous pouvez réessayer.',
+              'No se pudo confirmar el envío. Sus datos siguen en el formulario; puede volver a intentarlo.',
             );
       status.className = 'form-status error';
     } finally {

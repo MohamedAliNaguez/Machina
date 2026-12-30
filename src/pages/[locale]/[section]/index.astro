@@ -4,6 +4,7 @@ import Catalogue from '../../../components/Catalogue.astro';
 import FrenchContact from '../../../components/FrenchContact.astro';
 import InformationPage from '../../../components/InformationPage.astro';
 import { paths, url, type Section } from '../../../lib/i18n';
+import { translatedLocales } from '../../../lib/site-locales';
 export function getStaticPaths() {
   const sections = (Object.keys(paths) as Section[]).filter((section) => section !== 'categories');
   return [
@@ -11,13 +12,15 @@ export function getStaticPaths() {
       params: { locale: 'en', section: paths[section].en },
       props: { section },
     })),
-    // Brands has nothing to show yet, so it has no French address.
-    ...sections
-      .filter((section) => section !== 'brands')
-      .map((section) => ({
-        params: { locale: 'fr', section: url('fr', section).split('/').at(-2) },
-        props: { section },
-      })),
+    // Brands has nothing to show yet, so it has no address in the other languages.
+    ...translatedLocales.flatMap((locale) =>
+      sections
+        .filter((section) => section !== 'brands')
+        .map((section) => ({
+          params: { locale, section: url(locale, section).split('/').at(-2) },
+          props: { section },
+        })),
+    ),
   ];
 }
 const { locale } = Astro.params;
@@ -25,7 +28,7 @@ const { section } = Astro.props as { section: Section };
 const french = locale === 'fr';
 ---
 
-{/* The layout translates English components on French pages. */}
+{/* The layout translates English components on French and Spanish pages. */}
 {section === 'machines' ? (
   <Catalogue locale={french ? 'fr' : 'en'} />
 ) : section === 'guides' ? (

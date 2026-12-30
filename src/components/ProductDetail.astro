@@ -18,9 +18,9 @@ import '../styles/catalogue-showroom.css';
 import { directContactLinks } from '../lib/contact';
 import { withBase } from '../lib/paths';
 import { getContent } from '../lib/content';
-import { isFrenchPath, l, labels, url } from '../lib/i18n';
+import { l, labels, translatedLocale, url } from '../lib/i18n';
 import { productName } from '../lib/localized-catalogue';
-import { frenchLink, frenchRoutes } from '../lib/french-routes';
+import { translatedLink } from '../lib/page-routes';
 import type { Locale, Machine } from '../lib/types';
 import { schemaImages } from '../lib/schema-images';
 import { getSourceReview } from '../lib/source-review';
@@ -181,12 +181,13 @@ const photoSizes =
   '(max-width: 1250px) calc(59vw - 50px), min(calc(63vw - 60px), 880px)';
 const portraitSilo = isSilo && (photo?.dimensions?.height ?? 0) > (photo?.dimensions?.width ?? 0);
 // Messages to sales are written in the language of the page.
-const contactLocale = isFrenchPath(Astro.url.pathname) ? 'fr' : locale;
+const translated = translatedLocale(Astro.url.pathname);
+const contactLocale = translated ?? locale;
 const productPath = url(locale, 'machines', product.slug[locale]);
 const contactProduct = {
   name: productName(product, contactLocale),
   url: new URL(
-    contactLocale === 'fr' ? frenchLink(frenchRoutes(content))(productPath) : productPath,
+    translated ? translatedLink(content, translated)(productPath) : productPath,
     import.meta.env.DEV
       ? Astro.url.origin
       : import.meta.env.PUBLIC_SITE_URL || 'https://technicsan.com',

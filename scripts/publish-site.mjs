@@ -5,7 +5,7 @@
  *   npm run site:publish             publish if something changed
  *   npm run site:publish -- --check  build and report what would change, without publishing
  *
- * Exit codes: 0 done or nothing to do, 2 French text missing, 1 anything else.
+ * Exit codes: 0 done or nothing to do, 2 French or Spanish text missing, 1 anything else.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -60,7 +60,7 @@ const must = (result) => {
 const tsx = 'node_modules/tsx/dist/cli.mjs';
 const build = async () => {
   const result = await run('build', ['scripts/cloudflare-pages.mjs', 'build']);
-  const missing = result.output.indexOf('French is incomplete');
+  const missing = result.output.indexOf('Translations are incomplete');
   if (missing !== -1) stop(result.output.slice(missing).trim(), 2);
   must(result);
 };
@@ -144,7 +144,7 @@ process.on('exit', stopServer);
 const baseURL = 'http://127.0.0.1:4331';
 let ready = false;
 for (let attempt = 0; attempt < 90 && !ready; attempt++) {
-  ready = await fetch(`${baseURL}/fr/`).then(
+  ready = await fetch(`${baseURL}/es/`).then(
     (response) => response.ok,
     () => false,
   );

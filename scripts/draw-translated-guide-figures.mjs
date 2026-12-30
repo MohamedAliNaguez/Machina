@@ -1,7 +1,7 @@
 /**
- * French versions of the guide figures, made from the English SVG files that
+ * French and Spanish versions of the guide figures, made from the English SVG files that
  * draw-unloading-figures.py and draw-silo-figures.py write. Run again after changing those. Needs a Chromium browser:
- * set PLAYWRIGHT_CHROMIUM_EXECUTABLE to use an installed one.
+ * set PLAYWRIGHT_CHROMIUM_EXECUTABLE to use an installed one. Name languages (fr, es) to draw only those.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -12,11 +12,11 @@ const folder = fileURLToPath(new URL('../public/images/guides/', import.meta.url
 const series = (number) => ({
   [`TECHNICSAN  /  ENGINEERING SERIES  /  FIGURE ${number}`]: `TECHNICSAN  /  DOSSIER TECHNIQUE  /  FIGURE ${number}`,
 });
-// A label is its French text, or [text, x, anchor] for lines that English placed by width (anchor: middle by default).
-const figures = [
+// A label is its translated text, or [text, x, anchor] for lines that English placed by width (anchor: middle by default).
+const frenchFigures = [
   {
     english: 'pneumatic-unloading-system',
-    french: 'systeme-depotage-pneumatique-ciment',
+    file: 'systeme-depotage-pneumatique-ciment',
     labels: {
       ...series('01'),
       'A complete pneumatic unloading system': 'Un système de dépotage pneumatique complet',
@@ -41,7 +41,7 @@ const figures = [
   },
   {
     english: 'discharge-rate-turnaround',
-    french: 'temps-depotage-citerne-ciment',
+    file: 'temps-depotage-citerne-ciment',
     labels: {
       ...series('02'),
       'Discharge rate and vehicle turnaround': 'Débit de dépotage et temps d’immobilisation',
@@ -61,7 +61,7 @@ const figures = [
   },
   {
     english: 'annual-fleet-time',
-    french: 'temps-libere-flotte-citernes',
+    file: 'temps-libere-flotte-citernes',
     labels: {
       ...series('03'),
       'What 30 minutes can mean across a fleet': 'Ce que représentent 30 minutes pour une flotte',
@@ -87,7 +87,7 @@ const figures = [
   },
   {
     english: 'silo-usable-inventory',
-    french: 'stock-utile-silo-ciment',
+    file: 'stock-utile-silo-ciment',
     labels: {
       ...series('01'),
       'Nominal volume is not usable inventory': 'Le volume nominal n’est pas le stock utile',
@@ -110,7 +110,7 @@ const figures = [
   },
   {
     english: 'silo-demand-delivery',
-    french: 'stock-cible-livraison-silo',
+    file: 'stock-cible-livraison-silo',
     labels: {
       ...series('02'),
       'Plan for demand and the delivery': 'Prévoir la consommation et la livraison',
@@ -135,7 +135,7 @@ const figures = [
   },
   {
     english: 'silo-density-sensitivity',
-    french: 'densite-ciment-capacite-silo',
+    file: 'densite-ciment-capacite-silo',
     labels: {
       ...series('03'),
       'Bulk density changes the inventory': 'La densité apparente modifie le stock',
@@ -150,11 +150,153 @@ const figures = [
     },
   },
 ];
-/** Text that reads the same in French. */
+const spanishSeries = (number) => ({
+  [`TECHNICSAN  /  ENGINEERING SERIES  /  FIGURE ${number}`]: `TECHNICSAN  /  SERIE TÉCNICA  /  FIGURA ${number}`,
+});
+const spanishFigures = [
+  {
+    english: 'pneumatic-unloading-system',
+    file: 'sistema-descarga-neumatica-cemento',
+    labels: {
+      ...spanishSeries('01'),
+      'A complete pneumatic unloading system': 'Un sistema completo de descarga neumática',
+      'Four connected systems. One compatible installation.':
+        'Cuatro sistemas conectados. Una sola instalación compatible.',
+      'Air supply': 'Suministro de aire',
+      'Ventilation & protection': 'Ventilación y protección',
+      RECEIVING: ['SILO', 743.08],
+      SILO: ['RECEPTOR', 743.08],
+      'TANKER VESSEL': 'TANQUE DE LA CISTERNA',
+      'Air distribution': 'Distribución de aire',
+      'Discharge pipeline': ['Tubería de descarga', 512],
+      Compressor: 'Compresor',
+      'Tanker vessel': 'Tanque de la cisterna',
+      'Discharge line': 'Tubería',
+      'Receiving silo': 'Silo receptor',
+      'Conceptual illustration · Not to scale · Not an operating or installation drawing':
+        'Ilustración conceptual · Sin escala · No es un plano de operación ni de instalación',
+      'Equipment ratings, ventilation and protection require project-specific verification.':
+        'Las características, la ventilación y la protección deben comprobarse en cada proyecto.',
+    },
+  },
+  {
+    english: 'discharge-rate-turnaround',
+    file: 'tiempo-descarga-cisterna-cemento',
+    labels: {
+      ...spanishSeries('02'),
+      'Discharge rate and vehicle turnaround': 'Velocidad de descarga y tiempo del vehículo',
+      'Scenario: 25-tonne payload + 15 minutes of additional handling':
+        'Escenario: carga útil de 25 toneladas + 15 minutos de operaciones adicionales',
+      'Assumed average material discharge rate': 'Velocidad media de descarga supuesta',
+      'Total turnaround (minutes)': 'Tiempo total (minutos)',
+      '52.5 min': '52,5 min',
+      '33.75 min': '33,75 min',
+      'Material transfer': 'Descarga',
+      'Additional handling': 'Operaciones adicionales',
+      'Total turnaround = payload ÷ discharge rate × 60 + additional handling':
+        'Tiempo total = carga útil ÷ velocidad de descarga × 60 + operaciones adicionales',
+      'Mathematical scenarios only · Actual discharge performance requires a project-specific assessment.':
+        'Solo escenarios de cálculo · El rendimiento real exige una evaluación propia del proyecto.',
+    },
+  },
+  {
+    english: 'annual-fleet-time',
+    file: 'tiempo-liberado-flota-cisternas',
+    labels: {
+      ...spanishSeries('03'),
+      'What 30 minutes can mean across a fleet': 'Lo que suponen 30 minutos para una flota',
+      'Scenario: 5 vehicles × 300 annual deliveries per vehicle = 1,500 deliveries':
+        'Escenario: 5 vehículos × 300 entregas al año por vehículo = 1500 entregas',
+      1000: '1000',
+      1250: '1250',
+      1500: '1500',
+      1750: '1750',
+      2000: '2000',
+      'Annual vehicle-hours occupied by turnaround': 'Horas de vehículo ocupadas al año',
+      Current: ['Actual', 150],
+      Target: ['Objetivo', 150],
+      '1,875 h': '1875 h',
+      '1,125 h': '1125 h',
+      released: ['liberadas', 602.44],
+      'VEHICLE-HOURS RELEASED PER YEAR': 'HORAS DE VEHÍCULO LIBERADAS AL AÑO',
+      'Time released = vehicles × annual deliveries per vehicle × minutes released per delivery ÷ 60':
+        'Tiempo liberado = vehículos × entregas al año por vehículo × minutos liberados por entrega ÷ 60',
+      'Illustrative scenario · Released time and economic value do not automatically become cash savings.':
+        'Escenario de ejemplo · El tiempo liberado no se convierte automáticamente en ahorro de dinero.',
+    },
+  },
+  {
+    english: 'silo-usable-inventory',
+    file: 'existencias-utiles-silo-cemento',
+    labels: {
+      ...spanishSeries('01'),
+      'Nominal volume is not usable inventory': 'El volumen nominal no son existencias útiles',
+      'Scenario: 80 m³ × 1.20 t/m³ · 90% assumed fill · 4 t unavailable allowance':
+        'Escenario: 80 m³ × 1,20 t/m³ · llenado supuesto del 90 % · 4 t no disponibles',
+      'Calculated material mass (tonnes)': 'Masa de material calculada (toneladas)',
+      'Full geometric': ['Volumen', 234, 'end'],
+      'volume basis': ['geométrico total', 234, 'end'],
+      'At assumed': ['Con el llenado', 234, 'end'],
+      'filling fraction': ['supuesto', 234, 'end'],
+      'Estimated usable': ['Existencias', 234, 'end'],
+      inventory: ['útiles estimadas', 234, 'end'],
+      '96 × 0.90 = 86.4 t': '96 × 0,90 = 86,4 t',
+      '86.4 − 4 = 82.4 t usable': '86,4 − 4 = 82,4 t útiles',
+      'Illustrative volume calculation · 90% is not a universal safe filling recommendation':
+        'Ejemplo de cálculo · El 90 % no es una recomendación general de llenado seguro',
+      'Approved fill level, permissible stored mass and structural limits require separate verification.':
+        'Compruebe por separado el nivel aprobado, la masa admisible y los límites de la estructura.',
+    },
+  },
+  {
+    english: 'silo-demand-delivery',
+    file: 'demanda-entrega-silo-cemento',
+    labels: {
+      ...spanishSeries('02'),
+      'Plan for demand and the delivery': 'Prever el consumo y la entrega',
+      'Conservative scenario: a complete tanker arrives at the reorder point':
+        'Escenario prudente: una cisterna completa llega en el punto de pedido',
+      'Working inventory target (tonnes)': 'Objetivo de existencias (toneladas)',
+      Reserve: ['Reserva', 138.24],
+      'Lead-time demand': ['Consumo hasta la entrega', 358.56],
+      'Full delivery': ['Entrega completa', 633.96],
+      'Reorder point': 'Punto de pedido',
+      'Working inventory': '',
+      target: 'Objetivo, con la entrega incluida',
+      'Nominal volume': '',
+      required: 'Volumen nominal necesario',
+      '32 t/day · 1-day lead time · 0.5-day reserve · 28 t delivery':
+        '32 t/día · plazo de 1 día · reserva de 0,5 días · entrega de 28 t',
+      'Nominal volume = (76 t target + 4 t unavailable) ÷ (1.20 t/m³ × 0.90)':
+        'Volumen nominal = (76 t de objetivo + 4 t no disponibles) ÷ (1,20 t/m³ × 0,90)',
+      'Illustrative planning only · Verify actual receiving capacity before every delivery.':
+        'Solo un ejemplo de cálculo · Compruebe el espacio disponible antes de cada entrega.',
+    },
+  },
+  {
+    english: 'silo-density-sensitivity',
+    file: 'densidad-cemento-capacidad-silo',
+    labels: {
+      ...spanishSeries('03'),
+      'Bulk density changes the inventory': 'La densidad aparente cambia las existencias',
+      'Scenario: 80 m³ nominal volume · 90% assumed fill · 4 t unavailable allowance':
+        'Escenario: volumen nominal de 80 m³ · llenado supuesto del 90 % · 4 t no disponibles',
+      'Hypothetical bulk density (t/m³)': 'Densidad aparente hipotética (t/m³)',
+      'Estimated usable inventory (tonnes)': 'Existencias útiles estimadas (toneladas)',
+      'Usable inventory = nominal volume × bulk density × assumed fill fraction − unavailable allowance':
+        'Existencias útiles = volumen nominal × densidad aparente × llenado supuesto − material no disponible',
+      'Hypothetical densities · Volume needs and structural loading must both be assessed.':
+        'Densidades hipotéticas · Evalúe tanto el volumen necesario como las cargas en la estructura.',
+    },
+  },
+];
+const languages = { fr: frenchFigures, es: spanishFigures };
+const chosen = process.argv.slice(2).filter((code) => languages[code]);
+
+/** Text that reads the same, apart from the decimal comma. */
 const unchanged = /^\d+(?:\.\d+)?(?: (?:t\/h|min|h|t|m³))?$/;
 const nonBreaking = (text) => text.replace(/(?<=\d) (?=\d{3}|%)| (?=[:÷×])/g, '\u00a0');
 
-await mkdir(`${folder}fr`, { recursive: true });
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined,
 });
@@ -162,7 +304,11 @@ const page = await browser.newPage({
   viewport: { width: 1200, height: 800 },
   deviceScaleFactor: 2,
 });
-for (const { english, french, labels } of figures) {
+const work = (chosen.length ? chosen : Object.keys(languages)).flatMap((code) =>
+  languages[code].map((figure) => ({ ...figure, code })),
+);
+for (const { english, file, labels, code } of work) {
+  await mkdir(`${folder}${code}`, { recursive: true });
   const unused = new Set(Object.keys(labels));
   const source = await readFile(`${folder}${english}.svg`, 'utf8');
   const svg = source
@@ -172,7 +318,7 @@ for (const { english, french, labels } of figures) {
       if (label === undefined) {
         if (unchanged.test(text))
           return match.replace(`>${escaped}<`, `>${escaped.replace('.', ',')}<`);
-        throw new Error(`${english}: add the French label for "${text}"`);
+        throw new Error(`${english}: add the ${code} label for "${text}"`);
       }
       unused.delete(text);
       const [value, centre, anchor = 'middle'] = Array.isArray(label) ? label : [label];
@@ -184,13 +330,13 @@ for (const { english, french, labels } of figures) {
     .replaceAll("'DejaVu Sans'", "'DejaVu Sans', Verdana, sans-serif")
     .replace(/[ \t]+$/gm, '');
   if (unused.size) throw new Error(`${english}: labels not found: ${[...unused].join(', ')}`);
-  await writeFile(`${folder}fr/${french}.svg`, svg);
+  await writeFile(`${folder}${code}/${file}.svg`, svg);
   await page.setContent(
     `<style>body{margin:0}svg{display:block;width:1200px;height:800px}</style>${svg.slice(svg.indexOf('<svg'))}`,
   );
   await sharp(await page.screenshot())
     .webp({ quality: 90 })
-    .toFile(`${folder}fr/${french}.webp`);
+    .toFile(`${folder}${code}/${file}.webp`);
 }
 await browser.close();
-console.log(`Wrote ${figures.length} French figures to ${folder}fr`);
+console.log(`Wrote ${work.length} figures to ${folder}`);

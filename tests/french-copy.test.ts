@@ -4,8 +4,8 @@ import { existsSync } from 'node:fs';
 import { frenchFamilyNames, frenchGuideLinks, frenchGuideTitles } from '../src/data/french-copy';
 import { frenchGuides } from '../src/data/french-guides';
 import { frenchProductPages, frenchPageSearch } from '../src/data/french-products';
-import { frenchHtml, visibleText } from '../src/lib/french-html';
-import { frenchText } from '../src/lib/french-text';
+import { translateHtml, visibleText } from '../src/lib/translated-html';
+import { french, frenchText } from '../src/lib/french-text';
 import {
   frenchFamilies,
   frenchLpgGroups,
@@ -67,9 +67,9 @@ test('every product, guide and page has French search text of a usable length', 
 test('every French guide has a title, a link label and its own figures', () => {
   for (const [id, guide] of Object.entries(frenchGuides)) {
     assert.ok(frenchGuideTitles[id] && frenchGuideLinks[id], id);
-    for (const [english, french] of Object.entries(guide!.figures)) {
+    for (const [english, translated] of Object.entries(guide!.figures)) {
       if (english.startsWith('/images/guides/')) assert.ok(existsSync(`public${english}`), english);
-      assert.ok(existsSync(`public${french}`), french);
+      assert.ok(existsSync(`public${translated}`), translated);
     }
   }
 });
@@ -89,9 +89,10 @@ test('French pages translate text, attributes and links but keep marked English 
     link: (href: string) => (href === '/en/contact/' ? '/fr/contact/' : href),
     figures: true,
   };
-  const html = frenchHtml(
+  const html = translateHtml(
     '<a href="/en/contact/" hreflang="en" aria-label="Close">Close</a><span lang="en">Close</span><script>const a = "Close";</script>',
     options,
+    french,
   );
   assert.match(html, /<a href="\/fr\/contact\/"[^>]*aria-label="Fermer"[^>]*>Fermer<\/a>/);
   assert.doesNotMatch(html, /hreflang/);

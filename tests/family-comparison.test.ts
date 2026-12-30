@@ -4,7 +4,7 @@ import { repositoryContent } from '../src/data/repository';
 import { familyComparison, lpgTankSizes } from '../src/lib/family-comparison';
 import { familyProducts } from '../src/lib/family-products';
 
-const compare = (family: string, locale: 'en' | 'fr' | 'tr' = 'en') =>
+const compare = (family: string, locale: 'en' | 'fr' | 'es' | 'tr' = 'en') =>
   familyComparison(family, familyProducts(repositoryContent.machines, family, 'en'), locale);
 
 test('family tables only repeat specifications published for the products', () => {
@@ -48,6 +48,13 @@ test('French tables have French labels and number formats; other families have n
   assert.ok(!JSON.stringify(table).includes('10,200'));
   assert.equal(compare('silos'), undefined);
   assert.equal(compare('compressors', 'tr'), undefined);
+});
+
+test('Spanish tables have Spanish labels and number formats', () => {
+  const table = compare('compressors', 'es')!;
+  assert.equal(table.heading, 'Especificaciones de los compresores BNB 72 y BNB 102');
+  assert.ok(table.rows.some(({ label }) => label === 'Potencia del motor'));
+  assert.ok(!JSON.stringify(table).includes('10,200'));
 });
 
 test('LPG tank sizes are exact conversions of the published sizes', () => {

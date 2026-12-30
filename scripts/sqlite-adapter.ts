@@ -7,12 +7,14 @@ export function createLocalDatabase(path = ':memory:') {
   sqlite.exec('BEGIN IMMEDIATE');
   try {
     const version = sqlite.prepare('PRAGMA user_version').get()?.user_version;
-    if (version === 0) {
-      sqlite.exec(
-        readFileSync(new URL('../migrations/0002_french_enquiries.sql', import.meta.url), 'utf8'),
-      );
-      sqlite.exec('PRAGMA user_version = 1');
-    }
+    for (const [index, file] of [
+      '0002_french_enquiries.sql',
+      '0003_spanish_enquiries.sql',
+    ].entries())
+      if (Number(version) <= index) {
+        sqlite.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), 'utf8'));
+        sqlite.exec(`PRAGMA user_version = ${index + 1}`);
+      }
     sqlite.exec('COMMIT');
   } catch (error) {
     sqlite.exec('ROLLBACK');

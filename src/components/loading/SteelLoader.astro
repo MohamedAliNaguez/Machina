@@ -15,6 +15,7 @@ const introText = l(
   'Beş ürün grubu · Tek TECHNICSAN',
   'TECHNICSAN equipment portfolio',
   'Six familles d’équipements · Un seul TECHNICSAN',
+  'Seis familias de equipos · Un solo TECHNICSAN',
 );
 ---
 
@@ -30,6 +31,7 @@ const introText = l(
     'Çelik açılış önizlemesi',
     'Steel reveal preview',
     'Aperçu de l’animation',
+    'Vista previa de la animación',
   )}
   hidden
 >
@@ -38,7 +40,14 @@ const introText = l(
     <Brand variant="light" decorative deferred />
   </div>
   <span class="steel-loader-corner" aria-hidden="true">
-    TECHNICSAN / {l(locale, 'BASINÇ ODAĞIMIZDA', 'PRESSURE AT THE CORE', 'LA PRESSION AU CŒUR')}
+    TECHNICSAN /{' '}
+    {l(
+      locale,
+      'BASINÇ ODAĞIMIZDA',
+      'PRESSURE AT THE CORE',
+      'LA PRESSION AU CŒUR',
+      'LA PRESIÓN EN EL CENTRO',
+    )}
   </span>
   <div class="steel-loader-status">
     <span data-loader-status>{introText}</span>
@@ -52,10 +61,17 @@ const introText = l(
       'Cement bulker / LPG / Compressors / Mixers / Silos',
       'Bulk transport / Storage / Mixing / Compressed air',
       'Citernes à ciment / GPL / Compresseurs / Malaxeurs / Silos / Carburant',
+      'Cisternas de cemento / GLP / Compresores / Hormigoneras / Silos / Combustible',
     )}
   </span>
   <button class="steel-loader-skip" type="button" data-loader-dismiss>
-    {l(locale, 'Web sitesine devam et', 'Continue to website', 'Accéder au site')}
+    {l(
+      locale,
+      'Web sitesine devam et',
+      'Continue to website',
+      'Accéder au site',
+      'Continuar al sitio web',
+    )}
   </button>
 </div>
 <script src="../../scripts/steel-loader.ts"></script>

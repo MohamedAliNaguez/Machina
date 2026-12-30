@@ -19,7 +19,13 @@ const links = directContactLinks(settings, locale, product);
     class="direct-contact"
     data-layout={layout}
     data-theme={theme}
-    aria-label={l(locale, 'Doğrudan iletişim', 'Direct contact', 'Contact direct')}
+    aria-label={l(
+      locale,
+      'Doğrudan iletişim',
+      'Direct contact',
+      'Contact direct',
+      'Contacto directo',
+    )}
   >
     {links.map((link) => (
       <div class="direct-contact-channel">
@@ -33,7 +39,13 @@ const links = directContactLinks(settings, locale, product);
           {link.value}
           {link.channel === 'whatsapp' && (
             <span class="sr-only">
-              {l(locale, ' (yeni sekme)', ' (new tab)', ' (nouvel onglet)')}
+              {l(
+                locale,
+                ' (yeni sekme)',
+                ' (new tab)',
+                ' (nouvel onglet)',
+                ' (se abre en una pestaña nueva)',
+              )}
             </span>
           )}
         </a>

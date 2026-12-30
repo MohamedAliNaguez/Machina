@@ -1,6 +1,6 @@
 /**
  * Opens every sitemap page on a phone and a desktop screen and fails on script errors, missing files,
- * sideways scrolling, a wrong language or English text left on a French page after its scripts have run.
+ * sideways scrolling, a wrong language or English text left on a French or Spanish page after its scripts have run.
  * Checks the finished build in dist, or the live site with --live. Enquiries and analytics are blocked.
  */
 import { createServer } from 'node:http';
@@ -121,11 +121,11 @@ await Promise.all(Array.from({ length: 6 }, check));
 await browser.close();
 server?.close();
 
-// Names, codes and figures that read the same in both languages.
+// Names, codes and figures that read the same in English and French or Spanish.
 const shared =
-  /^(?:(?:© ?\d* ?)?TECHNICSAN\b.*|(?:BNB|DN|EN|AD|ASTM|HL|S\d{3})[\w\s./,-]*|WhatsApp|Menu|Guides|Contact|Silos|[^@\s]+@\S+|.*protected\]?|[^\p{L}]*(?:mm|kg|bar|min|tonnes)?[^\p{L}]*)$/u;
+  /^(?:(?:© ?\d* ?)?TECHNICSAN\b.*|(?:BNB|DN|EN|AD|ASTM|HL|S\d{3})[\w\s./,-]*|WhatsApp|Menu|Guides|Contact|Silos|Material|[^@\s]+@\S+|.*protected\]?|[^\p{L}]*(?:mm|kg|bar|min|tonnes)?[^\p{L}]*)$/u;
 let compared = 0;
-for (const page of pages.filter((entry) => entry.path.startsWith('/fr/'))) {
+for (const page of pages.filter((entry) => !entry.path.startsWith('/en/'))) {
   if (!page.english) {
     problems.push(`${page.path}: no English equivalent in the sitemap`);
     continue;
@@ -142,5 +142,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `Page check passed: ${pages.length} pages on phone and desktop, ${compared} French texts compared with English.`,
+  `Page check passed: ${pages.length} pages on phone and desktop, ${compared} French and Spanish texts compared with English.`,
 );

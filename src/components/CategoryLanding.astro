@@ -432,7 +432,7 @@ const selectionGuides = selection
         .map((g) => (
           <p>
             <a class="text-link" href={guideUrl(g)}>
-              {locale === 'fr' ? frenchGuideLink(g) : g.title[locale]}
+              {locale === 'fr' ? frenchGuideLink(g) : g.title[record]}
             </a>
           </p>
         ))}
