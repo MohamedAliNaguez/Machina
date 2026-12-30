@@ -23,13 +23,19 @@ test('real photos are given to search engines without the illustrations', () => 
     [address('/a.webp')],
   );
 });
-test('a product with no real photo gives its illustrations, marked as illustrations', () => {
+test('a product with no picture marked as a photo gives the pictures it has', () => {
   assert.deepEqual(
     schemaImages(
       [picture('/a.webp', { illustrative: true }), picture('/b.webp', { illustrative: true })],
       address,
     ),
-    [illustration('/a.webp'), illustration('/b.webp')],
+    [address('/a.webp'), address('/b.webp')],
+  );
+});
+test('a generated illustration keeps its caption', () => {
+  assert.deepEqual(
+    schemaImages([picture('/skid-illustration.webp', { illustrative: true })], address),
+    [illustration('/skid-illustration.webp')],
   );
 });
 test('placeholders and unapproved pictures are never given', () => {

@@ -1,21 +1,28 @@
 import type { Machine } from './types';
 
+/** Pictures generated from a text description are saved as `…-illustration.webp`. */
+const isGenerated = (src: string) => /-illustration\.\w+$/.test(src.split(/[?#]/)[0]);
+
 /**
- * Pictures given to search engines for a product: its real photos, or, when it has none,
- * its illustrations marked as illustrations (owner decision, 30 December 2026).
+ * Pictures given to search engines for a product: its photos, or, when none is marked as a photo,
+ * the pictures it has (owner decision, 30 December 2026). A generated picture says that it is one.
  */
 export function schemaImages(images: Machine['images'], address: (src: string) => string) {
   const approved = images.filter(
     (image) => !image.placeholder && image.rightsStatus === 'approved',
   );
   const photos = approved.filter((image) => !image.illustrative);
-  if (photos.length) return photos.map((image) => address(image.src));
-  if (!approved.length) return undefined;
-  return approved.map((image) => ({
-    '@type': 'ImageObject',
-    url: address(image.src),
-    contentUrl: address(image.src),
-    // The same word in English and French.
-    caption: 'Illustration',
-  }));
+  const given = photos.length ? photos : approved;
+  if (!given.length) return undefined;
+  return given.map(({ src }) =>
+    isGenerated(src)
+      ? {
+          '@type': 'ImageObject',
+          url: address(src),
+          contentUrl: address(src),
+          // The same word in English and French.
+          caption: 'Illustration',
+        }
+      : address(src),
+  );
 }
