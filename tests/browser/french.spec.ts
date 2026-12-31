@@ -51,6 +51,24 @@ test('French Home shows a photo and a French page link for all six families', as
   await expect(page).toHaveURL(/\/fr\/categories\/citernes-a-ciment\/$/);
 });
 
+test('the first French homepage click reaches the catalogue during the intro', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 950 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/fr/', { waitUntil: 'domcontentloaded' });
+  const intro = page.locator('[data-site-loader]');
+  const explore = page.locator('.pressure-actions a[href="#product-types-heading"]');
+  await expect(intro).toHaveAttribute('data-state', 'loading');
+
+  const target = await explore.boundingBox();
+  expect(target).not.toBeNull();
+  await page.mouse.click(target!.x + target!.width / 2, target!.y + target!.height / 2);
+
+  await expect(page).toHaveURL(/#product-types-heading$/);
+  await expect(intro).toHaveAttribute('data-result', 'interaction');
+  await expect(intro).toBeHidden();
+  await expect(page.locator('[data-pressure-art]')).not.toHaveAttribute('data-motion', 'running');
+});
+
 test('French enquiries name the guide or family in French', async ({ page }) => {
   // Follow the language link, as a visitor arriving from an English enquiry would.
   await page.goto('/en/contact/?guide=guide-cement-bulker-unloading#sales-enquiry');

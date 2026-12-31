@@ -129,6 +129,14 @@ if (artwork) {
     if (loader && !loader.hidden && !introExpired) return;
     void play();
   }
+  // Give the first interaction priority over the decorative hero animation.
+  function yieldToInteraction() {
+    played = true;
+    if (root.dataset.motion === 'running') stop();
+  }
+  document.addEventListener('pointerdown', yieldToInteraction, { once: true, passive: true });
+  document.addEventListener('keydown', yieldToInteraction, { once: true });
+
   const introObserver = new MutationObserver(maybeStart);
   if (loader) introObserver.observe(loader, { attributes: true, attributeFilter: ['hidden'] });
   const visibilityObserver = new IntersectionObserver(

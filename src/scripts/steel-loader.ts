@@ -143,6 +143,21 @@ if (loader) {
   });
 
   const automatic = root.dataset.automatic;
+  if (automatic === 'desktop') {
+    document.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (
+          !root.hidden &&
+          !preview &&
+          event.target instanceof Node &&
+          !root.contains(event.target)
+        )
+          hide('interaction', true);
+      },
+      { capture: true, passive: true },
+    );
+  }
   if (automatic === 'true' || automatic === 'desktop') {
     let visited = false;
     try {

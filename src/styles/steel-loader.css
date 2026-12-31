@@ -12,6 +12,12 @@
 .steel-loader[data-state='loading'] {
   animation: steel-loader-failsafe 1.8s step-end forwards;
 }
+.steel-loader[data-automatic='desktop'][data-state='loading'] {
+  pointer-events: none;
+}
+.steel-loader[data-automatic='desktop'][data-state='loading'] .steel-loader-skip {
+  pointer-events: auto;
+}
 .steel-loader[data-state='closing'] {
   opacity: 0;
   pointer-events: none;
