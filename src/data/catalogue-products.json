@@ -493,20 +493,6 @@
           "width": 1200,
           "height": 800
         }
-      },
-      {
-        "src": "/images/products/lpg/catalogue/lpg-semi-trailer-8-clean.webp",
-        "alt": {
-          "tr": "LPG yarı römork — görünüm 8",
-          "en": "Two LPG semi-trailers in the workshop"
-        },
-        "illustrative": false,
-        "placeholder": false,
-        "rightsStatus": "approved",
-        "dimensions": {
-          "width": 1200,
-          "height": 800
-        }
       }
     ],
     "source": "Technical documentation retained privately; confirmation pending.",
